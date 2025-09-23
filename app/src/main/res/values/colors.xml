@@ -2,4 +2,31 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <color name="text_contrast">#FFFFFFFF</color>
+    <color name="text_contrast_inverted">#FF000000</color>
+
+    <color name="primary">#FFA865</color>
+    <color name="secondary">#9F4FD3</color>
+    <color name="thirdary">#E373EF</color>
+
+    <color name="text_primary">#212121</color>
+    <color name="text_secondary">#827A92</color>
+
+    <!-- Palette 2 -->
+    <color name="pallet2_primary">#08B4A4</color>
+    <color name="pallet2_secondary">#006064</color>
+    <color name="pallet2_text">#37474F</color>
+    <color name="pallet2_bg1">#E0F2F7</color>
+    <color name="pallet2_bg2">#A6FFF2</color>
+
+
+
+
+
+
+    <color name="pfp_bg">#ffffff</color>
+    <color name="pfp_border">#000000</color>
+
+
 </resources>

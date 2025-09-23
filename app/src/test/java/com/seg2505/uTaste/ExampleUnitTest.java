@@ -1,4 +1,4 @@
-package com.example.ProjetSEG2505;
+package com.seg2505.uTaste;
 
 import org.junit.Test;
 

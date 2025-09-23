@@ -1,3 +1,15 @@
 <resources>
-    <string name="app_name">ProjetSEG2505</string>
+    <string name="app_name">uTaste</string>
+    <string name="auth_username">email</string>
+    <string name="auth_password">password</string>
+    <string name="auth_chef_hat_svg_description">Chef Hat Icon</string>
+    <string name="auth_btn_login">Login</string>
+    <string name="auth_btn_help">Help</string>
+    <string name="auth_svg_description">Info Icon</string>
+    <string name="auth_help_title">Authentication Assistance</string>
+    <string name="auth_help_message">
+        To login, please ensure your account has been created by the system administrator. Contact support if you continue to have issues.
+    </string>
+    <string name="auth_help_dismiss">Got it!</string>
+
 </resources>
