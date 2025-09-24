@@ -1,4 +1,4 @@
-package com.seg2505.uTaste.db;
+package com.seg2505.uTaste.data;
 
 import android.util.Log;
 

@@ -1,4 +1,4 @@
-package com.seg2505.uTaste.db;
+package com.seg2505.uTaste.data;
 
 import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
@@ -120,7 +120,7 @@ public class User {
 
 
     public static String getDefaultPassword(Role role) {
-        return "123";
+        return "1";
         // TODO : re enable this:
 
 //        switch (role) {

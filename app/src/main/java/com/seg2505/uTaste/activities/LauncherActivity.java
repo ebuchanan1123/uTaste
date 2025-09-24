@@ -9,9 +9,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.room.Room;
 
 import com.seg2505.uTaste.Role;
-import com.seg2505.uTaste.db.AppDatabase;
-import com.seg2505.uTaste.db.User;
-import com.seg2505.uTaste.db.UserDao;
+import com.seg2505.uTaste.data.AppDatabase;
+import com.seg2505.uTaste.data.User;
+import com.seg2505.uTaste.data.UserDao;
 
 import java.util.concurrent.Executors;
 
@@ -49,23 +49,25 @@ public class LauncherActivity extends AppCompatActivity {
 
             UserDao userDao = db.userDao();
 
-            User admin = new User("Jeff","Bongos","admin@admin", Role.ADMIN);
-            User chef = new User("Gromit","Verd","chef@chef", Role.CHEF);
+            if (userDao.countUsersWithRoleBlocking(Role.ADMIN) == 0) {
+                User admin = new User("Jeff","Bongos","a", Role.ADMIN); // TODO use actual emails this is just for testing
+                userDao.insertAll(admin);
 
-            try {
-                userDao.insertAll(admin, chef);
-            } catch (SQLiteConstraintException e) {
-                Log.i("uDataBase", "Admin and Chef already exists.");
+            }else{
+                Log.i("uDataBase", "Admin already exists.");
+            }
 
+            if (userDao.countUsersWithRoleBlocking(Role.CHEF) == 0) {
+                User chef = new User("Gromit","Verd","c", Role.CHEF); // TODO use actual emails this is just for testing
+                userDao.insertAll(chef);
+
+            }else{
+                Log.i("uDataBase", "Chef already exists.");
             }
 
 
 
-            User admin2 = userDao.findByEmail("admin@admin");
-            User chef2 = userDao.findByEmail("chef@chef");
 
-            Log.d("TEST", admin2.toString());
-            Log.d("TEST", chef2.toString());
         });
 
 

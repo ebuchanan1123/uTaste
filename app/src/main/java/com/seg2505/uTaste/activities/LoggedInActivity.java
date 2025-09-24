@@ -6,14 +6,12 @@ import static com.seg2505.uTaste.activities.AuthenticationActivity.EXTRA_USER_UI
 import android.content.Intent;
 
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 
 import androidx.databinding.ViewDataBinding;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.viewbinding.ViewBinding;
 
-import com.seg2505.uTaste.db.UserViewModel;
+import com.seg2505.uTaste.data.UserViewModel;
 
 
 
@@ -47,11 +45,6 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
 
         binding.setLifecycleOwner(this);
 
-//        userViewModel.userLiveData.observe(this, user -> {
-//            if (user != null) {
-//                user.setFirstName("HAHAHAHAH"); // TODO
-//                userViewModel.updateUser(user);
-//            }
-//        });
+
     }
 }

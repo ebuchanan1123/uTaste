@@ -10,15 +10,14 @@ import android.widget.Button;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.databinding.DataBindingUtil;
-import androidx.lifecycle.ViewModelProvider;
 
 
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.databinding.ActivityAuthenticationBinding;
-import com.seg2505.uTaste.db.AppDatabase;
-import com.seg2505.uTaste.db.User;
-import com.seg2505.uTaste.db.UserViewModel;
+import com.seg2505.uTaste.data.AppDatabase;
+import com.seg2505.uTaste.data.User;
 import com.seg2505.uTaste.utils.Security;
 
 import java.util.concurrent.Executors;
@@ -106,15 +105,25 @@ public class AuthenticationActivity extends BaseActivity {
         authBinding.textAuthUsername.requestFocus();
         authBinding.textAuthUsername.setText("");
         authBinding.textAuthPwd.setText("");
+
     }
 
-    private void startActivityWithUserUid(Class<?> activityClass, int userUid) {
+    private void startActivityWithUserUid(Class<? extends AppCompatActivity> activityClass, int userUid) {
         Intent intent = new Intent(this, activityClass);
         intent.putExtra(EXTRA_USER_UID, userUid);
         startActivity(intent);
+//        finish(); // TODO we might not want this
     }
 
     private void login(User user){
+        authBinding.textAuthUsername.setText("");
+        authBinding.textAuthPwd.setText("");
+
+        View v =  getCurrentFocus();
+        if (v != null) {
+            v.clearFocus();
+        }
+
         Toast.makeText(this, "Login successful", Toast.LENGTH_SHORT).show();
         Log.i("AuthenticationActivity", "Login successful");
 

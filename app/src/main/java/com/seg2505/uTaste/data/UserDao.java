@@ -1,12 +1,13 @@
-package com.seg2505.uTaste.db;
+package com.seg2505.uTaste.data;
 
 import androidx.lifecycle.LiveData;
 import androidx.room.Dao;
-import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
 import androidx.room.Update;
+
+import com.seg2505.uTaste.Role;
 
 import java.util.List;
 
@@ -21,6 +22,8 @@ public interface UserDao {
     @Query("SELECT * FROM user WHERE email LIKE :email LIMIT 1")
     User findByEmail(String email);
 
+    @Query("SELECT COUNT(*) FROM user WHERE role = :role")
+    int countUsersWithRoleBlocking(Role role);
     @Insert
     void insertAll(User... users);
 

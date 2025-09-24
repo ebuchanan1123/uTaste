@@ -1,5 +1,5 @@
 // UserViewModel.java
-package com.seg2505.uTaste.db;
+package com.seg2505.uTaste.data;
 
 import android.app.Application;
 import android.util.Log;
@@ -24,7 +24,9 @@ public class UserViewModel extends AndroidViewModel {
             if (userId == null || userId == 0) {
                 return new MutableLiveData<>(null);
             }
+
             return userRepository.getUserById(userId);
+
         });
     }
 
@@ -32,6 +34,8 @@ public class UserViewModel extends AndroidViewModel {
         if (uid != 0 && (_userIdLiveData.getValue() == null || _userIdLiveData.getValue() != uid)) {
             _userIdLiveData.setValue(uid);
             Log.i("UserViewModel", "Set user ID to observe: " + uid);
+        }else{
+            Log.e("UserViewModel", "Failed to set user ID to observe: " + uid);
         }
     }
 

@@ -1,4 +1,4 @@
-package com.seg2505.uTaste.db;
+package com.seg2505.uTaste.data;
 
 import android.content.Context;
 
@@ -11,6 +11,8 @@ import androidx.room.TypeConverters;
 @TypeConverters({Converters.class}) // For date obj
 public abstract class AppDatabase extends RoomDatabase {
 
+    public static final String DATABASE_NAME = "uTaste.db";
+
     // DAOs
     public abstract UserDao userDao();
 
@@ -21,11 +23,17 @@ public abstract class AppDatabase extends RoomDatabase {
             synchronized (AppDatabase.class) { // thread safe (probably not necessary)
                 if (INSTANCE == null) {
                     INSTANCE = Room.databaseBuilder(context.getApplicationContext(),
-                            AppDatabase.class, "uTaste.db").build();
+                            AppDatabase.class, DATABASE_NAME).build();
                 }
             }
         }
         return INSTANCE;
+    }
+    public static void destroyInstance() {
+        if (INSTANCE != null && INSTANCE.isOpen()) {
+            INSTANCE.close();
+        }
+        INSTANCE = null;
     }
 }
 

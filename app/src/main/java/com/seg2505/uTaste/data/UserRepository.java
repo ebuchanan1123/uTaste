@@ -1,10 +1,9 @@
-package com.seg2505.uTaste.db;
+package com.seg2505.uTaste.data;
 import android.app.Application;
 import android.util.Log;
 
 import androidx.lifecycle.LiveData;
 
-import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 

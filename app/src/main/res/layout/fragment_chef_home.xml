@@ -8,18 +8,18 @@
     <data>
         <variable
             name="userVm"
-            type="com.seg2505.uTaste.db.UserViewModel" />
+            type="com.seg2505.uTaste.data.UserViewModel" />
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout
 
-        android:id="@+id/chef"
+        android:id="@+id/chef_home_layout"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         tools:context=".fragments.admin_chef.ChefFragment">
 
         <TextView
-            android:id="@+id/message"
+            android:id="@+id/etFirstName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Chef Fragment"

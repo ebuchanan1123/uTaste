@@ -14,9 +14,8 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import com.seg2505.uTaste.R;
-import com.seg2505.uTaste.databinding.FragmentChefHomeBinding;
 import com.seg2505.uTaste.databinding.FragmentWaiterHomeBinding;
-import com.seg2505.uTaste.db.UserViewModel;
+import com.seg2505.uTaste.data.UserViewModel;
 
 
 public class WaiterFragment extends Fragment {
@@ -33,7 +32,7 @@ public class WaiterFragment extends Fragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         mViewModel = new ViewModelProvider(this).get(WaiterViewModel.class);
-        userViewModel = new ViewModelProvider(this).get(UserViewModel.class);
+        userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
     }
 
     @Nullable
@@ -41,7 +40,7 @@ public class WaiterFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container,
                              Bundle savedInstanceState) {
-        binding = DataBindingUtil.inflate(inflater, R.layout.fragment_admin_home, container, false);
+        binding = DataBindingUtil.inflate(inflater, R.layout.fragment_waiter_home, container, false);
         binding.setLifecycleOwner(getViewLifecycleOwner());
         binding.setUserVm(userViewModel);
         return binding.getRoot();
