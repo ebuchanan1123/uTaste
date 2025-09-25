@@ -7,6 +7,8 @@
     <color name="text_contrast_inverted">#FF000000</color>
 
     <color name="primary">#FFA865</color>
+    <color name="primary_subtle">#66FFA865</color>
+
     <color name="secondary">#9F4FD3</color>
     <color name="thirdary">#E373EF</color>
 
@@ -27,6 +29,13 @@
 
     <color name="pfp_bg">#ffffff</color>
     <color name="pfp_border">#000000</color>
+    <color name="default_labeled_edit_text_enabled_color">#FFFFFF</color>
+    <color name="default_labeled_edit_text_disabled_color">#C7C7C7</color>
+
+    <color name="labeled_edit_text_bg">#917EB6</color>
+
+
+
 
 
 </resources>

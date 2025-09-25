@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+
+
+        android:elevation="50dp"
+        android:clipToPadding="false"
+        >
+
+        <!-- EditText -->
+        <EditText
+            android:id="@+id/le_text"
+            android:background="@drawable/view_labeled_edittex_bg"
+            android:paddingVertical="12dp"
+            android:paddingHorizontal="30dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:autofillHints="First Name"
+            android:inputType="text"
+            android:minWidth="200dp"
+            android:text="@{userVm.userLiveData.firstName}"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+
+
+            tools:text="This is the text" />
+
+        <!-- Label pinned to EditText's top edge -->
+        <TextView
+            android:id="@+id/le_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginBottom="-10dp"
+            android:background="@drawable/view_labeled_edittex_bg"
+            android:paddingHorizontal="15dp"
+            android:paddingVertical="5dp"
+            android:text="First Name"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toTopOf="@+id/le_text"
+            app:layout_constraintStart_toStartOf="@id/le_text" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</merge>
