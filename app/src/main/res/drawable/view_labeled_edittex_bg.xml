@@ -3,8 +3,8 @@
         android:shape="rectangle">
 <!--        TODO color must work with theme-->
         <solid android:color="@color/labeled_edit_text_bg"  />
-        <corners android:radius="16dp" />
-        <stroke
-            android:width="4dp"
-            android:color="@color/primary_subtle" />
+        <corners android:radius="8dp" />
+<!--        <stroke-->
+<!--            android:width="2dp"-->
+<!--            android:color="@color/primary_subtle" />-->
     </shape>

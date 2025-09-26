@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools">
+    xmlns:tools="http://schemas.android.com/tools"
+    >
 
     <androidx.constraintlayout.widget.ConstraintLayout
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
 
 
@@ -15,38 +16,51 @@
         <!-- EditText -->
         <EditText
             android:id="@+id/le_text"
-            android:background="@drawable/view_labeled_edittex_bg"
-            android:paddingVertical="12dp"
-            android:paddingHorizontal="30dp"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:autofillHints="First Name"
+            android:autofillHints="John Doe"
+            android:background="@drawable/view_labeled_edittex_bg"
+            android:fontFamily="@font/alata"
             android:inputType="text"
-            android:minWidth="200dp"
+            android:paddingHorizontal="30dp"
+            android:paddingVertical="12dp"
             android:text="@{userVm.userLiveData.firstName}"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
+
+
             app:layout_constraintTop_toTopOf="parent"
-
-
-            tools:text="This is the text" />
+            tools:text="John Doe" />
 
         <!-- Label pinned to EditText's top edge -->
         <TextView
             android:id="@+id/le_label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_marginBottom="-10dp"
-            android:background="@drawable/view_labeled_edittex_bg"
+            android:layout_marginStart="18dp"
+            android:layout_marginBottom="-8dp"
+            android:background="@drawable/label_bg"
+            android:fontFamily="@font/amiko_semibold"
             android:paddingHorizontal="15dp"
-            android:paddingVertical="5dp"
-            android:text="First Name"
+            android:paddingVertical="4dp"
+            android:text="A Label"
+            android:textColor="@color/labeled_edit_text"
             android:textSize="10sp"
             android:textStyle="bold"
             app:layout_constraintBottom_toTopOf="@+id/le_text"
             app:layout_constraintStart_toStartOf="@id/le_text" />
+
+        <ImageView
+            android:id="@+id/edit_icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="16dp"
+            app:layout_constraintBottom_toBottomOf="@+id/le_text"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@+id/le_text"
+            app:srcCompat="@drawable/baseline_edit_24"
+            app:tint="@color/text_contrast_inverted" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </merge>

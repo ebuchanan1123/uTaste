@@ -7,7 +7,7 @@
     <color name="text_contrast_inverted">#FFFFFFFF</color>
 
     <color name="primary">#FFF2C9</color>
-    <color name="primary_subtle">#A3FFF2C9</color>
+    <color name="primary_subtle">#9D8D66</color>
     <color name="secondary">#DBB5F4</color>
     <color name="thirdary">#8B75EF</color>
     <color name="text_primary">#eeeeee</color>
@@ -15,7 +15,8 @@
 
 
 
-    <color name="default_labeled_edit_text_enabled_color">#FF000000</color>
-    <color name="default_labeled_edit_text_disabled_color">#2E2E2E</color>
-    <color name="labeled_edit_text_bg">#C4BCD3</color>
+    <color name="default_labeled_edit_text_enabled_color">#FFFFFF</color>
+    <color name="default_labeled_edit_text_disabled_color">#C7C7C7</color>
+    <color name="labeled_edit_text_bg">#211D2C</color>
+    <color name="labeled_edit_text">#FFFFFF</color>
 </resources>

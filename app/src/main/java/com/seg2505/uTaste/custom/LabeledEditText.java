@@ -15,6 +15,10 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import com.seg2505.uTaste.R; // Make sure this matches your package
+import com.seg2505.uTaste.data.User;
+import com.seg2505.uTaste.data.UserViewModel;
+
+import java.util.function.Consumer;
 
 public class LabeledEditText extends LinearLayout {
 
@@ -22,6 +26,7 @@ public class LabeledEditText extends LinearLayout {
     private EditText inputEditText;
 
     private String label = "";
+    private String fieldText = "";
     private boolean editable = true;
 
     @ColorInt
@@ -30,7 +35,7 @@ public class LabeledEditText extends LinearLayout {
     private int colorDisabled;
 
     private ColorStateList originalHintColors;
-    private Drawable originalEditTextBackground; // To store and restore the original background
+    private Drawable originalEditTextBackground; // TODO probably not useful
 
     public LabeledEditText(Context context) {
         super(context);
@@ -52,18 +57,18 @@ public class LabeledEditText extends LinearLayout {
         LayoutInflater.from(context).inflate(R.layout.view_labeled_edittext, this, true);
 
         labelTextView = findViewById(R.id.le_label);
-        inputEditText = findViewById(R.id.le_text); // Ensure this ID matches your view_labeled_edittext.xml
+        inputEditText = findViewById(R.id.le_text);
 
-        // Store original properties
+
         originalHintColors = inputEditText.getHintTextColors();
         originalEditTextBackground = inputEditText.getBackground();
 
-        // Initialize with overall default colors first.
+
         this.colorEnabled = ContextCompat.getColor(context, R.color.default_labeled_edit_text_enabled_color);
         this.colorDisabled = ContextCompat.getColor(context, R.color.default_labeled_edit_text_disabled_color);
 
-        boolean initialEditableState = false; // Default editable state
-        String initialLabel = "";        // Default label
+        boolean initialEditableState = false;
+        String initialLabel = "";
 
         if (attrs != null) {
             TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.LabeledEditText, 0, 0);
@@ -73,25 +78,28 @@ public class LabeledEditText extends LinearLayout {
                 initialLabel = "";
             }
 
+            fieldText = a.getString(R.styleable.LabeledEditText_fieldText);
             initialEditableState = a.getBoolean(R.styleable.LabeledEditText_editable, initialEditableState);
 
-            // Override with XML attributes if they are provided.
             this.colorEnabled = a.getColor(R.styleable.LabeledEditText_enabledColor, this.colorEnabled);
             this.colorDisabled = a.getColor(R.styleable.LabeledEditText_disabledColor, this.colorDisabled);
 
             a.recycle();
         }
 
-        // Apply the determined initial states using setters
+
         setLabel(initialLabel);
-        setEditable(initialEditableState); // This will trigger updateEditTextState()
+
+        if (fieldText != null) setText(fieldText);
+        setEditable(initialEditableState);
     }
 
     private void updateEditTextState() {
-        if (inputEditText == null) return; // Guard against null if called prematurely
+        if (inputEditText == null) return;
 
         if (editable) {
-            inputEditText.setEnabled(true); // Ensure it's enabled for interaction
+            findViewById(R.id.edit_icon).setVisibility(VISIBLE);
+            inputEditText.setEnabled(true);
             inputEditText.setFocusable(true);
             inputEditText.setFocusableInTouchMode(true);
             inputEditText.setClickable(true);
@@ -101,21 +109,18 @@ public class LabeledEditText extends LinearLayout {
             if (originalHintColors != null) {
                 inputEditText.setHintTextColor(originalHintColors);
             }
-            inputEditText.setBackground(originalEditTextBackground); // Restore original background (line)
+            inputEditText.setBackground(originalEditTextBackground);
         } else {
-            // Making it "read-only" without the line and using disabledColor
-            inputEditText.setEnabled(true); // Keep it "enabled" for styling consistency (e.g. to remove background)
+            findViewById(R.id.edit_icon).setVisibility(GONE);
+
+            inputEditText.setEnabled(true);
             inputEditText.setFocusable(false);
             inputEditText.setFocusableInTouchMode(false);
             inputEditText.setClickable(false);
-            inputEditText.setLongClickable(false); // Consider true if you want copy/paste
+            inputEditText.setLongClickable(false);
             inputEditText.setCursorVisible(false);
             inputEditText.setTextColor(colorDisabled);
-            // If you want the hint to also use the disabled color when not editable:
-            // if (originalHintColors != null) { // Or a specific disabled hint color
-            //    inputEditText.setHintTextColor(colorDisabled);
-            // }
-            inputEditText.setBackground(null); // Remove background line
+
         }
     }
 
@@ -132,7 +137,7 @@ public class LabeledEditText extends LinearLayout {
 
     public void setEditable(boolean editable) {
         this.editable = editable;
-        updateEditTextState(); // Update visual state when editable changes
+        updateEditTextState();
     }
 
     public boolean isEditable() {
@@ -149,23 +154,38 @@ public class LabeledEditText extends LinearLayout {
     public void setText(String text) {
         if (inputEditText != null) {
             inputEditText.setText(text);
-            // Text color might need to be reapplied after setText if state is non-editable
+
             updateEditTextState();
         }
     }
 
-    public EditText getInputEditText() { // Allow access to the underlying EditText if needed
+    public EditText getInputEditText() {
         return inputEditText;
     }
 
-    // Programmatic setters for colors
+
     public void setEnabledColor(@ColorInt int color) {
         this.colorEnabled = color;
-        updateEditTextState(); // Re-apply state with new color
+        updateEditTextState();
     }
 
     public void setDisabledColor(@ColorInt int color) {
         this.colorDisabled = color;
-        updateEditTextState(); // Re-apply state with new color
+        updateEditTextState();
+    }
+
+    public EditText getEditText() {
+        return findViewById(R.id.le_text);
+    }
+
+    public void setFieldText(String text) {
+        if (text == null) text = "";
+        if (!text.equals(getEditText().getText().toString())) {
+            getEditText().setText(text);
+        }
+    }
+
+    public String getFieldText() {
+        return getEditText().getText().toString();
     }
 }

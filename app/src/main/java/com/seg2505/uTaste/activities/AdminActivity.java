@@ -7,6 +7,7 @@ import android.view.LayoutInflater;
 
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.databinding.ActivityAdminBinding;
+import com.seg2505.uTaste.fragments.ProfileFragment;
 import com.seg2505.uTaste.fragments.admin_home.AdminFragment;
 
 public class AdminActivity extends LoggedInActivity<ActivityAdminBinding> {
@@ -22,7 +23,7 @@ public class AdminActivity extends LoggedInActivity<ActivityAdminBinding> {
 
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction()
-                    .replace(R.id.container, AdminFragment.newInstance())
+                    .replace(R.id.container, ProfileFragment.newInstance())
                     .commitNow();
         }
 
