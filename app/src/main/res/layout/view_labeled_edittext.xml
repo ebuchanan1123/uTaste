@@ -11,6 +11,7 @@
 
         android:elevation="50dp"
         android:clipToPadding="false"
+        android:id="@+id/viewLabeledEdittexContainer"
         >
 
         <!-- EditText -->
@@ -46,7 +47,7 @@
             android:paddingVertical="4dp"
             android:text="A Label"
             android:textColor="@color/labeled_edit_text"
-            android:textSize="10sp"
+            android:textSize="15sp"
             android:textStyle="bold"
             app:layout_constraintBottom_toTopOf="@+id/le_text"
             app:layout_constraintStart_toStartOf="@id/le_text" />

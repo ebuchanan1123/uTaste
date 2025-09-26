@@ -5,12 +5,18 @@ import static com.seg2505.uTaste.activities.AuthenticationActivity.EXTRA_USER_UI
 
 import android.content.Intent;
 
+import android.content.res.Resources;
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.ViewGroup;
 
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.databinding.ViewDataBinding;
 import androidx.lifecycle.ViewModelProvider;
 
+import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.data.UserViewModel;
 
 
@@ -32,6 +38,18 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
 
         binding = inflateBinding(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        if (findViewById(R.id.container)== null){
+            throw new Resources.NotFoundException("Main container layout not found. Every subclass of LoggedInActivity must have a main layout with id 'container'.");
+        }
+
+        // TODO update this when adding toolbar.
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.container), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
+
 
         userViewModel = new ViewModelProvider(this).get(UserViewModel.class);
 

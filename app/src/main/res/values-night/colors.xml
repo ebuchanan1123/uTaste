@@ -17,6 +17,6 @@
 
     <color name="default_labeled_edit_text_enabled_color">#FFFFFF</color>
     <color name="default_labeled_edit_text_disabled_color">#C7C7C7</color>
-    <color name="labeled_edit_text_bg">#211D2C</color>
+    <color name="labeled_edit_text_bg">#232028</color>
     <color name="labeled_edit_text">#FFFFFF</color>
 </resources>

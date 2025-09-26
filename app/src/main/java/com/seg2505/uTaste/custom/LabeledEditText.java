@@ -34,9 +34,6 @@ public class LabeledEditText extends LinearLayout {
     @ColorInt
     private int colorDisabled;
 
-    private ColorStateList originalHintColors;
-    private Drawable originalEditTextBackground; // TODO probably not useful
-
     public LabeledEditText(Context context) {
         super(context);
         init(context, null);
@@ -59,9 +56,9 @@ public class LabeledEditText extends LinearLayout {
         labelTextView = findViewById(R.id.le_label);
         inputEditText = findViewById(R.id.le_text);
 
-
-        originalHintColors = inputEditText.getHintTextColors();
-        originalEditTextBackground = inputEditText.getBackground();
+        if (inputEditText != null) {
+            inputEditText.setSaveEnabled(false);
+        }
 
 
         this.colorEnabled = ContextCompat.getColor(context, R.color.default_labeled_edit_text_enabled_color);
@@ -106,10 +103,7 @@ public class LabeledEditText extends LinearLayout {
             inputEditText.setLongClickable(true);
             inputEditText.setCursorVisible(true);
             inputEditText.setTextColor(colorEnabled);
-            if (originalHintColors != null) {
-                inputEditText.setHintTextColor(originalHintColors);
-            }
-            inputEditText.setBackground(originalEditTextBackground);
+
         } else {
             findViewById(R.id.edit_icon).setVisibility(GONE);
 
