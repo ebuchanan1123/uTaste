@@ -1,9 +1,7 @@
 package com.seg2505.uTaste.custom;
 
 import android.content.Context;
-import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
-import android.graphics.drawable.Drawable; // Import Drawable
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.widget.EditText;
@@ -14,11 +12,8 @@ import androidx.annotation.ColorInt;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
-import com.seg2505.uTaste.R; // Make sure this matches your package
-import com.seg2505.uTaste.data.User;
-import com.seg2505.uTaste.data.UserViewModel;
+import com.seg2505.uTaste.R;
 
-import java.util.function.Consumer;
 
 public class LabeledEditText extends LinearLayout {
 

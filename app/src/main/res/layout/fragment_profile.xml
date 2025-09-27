@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layout xmlns:tools="http://schemas.android.com/tools"
+<layout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
@@ -44,7 +44,7 @@
                 android:layout_marginStart="20dp"
                 android:layout_marginEnd="12dp"
                 android:gravity="end"
-                android:text="You've made some changes to your profile."
+                android:text="@string/changes_to_profile_info"
                 app:layout_constraintBottom_toBottomOf="@+id/btnApplyLayoutBtn"
                 app:layout_constraintEnd_toStartOf="@+id/btnApplyLayoutBtn"
                 app:layout_constraintStart_toEndOf="@+id/btnRevert"
@@ -79,7 +79,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:paddingHorizontal="10dp"
-                    android:text="Apply"
+                    android:text="@string/apply"
                     android:textColor="@color/text_contrast"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -110,11 +110,13 @@
                     android:layout_height="match_parent">
 
                     <FrameLayout
+                        android:id="@+id/profileImageContainerBtn"
                         android:layout_width="120dp"
                         android:layout_height="120dp"
                         android:background="@drawable/circle_bg"
                         android:clipToOutline="true"
                         android:padding="10dp"
+                        android:clickable="true"
 
 
                         app:layout_constraintBottom_toBottomOf="parent"
@@ -210,10 +212,19 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:paddingHorizontal="15dp"
-                        android:text="Change Password"
+                        android:text="@string/change_password"
                         android:textColor="@color/text_contrast_inverted" />
 
                 </LinearLayout>
+
+                <Button
+                    android:id="@+id/btn_logout"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
+                    android:layout_marginTop="50dp"
+                    android:background="@drawable/label_bg"
+                    android:text="@string/logout" />
 
             </LinearLayout>
 
@@ -223,7 +234,7 @@
     <data>
         <variable
             name="profileVm"
-            type="com.seg2505.uTaste.fragments.ProfileViewModel" />
+            type="com.seg2505.uTaste.fragments.profile.ProfileViewModel" />
         <variable
             name="userVm"
             type="com.seg2505.uTaste.data.UserViewModel" />

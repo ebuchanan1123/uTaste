@@ -11,5 +11,10 @@
         To login, please ensure your account has been created by the system administrator. Contact support if you continue to have issues.
     </string>
     <string name="auth_help_dismiss">Got it!</string>
+    <string name="utaste">uTaste</string>
+    <string name="changes_to_profile_info">You\'ve made some changes to your profile.</string>
+    <string name="apply">Apply</string>
+    <string name="change_password">Change Password</string>
+    <string name="logout">Logout</string>
 
 </resources>

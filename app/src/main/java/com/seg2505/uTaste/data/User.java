@@ -10,6 +10,7 @@ import androidx.room.PrimaryKey;
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.Role;
 import com.seg2505.uTaste.utils.Security;
+import com.seg2505.uTaste.utils.UserHelpers;
 
 import java.util.Date;
 
@@ -101,6 +102,7 @@ public class User {
     public void setFirstName(String firstName) {this.firstName = firstName;}
     public String getLastName() {return lastName;}
     public void setLastName(String lastName) {this.lastName = lastName;}
+    public String getFullName() { return firstName + " " + lastName; }
     public String getEmail() {return email;}
     public void setEmail(String email) {this.email = email;}
     public Role getRole() {return role;}
@@ -115,6 +117,10 @@ public class User {
 
     public int getPfpResId(){return pfpResId;}
     public void setPfpResId(int pfpResId){this.pfpResId = pfpResId;}
+
+    public void changePassword(String lastPassword, String newPassword, String newPasswordConfirmation){
+        //TODO : implement this
+    }
 
 
     @NonNull
@@ -149,15 +155,8 @@ public class User {
     }
 
     private static int getDefaultPfp(Role role) {
-        switch (role) {
-            case ADMIN:
-                return R.drawable.king;
-            case CHEF:
-                return R.drawable.chef;
-            case WAITER:
-                return new int[]{R.drawable.waiter_girl, R.drawable.waiter_guy}[(int)(Math.random() * 2)];
-        }
-        return R.drawable.profile_circle;
+        return UserHelpers.getRandomPfp(role);
     }
+
 
 }

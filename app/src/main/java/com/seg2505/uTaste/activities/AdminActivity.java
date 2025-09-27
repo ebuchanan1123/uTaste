@@ -1,14 +1,12 @@
 package com.seg2505.uTaste.activities;
 
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 
 
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.databinding.ActivityAdminBinding;
-import com.seg2505.uTaste.fragments.ProfileFragment;
-import com.seg2505.uTaste.fragments.admin_home.AdminFragment;
+import com.seg2505.uTaste.fragments.admin.AdminFragment;
 
 public class AdminActivity extends LoggedInActivity<ActivityAdminBinding> {
 
@@ -23,7 +21,7 @@ public class AdminActivity extends LoggedInActivity<ActivityAdminBinding> {
 
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction()
-                    .replace(R.id.container, ProfileFragment.newInstance())
+                    .replace(R.id.container, AdminFragment.newInstance())
                     .commitNow();
         }
 

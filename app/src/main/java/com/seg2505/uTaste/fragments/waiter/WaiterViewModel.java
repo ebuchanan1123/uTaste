@@ -1,4 +1,4 @@
-package com.seg2505.uTaste.fragments.waiter_home;
+package com.seg2505.uTaste.fragments.waiter;
 
 import androidx.lifecycle.ViewModel;
 

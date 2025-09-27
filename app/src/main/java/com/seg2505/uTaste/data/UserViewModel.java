@@ -35,7 +35,7 @@ public class UserViewModel extends AndroidViewModel {
             _userIdLiveData.setValue(uid);
             Log.i("UserViewModel", "Set user ID to observe: " + uid);
         }else{
-            Log.e("UserViewModel", "Failed to set user ID to observe: " + uid);
+            Log.w("UserViewModel", "Failed to set user ID to observe: " + uid);
         }
     }
 

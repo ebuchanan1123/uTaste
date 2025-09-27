@@ -1,6 +1,5 @@
 package com.seg2505.uTaste.activities;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -10,7 +9,6 @@ import android.widget.Button;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.databinding.DataBindingUtil;
 
 
@@ -21,6 +19,8 @@ import com.seg2505.uTaste.data.User;
 import com.seg2505.uTaste.utils.Security;
 
 import java.util.concurrent.Executors;
+
+import com.seg2505.uTaste.utils.UserLaunchNavigationHelper;
 
 /**
  * Login Screen.
@@ -38,6 +38,7 @@ public class AuthenticationActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
 
         authBinding = DataBindingUtil.setContentView(this, R.layout.activity_authentication);
+
 
 //        UserViewModel userViewModel = new ViewModelProvider(this).get(UserViewModel.class);
 //        userViewModel.setUserIdToObserve(1);// TODO
@@ -108,12 +109,6 @@ public class AuthenticationActivity extends BaseActivity {
 
     }
 
-    private void startActivityWithUserUid(Class<? extends AppCompatActivity> activityClass, int userUid) {
-        Intent intent = new Intent(this, activityClass);
-        intent.putExtra(EXTRA_USER_UID, userUid);
-        startActivity(intent);
-//        finish(); // TODO we might not want this
-    }
 
     private void login(User user){
         authBinding.textAuthUsername.setText("");
@@ -124,21 +119,12 @@ public class AuthenticationActivity extends BaseActivity {
             v.clearFocus();
         }
 
-        Toast.makeText(this, "Login successful", Toast.LENGTH_SHORT).show();
+//        Toast.makeText(this, "Login successful", Toast.LENGTH_SHORT).show();
         Log.i("AuthenticationActivity", "Login successful");
 
-        switch (user.getRole()){
-            case ADMIN:
-                startActivityWithUserUid(AdminActivity.class, user.getUid());
-                break;
-            case CHEF:
-                startActivityWithUserUid(ChefActivity.class, user.getUid());
-                break;
-            case WAITER:
-                startActivityWithUserUid(WaiterActivity.class, user.getUid());
-                break;
-        }
-
+        UserLaunchNavigationHelper.saveLoggedInUserId(this, user.getUid());
+        UserLaunchNavigationHelper.navigateToRoleBasedActivity(this, user);
+        finish();
     }
 
 
@@ -152,9 +138,7 @@ public class AuthenticationActivity extends BaseActivity {
         AlertDialog helpDialog = builder.create();
 
         Button gotItButton = dialogView.findViewById(R.id.btn_dialog_got_it);
-        gotItButton.setOnClickListener(v -> {
-            helpDialog.dismiss();
-        });
+        gotItButton.setOnClickListener(v -> helpDialog.dismiss());
 
         helpDialog.show();
     }

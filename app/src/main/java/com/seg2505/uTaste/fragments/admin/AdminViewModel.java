@@ -1,4 +1,4 @@
-package com.seg2505.uTaste.fragments.admin_home;
+package com.seg2505.uTaste.fragments.admin;
 
 import androidx.lifecycle.ViewModel;
 

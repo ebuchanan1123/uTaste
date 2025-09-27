@@ -1,32 +1,25 @@
-package com.seg2505.uTaste.fragments.admin_home;
+package com.seg2505.uTaste.fragments.admin;
 
 import androidx.databinding.DataBindingUtil;
 import androidx.lifecycle.ViewModelProvider;
 
-import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.EditText;
 
 import com.seg2505.uTaste.R;
-import com.seg2505.uTaste.activities.LauncherActivity;
-import com.seg2505.uTaste.data.User;
 import com.seg2505.uTaste.databinding.FragmentAdminHomeBinding;
 import com.seg2505.uTaste.data.AppDatabase;
 import com.seg2505.uTaste.data.UserViewModel;
-
-import java.util.Objects;
-import java.util.function.Consumer;
+import com.seg2505.uTaste.fragments.profile.ProfileFragment;
+import com.seg2505.uTaste.utils.UserLaunchNavigationHelper;
 
 
 public class AdminFragment extends Fragment {
@@ -63,14 +56,13 @@ public class AdminFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        binding.btnDeleteDb.setOnClickListener(v->{
-                onDeleteDBClicked();
-            }
+        binding.btnDeleteDb.setOnClickListener(v-> onDeleteDBClicked()
         );
 
-        bindEditTextToUser(binding.etFirstName, user -> user.setFirstName(binding.etFirstName.getText().toString()));
-        bindEditTextToUser(binding.etLastName,  user -> user.setLastName(binding.etLastName.getText().toString()));
-        bindEditTextToUser(binding.etEmail,     user -> user.setEmail(binding.etEmail.getText().toString()));
+        binding.btnTmpProfile.setOnClickListener(v-> requireActivity().getSupportFragmentManager().beginTransaction()
+                .replace(R.id.container, ProfileFragment.newInstance())
+                .addToBackStack(null)
+                .commit());
 
     }
 
@@ -85,8 +77,7 @@ public class AdminFragment extends Fragment {
 
                 Log.i("DatabaseHelper", "Database '" + dbName + "' deleted successfully.");
 
-                Intent intent = new Intent(requireContext(), LauncherActivity.class); // TODO this might not be the right way
-                startActivity(intent);
+                UserLaunchNavigationHelper.logout(requireContext());
                 requireActivity().finish();
 
             } else {
@@ -97,21 +88,6 @@ public class AdminFragment extends Fragment {
         }
     }
 
-    private void bindEditTextToUser(EditText editText, Consumer<User> fieldSetter) { // using a lambda!
-        editText.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void afterTextChanged(Editable s) {
-                User user = userViewModel.userLiveData.getValue();
-                if (user != null) {
-                    fieldSetter.accept(user);  // pass the user dynamically
-                    userViewModel.updateUser(user);
-                }
-            }
-
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
-        });
-    }
 
 
 

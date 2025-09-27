@@ -1,4 +1,4 @@
-package com.seg2505.uTaste.fragments;
+package com.seg2505.uTaste.fragments.profile;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;

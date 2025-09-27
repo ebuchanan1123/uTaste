@@ -1,4 +1,4 @@
-package com.seg2505.uTaste.fragments.chef_home;
+package com.seg2505.uTaste.fragments.chef;
 
 import androidx.lifecycle.ViewModel;
 

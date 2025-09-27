@@ -43,7 +43,6 @@ room { schemaDirectory("$projectDir/schemas") }
 dependencies {
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.appcompat)
-    implementation(libs.material)
     implementation(libs.activity)
     implementation(libs.constraintlayout)
     implementation(libs.lifecycle.livedata.ktx)

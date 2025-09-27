@@ -1,15 +1,12 @@
-package com.seg2505.uTaste.fragments;
-
-import androidx.navigation.NavController;
-import androidx.navigation.fragment.NavHostFragment;
+package com.seg2505.uTaste.fragments.profile;
 
 
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 
-import static com.seg2505.uTaste.fragments.ProfileViewModel.EMAIL_INDEX;
-import static com.seg2505.uTaste.fragments.ProfileViewModel.FIRST_NAME_INDEX;
-import static com.seg2505.uTaste.fragments.ProfileViewModel.LAST_NAME_INDEX;
+import static com.seg2505.uTaste.fragments.profile.ProfileViewModel.EMAIL_INDEX;
+import static com.seg2505.uTaste.fragments.profile.ProfileViewModel.FIRST_NAME_INDEX;
+import static com.seg2505.uTaste.fragments.profile.ProfileViewModel.LAST_NAME_INDEX;
 
 import android.app.AlertDialog;
 import android.os.Bundle;
@@ -19,7 +16,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
-import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
@@ -34,6 +30,8 @@ import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.data.User;
 import com.seg2505.uTaste.data.UserViewModel;
 import com.seg2505.uTaste.databinding.FragmentProfileBinding;
+import com.seg2505.uTaste.utils.UserHelpers;
+import com.seg2505.uTaste.utils.UserLaunchNavigationHelper;
 
 
 import java.util.Objects;
@@ -64,7 +62,6 @@ public class ProfileFragment extends Fragment {
                              ViewGroup container,
                              Bundle savedInstanceState) {
         binding = DataBindingUtil.inflate(inflater, R.layout.fragment_profile, container, false);
-
         binding.setLifecycleOwner(getViewLifecycleOwner());
         binding.setProfileVm(profileViewModel);
         binding.setUserVm(userViewModel);
@@ -79,7 +76,7 @@ public class ProfileFragment extends Fragment {
         onBackPressedCallback = new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                attemptExit();
+                attemptExit(() -> back());
             }
         };
 
@@ -88,22 +85,32 @@ public class ProfileFragment extends Fragment {
         );
 
 
-        binding.btnRevert.setOnClickListener(v->{
-            revertChanges();
+        binding.btnRevert.setOnClickListener(v-> revertChanges());
+
+        binding.btnEditPassword.setOnClickListener(v-> editPwd());
+
+        binding.btnLogout.setOnClickListener(v-> logout());
+
+        binding.profileImageContainerBtn.setOnClickListener(v -> {
+            User user = userViewModel.userLiveData.getValue();
+            if (user != null) {
+                int next = UserHelpers.getNextPfp(user);
+//                binding.profileImage.setImageResource(next);
+                user.setPfpResId(next);
+                userViewModel.updateUser(user);
+            }
         });
 
-        binding.btnEditPassword.setOnClickListener(v->{
-            editPwd();
-        });
 
 
-        // init the profile fields from the user
-        // only set the, if empty which is only when the fragment is created for the first time
+
         userViewModel.userLiveData.observe(getViewLifecycleOwner(), user -> {
             if (user != null) {
 
-                binding.profileImage.setImageResource(user.getPfpResId());
+                binding.profileImage.setImageResource(user.getPfpResId()); // TODO this could be done using the @{} notation in the xml using a Binding Adapter
 
+                // init the profile fields from the user
+                // only set the, if empty which is only when the fragment is created for the first time
                 if (Objects.equals(profileViewModel.firstName.getValue(), "")) {
                     profileViewModel.firstName.setValue(user.getFirstName());
                 }
@@ -130,9 +137,7 @@ public class ProfileFragment extends Fragment {
         );
 
         // Apply button click listener
-        binding.btnApplyLayoutBtn.setOnClickListener(v->{
-            applyChanges();
-        });
+        binding.btnApplyLayoutBtn.setOnClickListener(v-> applyChanges());
 
         // This is to be able to temporary save the edits to the profile view
         // and to be able to know what has changed.
@@ -160,31 +165,36 @@ public class ProfileFragment extends Fragment {
 
     }
 
-    private void attemptExit() {
+    void logout(){
+        attemptExit(() -> UserLaunchNavigationHelper.logout(requireContext()));
+    }
+
+    private void attemptExit(Runnable proceedAction) {
         if (Boolean.TRUE.equals(profileViewModel.hasAnyChanges.getValue())) {
-            showConfirmDialog();
+            showConfirmDialog(proceedAction);
         } else {
-            requireActivity().finish();
+            proceedAction.run();
+        }
+    }
+
+    private void back(){
+        // TODO this will change once we introduce navigation controller
+        if (!requireActivity().getSupportFragmentManager().popBackStackImmediate()) {
+            requireActivity().finish(); // shouldnt happen
         }
     }
 
 
-    private void showConfirmDialog() {
+    private void showConfirmDialog(Runnable proceedAction) {
         new AlertDialog.Builder(requireContext())
                 .setTitle("Discard changes?")
                 .setMessage("You have unsaved changes. Do you want to save or discard?")
                 .setPositiveButton("Save", (d, w) -> {
                     applyChanges();
-//                    onBackPressedCallback.setEnabled(false);
-                    requireActivity().finish();
-
+                    proceedAction.run();
                 })
-                .setNegativeButton("Discard", (d, w) -> {
-//                    onBackPressedCallback.setEnabled(false);
-                    requireActivity().finish();
-
-                })
-                .setNeutralButton("Cancel",null)
+                .setNegativeButton("Discard", (d, w) -> proceedAction.run())
+                .setNeutralButton("Cancel", null)
                 .show();
     }
 
@@ -203,6 +213,7 @@ public class ProfileFragment extends Fragment {
 
     private void editPwd() {
         Toast.makeText(getContext(), "Not Implemented!", Toast.LENGTH_SHORT).show();
+         // implement user.changePassword()
         // TODO we could use a dialog fragment for this.
     }
 

@@ -90,7 +90,7 @@
                 android:layout_marginTop="10dp"
                 android:layout_marginBottom="30dp"
                 android:fontFamily="sans-serif"
-                android:text="uTaste"
+                android:text="@string/utaste"
                 android:textColor="@color/primary"
                 android:textSize="60sp"
                 android:textStyle="bold"
@@ -119,6 +119,17 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
+
+        <ImageView
+            android:id="@+id/imageView"
+            android:layout_width="123dp"
+            android:layout_height="60dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginTop="40dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/uottawa_logo2"
+            app:tint="@color/uottawa_logo" />
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

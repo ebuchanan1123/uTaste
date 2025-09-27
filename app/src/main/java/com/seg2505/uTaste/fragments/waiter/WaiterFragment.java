@@ -1,4 +1,4 @@
-package com.seg2505.uTaste.fragments.waiter_home;
+package com.seg2505.uTaste.fragments.waiter;
 
 import androidx.databinding.DataBindingUtil;
 import androidx.lifecycle.ViewModelProvider;
@@ -16,6 +16,7 @@ import android.view.ViewGroup;
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.databinding.FragmentWaiterHomeBinding;
 import com.seg2505.uTaste.data.UserViewModel;
+import com.seg2505.uTaste.fragments.profile.ProfileFragment;
 
 
 public class WaiterFragment extends Fragment {
@@ -46,4 +47,13 @@ public class WaiterFragment extends Fragment {
         return binding.getRoot();
     }
 
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        binding.btnTmpProfile.setOnClickListener(v-> requireActivity().getSupportFragmentManager().beginTransaction()
+                .replace(R.id.container, ProfileFragment.newInstance())
+                .addToBackStack(null)
+                .commit());
+    }
 }

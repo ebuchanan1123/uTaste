@@ -1,4 +1,4 @@
-package com.seg2505.uTaste.fragments.chef_home;
+package com.seg2505.uTaste.fragments.chef;
 
 import androidx.databinding.DataBindingUtil;
 import androidx.lifecycle.ViewModelProvider;
@@ -16,7 +16,8 @@ import android.view.ViewGroup;
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.databinding.FragmentChefHomeBinding;
 import com.seg2505.uTaste.data.UserViewModel;
-import com.seg2505.uTaste.fragments.admin_home.AdminViewModel;
+import com.seg2505.uTaste.fragments.admin.AdminViewModel;
+import com.seg2505.uTaste.fragments.profile.ProfileFragment;
 
 public class ChefFragment extends Fragment {
 
@@ -46,4 +47,13 @@ public class ChefFragment extends Fragment {
         return binding.getRoot();
     }
 
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        binding.btnTmpProfile.setOnClickListener(v-> requireActivity().getSupportFragmentManager().beginTransaction()
+                .replace(R.id.container, ProfileFragment.newInstance())
+                .addToBackStack(null)
+                .commit());
+    }
 }

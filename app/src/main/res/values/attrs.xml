@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+<!--    This is for the custom edit text view attributes -->
     <declare-styleable name="LabeledEditText">
         <attr name="labelText" format="string" />
         <attr name="fieldText" format="string" />
