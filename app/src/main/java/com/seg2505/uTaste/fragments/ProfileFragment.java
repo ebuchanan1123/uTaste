@@ -1,50 +1,50 @@
 package com.seg2505.uTaste.fragments;
 
+import androidx.navigation.NavController;
+import androidx.navigation.fragment.NavHostFragment;
+
+
 import static android.view.View.GONE;
-import static android.view.View.INVISIBLE;
 import static android.view.View.VISIBLE;
 
 import static com.seg2505.uTaste.fragments.ProfileViewModel.EMAIL_INDEX;
 import static com.seg2505.uTaste.fragments.ProfileViewModel.FIRST_NAME_INDEX;
 import static com.seg2505.uTaste.fragments.ProfileViewModel.LAST_NAME_INDEX;
 
-import android.content.Intent;
+import android.app.AlertDialog;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.databinding.DataBindingUtil;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.MutableLiveData;
-import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.seg2505.uTaste.R;
-import com.seg2505.uTaste.activities.LauncherActivity;
-import com.seg2505.uTaste.custom.LabeledEditText;
-import com.seg2505.uTaste.data.AppDatabase;
 import com.seg2505.uTaste.data.User;
 import com.seg2505.uTaste.data.UserViewModel;
 import com.seg2505.uTaste.databinding.FragmentProfileBinding;
 
 
-import java.util.Arrays;
 import java.util.Objects;
-import java.util.function.Consumer;
 import java.util.function.Function;
 
 public class ProfileFragment extends Fragment {
     private ProfileViewModel profileViewModel;
     private UserViewModel userViewModel;
     private FragmentProfileBinding binding;
+
+    OnBackPressedCallback onBackPressedCallback;
 
     public static ProfileFragment newInstance() {
         return new ProfileFragment();
@@ -76,6 +76,22 @@ public class ProfileFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        onBackPressedCallback = new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                attemptExit();
+            }
+        };
+
+        requireActivity().getOnBackPressedDispatcher().addCallback(
+                getViewLifecycleOwner(), onBackPressedCallback
+        );
+
+
+        binding.btnRevert.setOnClickListener(v->{
+            revertChanges();
+        });
+
         binding.btnEditPassword.setOnClickListener(v->{
             editPwd();
         });
@@ -85,6 +101,8 @@ public class ProfileFragment extends Fragment {
         // only set the, if empty which is only when the fragment is created for the first time
         userViewModel.userLiveData.observe(getViewLifecycleOwner(), user -> {
             if (user != null) {
+
+                binding.profileImage.setImageResource(user.getPfpResId());
 
                 if (Objects.equals(profileViewModel.firstName.getValue(), "")) {
                     profileViewModel.firstName.setValue(user.getFirstName());
@@ -113,7 +131,7 @@ public class ProfileFragment extends Fragment {
 
         // Apply button click listener
         binding.btnApplyLayoutBtn.setOnClickListener(v->{
-            onApplyClicked();
+            applyChanges();
         });
 
         // This is to be able to temporary save the edits to the profile view
@@ -138,6 +156,49 @@ public class ProfileFragment extends Fragment {
                 EMAIL_INDEX,
                 User::getEmail
         );
+
+
+    }
+
+    private void attemptExit() {
+        if (Boolean.TRUE.equals(profileViewModel.hasAnyChanges.getValue())) {
+            showConfirmDialog();
+        } else {
+            requireActivity().finish();
+        }
+    }
+
+
+    private void showConfirmDialog() {
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Discard changes?")
+                .setMessage("You have unsaved changes. Do you want to save or discard?")
+                .setPositiveButton("Save", (d, w) -> {
+                    applyChanges();
+//                    onBackPressedCallback.setEnabled(false);
+                    requireActivity().finish();
+
+                })
+                .setNegativeButton("Discard", (d, w) -> {
+//                    onBackPressedCallback.setEnabled(false);
+                    requireActivity().finish();
+
+                })
+                .setNeutralButton("Cancel",null)
+                .show();
+    }
+
+    private void revertChanges() {
+
+        User user = userViewModel.userLiveData.getValue();
+
+        if (user != null) {
+            profileViewModel.firstName.setValue(user.getFirstName());
+            profileViewModel.lastName.setValue(user.getLastName());
+            profileViewModel.email.setValue(user.getEmail());
+            profileViewModel.resetChanges();
+        }
+
     }
 
     private void editPwd() {
@@ -180,7 +241,7 @@ public class ProfileFragment extends Fragment {
      * Sets the values on the user view model and 'commits' the changes to the db.
      * Also resets the changes flag in the view model to hide the apply button.
      * */
-    private void onApplyClicked() {
+    private void applyChanges() {
 
         User user = userViewModel.userLiveData.getValue();
         if (user!=null) {

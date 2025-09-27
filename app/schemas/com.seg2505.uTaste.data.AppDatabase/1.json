@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "1c475448c1e8ac2a499e14f552baa95d",
+    "identityHash": "3c455269367e077c51523bbb85097f88",
     "entities": [
       {
         "tableName": "user",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`uid` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `first_name` TEXT, `last_name` TEXT, `email` TEXT, `password_hash` TEXT, `salt` TEXT, `role` TEXT, `created_at` INTEGER, `last_modified` INTEGER)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`uid` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `first_name` TEXT, `last_name` TEXT, `email` TEXT, `password_hash` TEXT, `salt` TEXT, `role` TEXT, `created_at` INTEGER, `last_modified` INTEGER, `pfp_res_id` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "uid",
@@ -53,6 +53,12 @@
             "fieldPath": "lastModified",
             "columnName": "last_modified",
             "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "pfpResId",
+            "columnName": "pfp_res_id",
+            "affinity": "INTEGER",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -76,7 +82,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '1c475448c1e8ac2a499e14f552baa95d')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '3c455269367e077c51523bbb85097f88')"
     ]
   }
 }

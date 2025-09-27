@@ -7,6 +7,7 @@ import androidx.room.Ignore;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
+import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.Role;
 import com.seg2505.uTaste.utils.Security;
 
@@ -42,6 +43,9 @@ public class User {
     @ColumnInfo(name = "last_modified")
     private Date lastModified;
 
+    @ColumnInfo(name = "pfp_res_id")
+    private int pfpResId;
+
 
     @Ignore
     public User(String email, Role role) {
@@ -51,8 +55,11 @@ public class User {
         this.lastModified = new Date();
         this.salt = Security.generateSalt();
         this.passwordHash = Security.hashPassword(getDefaultPassword(role), salt);
+        this.pfpResId = getDefaultPfp(role);
 
     }
+
+
 
     @Ignore
     public User(String firstName, String lastName, String email, Role role){
@@ -70,7 +77,8 @@ public class User {
             Date createdAt,
             Date lastModified,
             String passwordHash,
-            String salt
+            String salt,
+            int pfpResId
     ){
         this.uid = uid;
         this.firstName = firstName;
@@ -81,6 +89,7 @@ public class User {
         this.lastModified = lastModified;
         this.passwordHash = passwordHash;
         this.salt = salt;
+        this.pfpResId = pfpResId;
 
     } // for Room.
 
@@ -104,6 +113,9 @@ public class User {
     public String getPasswordHash(){return passwordHash;}
     public String getSalt(){return salt;}
 
+    public int getPfpResId(){return pfpResId;}
+    public void setPfpResId(int pfpResId){this.pfpResId = pfpResId;}
+
 
     @NonNull
     public String toString() {
@@ -115,6 +127,7 @@ public class User {
                 "- role=" + role + '\n' +
                 "- createdAt=" + createdAt + '\n' +
                 "- lastModified=" + lastModified + '\n' +
+                "- pfpResId=" + pfpResId +
                 '}';
     }
 
@@ -133,6 +146,18 @@ public class User {
 //            default:
 //                throw new IllegalArgumentException("Unknown role: " + role);
 //        }
+    }
+
+    private static int getDefaultPfp(Role role) {
+        switch (role) {
+            case ADMIN:
+                return R.drawable.king;
+            case CHEF:
+                return R.drawable.chef;
+            case WAITER:
+                return new int[]{R.drawable.waiter_girl, R.drawable.waiter_guy}[(int)(Math.random() * 2)];
+        }
+        return R.drawable.profile_circle;
     }
 
 }

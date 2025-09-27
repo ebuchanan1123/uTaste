@@ -7,38 +7,65 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <LinearLayout
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/btnApplyLayoutContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="end"
-            android:orientation="horizontal"
+            android:paddingVertical="10dp"
+            android:background="@drawable/apply_container_bg"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            android:padding="10dp"
-            android:background="@drawable/apply_container_bg"
-            >
+            app:layout_constraintStart_toStartOf="parent">
+
+            <!-- Left-aligned back button -->
+
+            <!-- Changes text -->
+            <ImageButton
+                android:id="@+id/btnRevert"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="12dp"
+                android:background="@drawable/edit_pwd_bg"
+                android:backgroundTint="@color/primary_transparent"
+                android:padding="10dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/arrow_go_back"
+                android:tooltipText="Revert Changes"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintVertical_bias="0.0"
+                app:tint="@color/text_contrast_inverted" />
 
             <TextView
                 android:id="@+id/tvChangesText"
-                android:layout_width="180dp"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="15dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="12dp"
                 android:gravity="end"
-                android:text="You've made some changes to your profile." />
+                android:text="You've made some changes to your profile."
+                app:layout_constraintBottom_toBottomOf="@+id/btnApplyLayoutBtn"
+                app:layout_constraintEnd_toStartOf="@+id/btnApplyLayoutBtn"
+                app:layout_constraintStart_toEndOf="@+id/btnRevert"
+                app:layout_constraintTop_toTopOf="@+id/btnApplyLayoutBtn" />
 
+            <!-- Apply button -->
             <LinearLayout
                 android:id="@+id/btnApplyLayoutBtn"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="12dp"
                 android:background="@drawable/apply_btn_bg"
                 android:backgroundTint="@color/primary"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
                 android:orientation="horizontal"
-                android:padding="8dp">
+                android:padding="8dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent">
 
                 <ImageView
                     android:id="@+id/btnApplyIcon"
@@ -55,9 +82,9 @@
                     android:text="Apply"
                     android:textColor="@color/text_contrast"
                     android:textStyle="bold" />
-
             </LinearLayout>
-        </LinearLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
 
         <ScrollView
             android:layout_width="match_parent"
@@ -75,15 +102,39 @@
                 android:divider="@drawable/profile_items_divider"
                 android:orientation="vertical"
                 android:padding="30dp"
-                android:showDividers="middle">
+                android:showDividers="middle"
 
-                <ImageView
-                    android:id="@+id/img_pfp"
+                >
+                <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginVertical="20dp"
-                    app:srcCompat="@drawable/profile_circle"
-                    app:tint="@color/primary" />
+                    android:layout_height="match_parent">
+
+                    <FrameLayout
+                        android:layout_width="120dp"
+                        android:layout_height="120dp"
+                        android:background="@drawable/circle_bg"
+                        android:clipToOutline="true"
+                        android:padding="10dp"
+
+
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent">
+
+                        <ImageView
+                            android:id="@+id/profileImage"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:src="@drawable/profile_circle"
+
+                            />
+                    </FrameLayout>
+
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+
 
                 <com.seg2505.uTaste.custom.LabeledEditText
                     android:id="@+id/letFirstName"
@@ -138,15 +189,14 @@
                     android:id="@+id/btnEditPassword"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/edit_pwd_bg"
+                    android:layout_gravity="end"
 
+                    android:background="@drawable/edit_pwd_bg"
                     android:clickable="true"
                     android:focusable="true"
-                    android:layout_gravity="end"
                     android:orientation="horizontal"
                     android:paddingHorizontal="20dp"
-                    android:paddingVertical="8dp"
-                    >
+                    android:paddingVertical="8dp">
 
                     <ImageView
                         android:id="@+id/btnEditPwdIcon"

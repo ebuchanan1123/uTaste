@@ -8,6 +8,7 @@
 
     <color name="primary">#FFF2C9</color>
     <color name="primary_subtle">#9D8D66</color>
+    <color name="primary_transparent">#19A6805D</color>
     <color name="secondary">#DBB5F4</color>
     <color name="thirdary">#8B75EF</color>
     <color name="text_primary">#eeeeee</color>
