@@ -4,6 +4,7 @@ import android.util.Log;
 
 import androidx.lifecycle.LiveData;
 
+import java.util.Date;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -34,6 +35,7 @@ public class UserRepository {
 
     public void update(User user) {
         databaseWriteExecutor.execute(() -> {
+            user.setLastModified(new Date());
             userDao.update(user);
             Log.d("UserRepository", "User updated in DB: " + user.getEmail());
         });

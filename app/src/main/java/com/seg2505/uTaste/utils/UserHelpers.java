@@ -56,10 +56,8 @@ public class UserHelpers {
         }
     }
 
-    public static @DrawableRes int getNextPfp(User user){
-
-        @DrawableRes int currentPfpResId = user.getPfpResId();
-        @DrawableRes int[] pfp_imgs = getProfileImgsOfRole(user.getRole());
+    public static @DrawableRes int getNextPfp(int currentPfpResId , Role role){
+        @DrawableRes int[] pfp_imgs = getProfileImgsOfRole(role);
 
 
         int index = -1;
@@ -81,6 +79,15 @@ public class UserHelpers {
         } else {
             return pfp_imgs[index + 1];
         }
+
+
+    }
+
+    public static @DrawableRes int getNextPfp(User user){
+
+        @DrawableRes int currentPfpResId = user.getPfpResId();
+        Role role = user.getRole();
+        return getNextPfp(currentPfpResId, role);
 
     }
 }

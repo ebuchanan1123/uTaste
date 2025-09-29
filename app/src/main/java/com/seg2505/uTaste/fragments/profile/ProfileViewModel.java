@@ -10,12 +10,14 @@ public class ProfileViewModel extends ViewModel {
     public final MutableLiveData<String> firstName = new MutableLiveData<>("");
     public final MutableLiveData<String> lastName = new MutableLiveData<>("");
     public final MutableLiveData<String> email = new MutableLiveData<>("");
+    public final MutableLiveData<Integer> profilePicture = new MutableLiveData<>(0);
 
     // Array to track individual field changes
-    private final boolean[] fieldHasChanged = new boolean[3];
+    private final boolean[] fieldHasChanged = new boolean[4];
     public static final int FIRST_NAME_INDEX = 0;
     public static final int LAST_NAME_INDEX = 1;
     public static final int EMAIL_INDEX = 2;
+    public static final int PROFILE_PICTURE_INDEX = 3;
 
     // LiveData to observe if any field has changed
     private final MutableLiveData<Boolean> _hasAnyChanges = new MutableLiveData<>(false);

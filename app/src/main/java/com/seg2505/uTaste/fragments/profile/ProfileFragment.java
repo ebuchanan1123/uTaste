@@ -7,6 +7,7 @@ import static android.view.View.VISIBLE;
 import static com.seg2505.uTaste.fragments.profile.ProfileViewModel.EMAIL_INDEX;
 import static com.seg2505.uTaste.fragments.profile.ProfileViewModel.FIRST_NAME_INDEX;
 import static com.seg2505.uTaste.fragments.profile.ProfileViewModel.LAST_NAME_INDEX;
+import static com.seg2505.uTaste.fragments.profile.ProfileViewModel.PROFILE_PICTURE_INDEX;
 
 import android.app.AlertDialog;
 import android.os.Bundle;
@@ -96,10 +97,19 @@ public class ProfileFragment extends Fragment {
         binding.profileImageContainerBtn.setOnClickListener(v -> {
             User user = userViewModel.userLiveData.getValue();
             if (user != null) {
-                int next = UserHelpers.getNextPfp(user);
-//                binding.profileImage.setImageResource(next);
-                user.setPfpResId(next);
-                userViewModel.updateUser(user);
+
+                int currentPfp = profileViewModel.profilePicture.getValue() != null && profileViewModel.profilePicture.getValue() != 0
+                        ? profileViewModel.profilePicture.getValue()
+                        : user.getPfpResId();
+
+                int next = UserHelpers.getNextPfp(currentPfp, user.getRole());
+
+                profileViewModel.profilePicture.setValue(next);
+
+                boolean changed = (next != user.getPfpResId());
+                profileViewModel.setChangedAt(PROFILE_PICTURE_INDEX, changed);
+
+                binding.profileImage.setImageResource(next); // TODO this is here since we dont use @{} for the pfp (which is probably fine)
             }
         });
 
@@ -109,10 +119,14 @@ public class ProfileFragment extends Fragment {
         userViewModel.userLiveData.observe(getViewLifecycleOwner(), user -> {
             if (user != null) {
 
-                binding.profileImage.setImageResource(user.getPfpResId()); // TODO this could be done using the @{} notation in the xml using a Binding Adapter
+                // Use profile picture from view model if it exists, otherwise use user's picture
+                int displayPfp = profileViewModel.profilePicture.getValue() != null && profileViewModel.profilePicture.getValue() != 0
+                    ? profileViewModel.profilePicture.getValue()
+                    : user.getPfpResId();
+                binding.profileImage.setImageResource(displayPfp);
 
                 // init the profile fields from the user
-                // only set the, if empty which is only when the fragment is created for the first time
+                // only set them if empty which is only when the fragment is created for the first time
                 if (Objects.equals(profileViewModel.firstName.getValue(), "")) {
                     profileViewModel.firstName.setValue(user.getFirstName());
                 }
@@ -121,6 +135,9 @@ public class ProfileFragment extends Fragment {
                 }
                 if (Objects.equals(profileViewModel.email.getValue(), "")) {
                     profileViewModel.email.setValue(user.getEmail());
+                }
+                if (profileViewModel.profilePicture.getValue() == null || profileViewModel.profilePicture.getValue() == 0) {
+                    profileViewModel.profilePicture.setValue(user.getPfpResId());
                 }
 
             }
@@ -216,7 +233,11 @@ public class ProfileFragment extends Fragment {
             profileViewModel.firstName.setValue(user.getFirstName());
             profileViewModel.lastName.setValue(user.getLastName());
             profileViewModel.email.setValue(user.getEmail());
+            profileViewModel.profilePicture.setValue(user.getPfpResId());
             profileViewModel.resetChanges();
+
+            // Update the UI to show the original profile picture
+            binding.profileImage.setImageResource(user.getPfpResId()); // TODO this is here since we dont use @{} for the pfp
         }
 
     }
@@ -269,6 +290,11 @@ public class ProfileFragment extends Fragment {
             user.setFirstName(binding.letFirstName.getText());
             user.setLastName(binding.letLastName.getText());
             user.setEmail(binding.letEmail.getText());
+
+            if (profileViewModel.profilePicture.getValue() != null && profileViewModel.profilePicture.getValue() != 0) {
+                user.setPfpResId(profileViewModel.profilePicture.getValue());
+            }
+            
             userViewModel.updateUser(user);
             profileViewModel.resetChanges();
 
