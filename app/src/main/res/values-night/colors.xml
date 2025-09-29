@@ -14,6 +14,8 @@
     <color name="text_primary">#eeeeee</color>
     <color name="text_secondary">#827A92</color>
 
+    <color name="toolBarBg">#2C2538</color>
+
 
 
     <color name="default_labeled_edit_text_enabled_color">#FFFFFF</color>

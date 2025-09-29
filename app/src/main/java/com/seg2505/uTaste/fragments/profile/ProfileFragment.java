@@ -76,7 +76,9 @@ public class ProfileFragment extends Fragment {
         onBackPressedCallback = new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
+                setEnabled(false);
                 attemptExit(() -> back());
+                setEnabled(true);
             }
         };
 
@@ -178,10 +180,15 @@ public class ProfileFragment extends Fragment {
     }
 
     private void back(){
-        // TODO this will change once we introduce navigation controller
-        if (!requireActivity().getSupportFragmentManager().popBackStackImmediate()) {
-            requireActivity().finish(); // shouldnt happen
-        }
+
+        requireActivity().getOnBackPressedDispatcher().onBackPressed(); // normal behavior
+
+//        if (requireActivity().getSupportFragmentManager().getBackStackEntryCount() > 0) {
+//            requireActivity().getSupportFragmentManager().popBackStack();
+//        } else {
+//            requireActivity().onBackPressed(); // fallback, respects activity behavior
+//        }
+
     }
 
 
@@ -193,7 +200,10 @@ public class ProfileFragment extends Fragment {
                     applyChanges();
                     proceedAction.run();
                 })
-                .setNegativeButton("Discard", (d, w) -> proceedAction.run())
+                .setNegativeButton("Discard", (d, w) -> {
+                    profileViewModel.resetChanges();
+                    proceedAction.run();
+                })
                 .setNeutralButton("Cancel", null)
                 .show();
     }

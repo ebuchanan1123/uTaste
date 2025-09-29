@@ -1,86 +1,160 @@
 package com.seg2505.uTaste.activities;
 
-
 import static com.seg2505.uTaste.activities.AuthenticationActivity.EXTRA_USER_UID;
 
 import android.content.Intent;
-
-import android.content.res.Resources;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
+import android.view.View;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.databinding.ViewDataBinding;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavController;
+import androidx.navigation.ui.AppBarConfiguration;
+import androidx.navigation.ui.NavigationUI;
 
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.data.UserViewModel;
+import com.seg2505.uTaste.databinding.ActivityLoggedInBaseBinding;
+import com.seg2505.uTaste.utils.MiscUtils;
 import com.seg2505.uTaste.utils.UserLaunchNavigationHelper;
 
-
-
 /**
- * Base class for activities that require a logged in user.
- * */
+ * Base class for activities that require a logged in user
+ * and automatically provide a toolbar.
+ */
 public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseActivity {
     protected UserViewModel userViewModel;
     protected VB binding;
+    private ActivityLoggedInBaseBinding baseBinding;
 
+    /** Subclasses provide their binding inflater */
     protected abstract VB inflateBinding(LayoutInflater inflater);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+//
+//        if (findViewById(R.id.nav_host_fragment)== null){
+//            throw new Resources.NotFoundException("Main container layout not found. Every subclass of LoggedInActivity must have a main layout with id 'container'.");
+//        }
+//
+//        // TODO update this when adding toolbar.
+//        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.nav_host_fragment), (v, insets) -> {
+//            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+//            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+//            return insets;
+//        });
 
+        // Inflate the base layout (with toolbar + content frame)
+        baseBinding = ActivityLoggedInBaseBinding.inflate(getLayoutInflater());
+        super.setContentView(baseBinding.getRoot());
+
+        // Inflate child layout into the content frame
         binding = inflateBinding(getLayoutInflater());
-        setContentView(binding.getRoot());
+        baseBinding.contentFrame.addView(binding.getRoot());
 
-        if (findViewById(R.id.container)== null){
-            throw new Resources.NotFoundException("Main container layout not found. Every subclass of LoggedInActivity must have a main layout with id 'container'.");
-        }
 
-        // TODO update this when adding toolbar.
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.container), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
 
 
         userViewModel = new ViewModelProvider(this).get(UserViewModel.class);
 
         Intent intent = getIntent();
         int userId = intent.getIntExtra(EXTRA_USER_UID, -1);
-        if(userId == -1){
+        if (userId == -1) {
             throw new RuntimeException("No user id provided in Extra.");
         }
-
         userViewModel.setUserIdToObserve(userId);
 
         binding.setLifecycleOwner(this);
 
-        // Making sure the user actually meant to log out.
+        // Handle back button → confirm logout
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
+                if (getNavController() != null && !getNavController().popBackStack()) {
 
-                if (getSupportFragmentManager().getBackStackEntryCount() == 0) { // If its the last activity (nothing to go back to)
                     showLogoutConfirmationDialog();
-                } else {
-                    // Disable this callback temporarily and let the default behavior handle it
-                    // Basically without it, it would loop since it would get called again when back is pressed
-                    setEnabled(false);
-                    getOnBackPressedDispatcher().onBackPressed();
-                    setEnabled(true);
                 }
+
             }
         });
 
+
+        setupNavigation(); // order matters
+        setupToolbar();
+
+        userViewModel.userLiveData.observe(this, user -> {
+            if (user != null) {
+                baseBinding.profileImage.setImageResource(user.getPfpResId());
+                baseBinding.tvName.setText((user.getFullName()));
+            }
+        });
     }
+
+
+    protected void setupToolbar() {
+        Toolbar toolbar = baseBinding.baseToolbar;
+        setSupportActionBar(toolbar);
+
+        ViewCompat.setOnApplyWindowInsetsListener(toolbar, (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+
+            v.setPadding(v.getPaddingLeft(), systemBars.top, v.getPaddingRight(), v.getPaddingBottom());
+
+            return insets;
+        });
+
+        NavController navController = getNavController();
+
+        if (navController != null) {
+
+            baseBinding.profileImageContainerBtn.setOnClickListener(v -> {
+                    navController.navigate(R.id.profileFragment);
+                });
+
+
+            AppBarConfiguration appBarConfig = new AppBarConfiguration.Builder(
+                    navController.getGraph())
+                    .build();
+
+            // post to make sure the toolbar is ready
+            baseBinding.baseToolbar.post(() -> NavigationUI.setupWithNavController(baseBinding.baseToolbar, navController, appBarConfig));
+
+            navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
+                if (destination.getId() == R.id.profileFragment) {
+                    baseBinding.profileImageContainerBtn.setVisibility(View.GONE);
+                } else {
+                    baseBinding.profileImageContainerBtn.setVisibility(View.VISIBLE);
+                    baseBinding.profileImageContainerBtn.setAlpha(0f);
+                    baseBinding.profileImageContainerBtn.setTranslationX(baseBinding.profileImageContainerBtn.getWidth());
+                    baseBinding.profileImageContainerBtn.animate()
+                            .translationX(0)
+                            .alpha(1f)
+                            .setDuration(300)
+                            .start();
+                }
+            });
+
+
+        }else{
+        Log.e("LoggedInActivity_TAG", "setupToolbar: navController is null");
+    }
+
+
+    }
+
+    protected abstract void setupNavigation();
+    protected abstract NavController getNavController();
+
+
 
     private void showLogoutConfirmationDialog() {
         new AlertDialog.Builder(this)
@@ -90,6 +164,4 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
                 .setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss())
                 .show();
     }
-
-
 }

@@ -51,9 +51,6 @@ public class ChefFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        binding.btnTmpProfile.setOnClickListener(v-> requireActivity().getSupportFragmentManager().beginTransaction()
-                .replace(R.id.container, ProfileFragment.newInstance())
-                .addToBackStack(null)
-                .commit());
+
     }
 }

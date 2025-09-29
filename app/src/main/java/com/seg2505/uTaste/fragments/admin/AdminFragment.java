@@ -1,5 +1,6 @@
 package com.seg2505.uTaste.fragments.admin;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.databinding.DataBindingUtil;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -13,6 +14,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.databinding.FragmentAdminHomeBinding;
@@ -59,36 +61,52 @@ public class AdminFragment extends Fragment {
         binding.btnDeleteDb.setOnClickListener(v-> onDeleteDBClicked()
         );
 
-        binding.btnTmpProfile.setOnClickListener(v-> requireActivity().getSupportFragmentManager().beginTransaction()
-                .replace(R.id.container, ProfileFragment.newInstance())
-                .addToBackStack(null)
-                .commit());
-
     }
 
     private void onDeleteDBClicked() {
 
-        String dbName = AppDatabase.DATABASE_NAME;
-        try {
+        showDeleteDatabaseAlert(() -> {
+            String dbName = AppDatabase.DATABASE_NAME;
+            try {
 
-            AppDatabase.destroyInstance();
+                AppDatabase.destroyInstance();
 
-            if (requireContext().deleteDatabase(dbName)) {
+                if (requireContext().deleteDatabase(dbName)) {
 
-                Log.i("DatabaseHelper", "Database '" + dbName + "' deleted successfully.");
+                    Log.i("DatabaseHelper", "Database '" + dbName + "' deleted successfully.");
 
-                UserLaunchNavigationHelper.logout(requireContext());
-                requireActivity().finish();
+                    UserLaunchNavigationHelper.logout(requireContext());
+                    requireActivity().finish();
 
-            } else {
-                Log.w("DatabaseHelper", "Failed to delete database '" + dbName + "'. It might not exist.");
+                } else {
+                    Log.w("DatabaseHelper", "Failed to delete database '" + dbName + "'. It might not exist.");
+                }
+            } catch (Exception e) {
+                Log.e("DatabaseHelper", "Error deleting database '" + dbName + "'", e);
             }
-        } catch (Exception e) {
-            Log.e("DatabaseHelper", "Error deleting database '" + dbName + "'", e);
-        }
+        });
     }
 
+    public void showDeleteDatabaseAlert(Runnable onConfirm) {
 
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext(), R.style.AppTheme_Dialog_Rounded);
+        LayoutInflater inflater = this.getLayoutInflater();
+        View dialogView = inflater.inflate(R.layout.dialog_delete_db_layout, null);
+        builder.setView(dialogView);
+
+        AlertDialog helpDialog = builder.create();
+
+        Button gotItButton = dialogView.findViewById(R.id.btn_dialog_delete);
+        gotItButton.setOnClickListener(v -> {
+            onConfirm.run();
+            helpDialog.dismiss();
+
+        });
+        Button cancelButton = dialogView.findViewById(R.id.btn_dialog_cancel);
+        cancelButton.setOnClickListener(v -> helpDialog.dismiss());
+
+        helpDialog.show();
+    }
 
 
 }

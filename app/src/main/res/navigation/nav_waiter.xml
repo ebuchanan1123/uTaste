@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/waiter_nav"
+    app:startDestination="@id/waiterFragment">
+
+    <fragment
+        android:id="@+id/waiterFragment"
+        android:name="com.seg2505.uTaste.fragments.waiter.WaiterFragment"
+        android:label="Home" />
+
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="com.seg2505.uTaste.fragments.profile.ProfileFragment"
+        android:label="Profile" />
+
+</navigation>

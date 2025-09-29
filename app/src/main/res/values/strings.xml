@@ -17,4 +17,11 @@
     <string name="change_password">Change Password</string>
     <string name="logout">Logout</string>
 
+    <string name="delete_db_message">
+        This action will permanently delete all data in the database.
+        \n\nAdmin password will reset to <b>\'admin_pwd\'</b> and Chef password to <b>\'chef_pwd\'</b>.
+        \n\nAre you sure you want to proceed?
+    </string>
+
+
 </resources>

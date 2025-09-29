@@ -1,13 +1,19 @@
 package com.seg2505.uTaste.activities;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
+
+import androidx.navigation.NavController;
+import androidx.navigation.fragment.NavHostFragment;
 
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.databinding.ActivityChefBinding;
 import com.seg2505.uTaste.fragments.chef.ChefFragment;
 
 public class ChefActivity extends LoggedInActivity<ActivityChefBinding> {
+
+    NavController navController;
 
     @Override
     protected ActivityChefBinding inflateBinding(LayoutInflater inflater) {
@@ -18,12 +24,25 @@ public class ChefActivity extends LoggedInActivity<ActivityChefBinding> {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        if (savedInstanceState == null) {
-            getSupportFragmentManager().beginTransaction()
-                    .replace(R.id.container, ChefFragment.newInstance())
-                    .commitNow();
-        }
+//        if (savedInstanceState == null) {
+//            getSupportFragmentManager().beginTransaction()
+//                    .replace(R.id.container, ChefFragment.newInstance())
+//                    .commitNow();
+//        }
     }
 
+    @Override
+    protected void setupNavigation() {
+        NavHostFragment navHostFragment = (NavHostFragment)
+                getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
+        if (navHostFragment != null) {
+            navController = navHostFragment.getNavController();
+        }else Log.e("AdminActivity_TAG", "setupNavigation: navHostFragment is null");
+    }
+
+    @Override
+    protected NavController getNavController() {
+        return navController;
+    }
 
 }

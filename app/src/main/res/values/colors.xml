@@ -26,6 +26,10 @@
 
 
 
+    <color name="toolBarBg">#FFA865</color>
+    <color name="deleteDBbg">#191721</color>
+    <color name="deleteDBbg2">#FF0000</color>
+    <color name="gray1">#4E4E4E</color>
 
 
 
