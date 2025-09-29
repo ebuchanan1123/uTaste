@@ -30,10 +30,7 @@ public class LauncherActivity extends AppCompatActivity {
         // TODO already logged in ?
 
         Executors.newSingleThreadExecutor().execute(()->{
-            AppDatabase db = Room.databaseBuilder(getApplicationContext(),
-                    AppDatabase.class, "uTaste.db").build();
-
-
+            AppDatabase db = AppDatabase.getDatabase(this);
             UserDao userDao = db.userDao();
 
             if (userDao.countUsersWithRoleBlocking(Role.ADMIN) == 0) {

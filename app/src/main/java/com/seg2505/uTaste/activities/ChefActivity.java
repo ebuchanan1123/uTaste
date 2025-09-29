@@ -31,18 +31,4 @@ public class ChefActivity extends LoggedInActivity<ActivityChefBinding> {
 //        }
     }
 
-    @Override
-    protected void setupNavigation() {
-        NavHostFragment navHostFragment = (NavHostFragment)
-                getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
-        if (navHostFragment != null) {
-            navController = navHostFragment.getNavController();
-        }else Log.e("AdminActivity_TAG", "setupNavigation: navHostFragment is null");
-    }
-
-    @Override
-    protected NavController getNavController() {
-        return navController;
-    }
-
 }

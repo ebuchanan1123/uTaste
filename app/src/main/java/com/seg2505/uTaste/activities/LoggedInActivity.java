@@ -17,6 +17,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.databinding.ViewDataBinding;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
+import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
 
@@ -34,6 +35,8 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
     protected UserViewModel userViewModel;
     protected VB binding;
     private ActivityLoggedInBaseBinding baseBinding;
+
+    protected NavController navController;
 
     /** Subclasses provide their binding inflater */
     protected abstract VB inflateBinding(LayoutInflater inflater);
@@ -79,7 +82,7 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (getNavController() != null && !getNavController().popBackStack()) {
+                if (navController != null && !navController.popBackStack()) {
 
                     showLogoutConfirmationDialog();
                 }
@@ -112,7 +115,6 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
             return insets;
         });
 
-        NavController navController = getNavController();
 
         if (navController != null) {
 
@@ -151,9 +153,14 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
 
     }
 
-    protected abstract void setupNavigation();
-    protected abstract NavController getNavController();
+    protected void setupNavigation(){
+        NavHostFragment navHostFragment = (NavHostFragment)
+                getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
+        if (navHostFragment != null) {
+            navController = navHostFragment.getNavController();
+        }else Log.e("LoggedInActivity_TAG", "setupNavigation: navHostFragment is null");
 
+    }
 
 
     private void showLogoutConfirmationDialog() {
