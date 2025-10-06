@@ -27,6 +27,7 @@ import androidx.databinding.DataBindingUtil;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.fragment.NavHostFragment;
 
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.activities.LoggedInActivity;
@@ -63,6 +64,8 @@ public class ProfileFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container,
                              Bundle savedInstanceState) {
+        super.onCreateView(inflater, container, savedInstanceState);
+
 
 
 
@@ -104,27 +107,21 @@ public class ProfileFragment extends Fragment {
             }
         });
 
-//        Log.d("myBUG", "adding profile fragment back button handler");
-//
-//        // Standard Fragment back press handling - registered with ViewLifecycleOwner
-//        profileBackCallback = new OnBackPressedCallback(true) {
-//            @Override
-//            public void handleOnBackPressed() {
-//                Toast.makeText(requireContext(), "Back button pressed on PROFILE FRAGMENT", Toast.LENGTH_SHORT).show();
-////                Log.d("myBUG", "profile fragment handleOnBackPressed (callback enabled=" + isEnabled() + ")");
-////                attemptExit(() -> {
-////                    // Use NavController to go back (avoids re-entering dispatcher callbacks)
-////                    setEnabled(false);
-////                    requireActivity().getOnBackPressedDispatcher().onBackPressed();
-////
-////                });
-//            }
-//        };
-//
-//        Log.d("myBUG","getViewLifecycleOwner: "+getViewLifecycleOwner());
-//
-//        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), profileBackCallback);
-//        Log.d("myBUG", "profile fragment back callback registered (isEnabled=" + profileBackCallback.isEnabled() + ")");
+        Log.d("myBUG", "adding profile fragment back button handler");
+
+        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
+                new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                attemptExit(() -> {
+
+                    setEnabled(false);
+                    back();
+                    setEnabled(true);
+                });
+            }
+        });
+
 
 
 
@@ -194,6 +191,10 @@ public class ProfileFragment extends Fragment {
         );
 
 
+    }
+
+    void back(){
+        NavHostFragment.findNavController(this).popBackStack();
     }
 
     void logout(){

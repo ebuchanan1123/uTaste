@@ -42,7 +42,6 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
 
     private static final String KEY_USER_ID = "key_user_id";
     private int currentUserId = -1; // Add a field to store the userId
-    private OnBackPressedCallback activityBackCallback;
 
     /** Subclasses provide their binding inflater */
     protected abstract VB inflateBinding(LayoutInflater inflater);
@@ -73,28 +72,21 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
         baseBinding.contentFrame.addView(binding.getRoot());
 
         // Handle back button → confirm logout
-        // Log.d("myBUG", "adding logged in activity back button handler");
-        // getOnBackPressedDispatcher().addCallback(this,
-        //         new OnBackPressedCallback(true) {
-        //             @Override
-        //             public void handleOnBackPressed() {
+         Log.d("myBUG", "adding logged in activity back button handler");
+         getOnBackPressedDispatcher().addCallback(this,
+                 new OnBackPressedCallback(true) {
+                     @Override
+                     public void handleOnBackPressed() {
+                         if (!navController.popBackStack()) {
+                             showLogoutConfirmationDialog();
+                         }
 
-        //                 // If NavController can go back, let it handle
-        //                 if (!navController.popBackStack()) {
-
-        //                     showLogoutConfirmationDialog();
-
-        //                 }
-
-
-
-        //         }
-        //         }
-        // );
+                 }
+         });
 
 
         userViewModel = new ViewModelProvider(this).get(UserViewModel.class);
-
+        //TODO is this the right way / is this needed
         if (savedInstanceState != null) {
             Log.i("LoggedInActivity_TAG", "taking userId from savedInstanceState.");
             currentUserId = savedInstanceState.getInt(KEY_USER_ID, -1);
@@ -203,13 +195,6 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
                 })
                 .setNegativeButton("Cancel", (dialogInterface, which) -> dialogInterface.dismiss())
                 .create();
-
-        dialog.setOnDismissListener(d -> {
-            // Re-enable activity back callback after the dialog is dismissed
-            if (activityBackCallback != null) {
-                activityBackCallback.setEnabled(true);
-            }
-        });
 
         dialog.show();
     }
