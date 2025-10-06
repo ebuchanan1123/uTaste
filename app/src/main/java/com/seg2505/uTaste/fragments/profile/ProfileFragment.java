@@ -38,6 +38,9 @@ import com.seg2505.uTaste.utils.UserLaunchNavigationHelper;
 import java.util.Objects;
 import java.util.function.Function;
 
+import android.content.Intent;
+import com.seg2505.uTaste.activities.ChangePasswordActivity;
+
 public class ProfileFragment extends Fragment {
     private ProfileViewModel profileViewModel;
     private UserViewModel userViewModel;
@@ -243,9 +246,14 @@ public class ProfileFragment extends Fragment {
     }
 
     private void editPwd() {
-        Toast.makeText(getContext(), "Not Implemented!", Toast.LENGTH_SHORT).show();
-         // implement user.changePassword()
-        // TODO we could use a dialog fragment for this.
+        User user = userViewModel.userLiveData.getValue();
+        if (user != null) {
+            Intent intent = new Intent(requireContext(), ChangePasswordActivity.class);
+            intent.putExtra(ChangePasswordActivity.EXTRA_USER_UID, user.getUid());
+            startActivity(intent);
+        } else {
+            Toast.makeText(getContext(), "Not Implemented", Toast.LENGTH_SHORT).show();
+        }
     }
 
     /**
