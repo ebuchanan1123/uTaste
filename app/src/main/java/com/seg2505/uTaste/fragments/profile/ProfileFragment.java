@@ -13,6 +13,7 @@ import android.app.AlertDialog;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -28,6 +29,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.seg2505.uTaste.R;
+import com.seg2505.uTaste.activities.LoggedInActivity;
 import com.seg2505.uTaste.data.User;
 import com.seg2505.uTaste.data.UserViewModel;
 import com.seg2505.uTaste.databinding.FragmentProfileBinding;
@@ -42,8 +44,7 @@ public class ProfileFragment extends Fragment {
     private ProfileViewModel profileViewModel;
     private UserViewModel userViewModel;
     private FragmentProfileBinding binding;
-
-    OnBackPressedCallback onBackPressedCallback;
+    private OnBackPressedCallback profileBackCallback;
 
     public static ProfileFragment newInstance() {
         return new ProfileFragment();
@@ -62,6 +63,9 @@ public class ProfileFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container,
                              Bundle savedInstanceState) {
+
+
+
         binding = DataBindingUtil.inflate(inflater, R.layout.fragment_profile, container, false);
         binding.setLifecycleOwner(getViewLifecycleOwner());
         binding.setProfileVm(profileViewModel);
@@ -73,19 +77,6 @@ public class ProfileFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-
-        onBackPressedCallback = new OnBackPressedCallback(true) {
-            @Override
-            public void handleOnBackPressed() {
-                setEnabled(false);
-                attemptExit(() -> back());
-                setEnabled(true);
-            }
-        };
-
-        requireActivity().getOnBackPressedDispatcher().addCallback(
-                getViewLifecycleOwner(), onBackPressedCallback
-        );
 
 
         binding.btnRevert.setOnClickListener(v-> revertChanges());
@@ -113,6 +104,27 @@ public class ProfileFragment extends Fragment {
             }
         });
 
+//        Log.d("myBUG", "adding profile fragment back button handler");
+//
+//        // Standard Fragment back press handling - registered with ViewLifecycleOwner
+//        profileBackCallback = new OnBackPressedCallback(true) {
+//            @Override
+//            public void handleOnBackPressed() {
+//                Toast.makeText(requireContext(), "Back button pressed on PROFILE FRAGMENT", Toast.LENGTH_SHORT).show();
+////                Log.d("myBUG", "profile fragment handleOnBackPressed (callback enabled=" + isEnabled() + ")");
+////                attemptExit(() -> {
+////                    // Use NavController to go back (avoids re-entering dispatcher callbacks)
+////                    setEnabled(false);
+////                    requireActivity().getOnBackPressedDispatcher().onBackPressed();
+////
+////                });
+//            }
+//        };
+//
+//        Log.d("myBUG","getViewLifecycleOwner: "+getViewLifecycleOwner());
+//
+//        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), profileBackCallback);
+//        Log.d("myBUG", "profile fragment back callback registered (isEnabled=" + profileBackCallback.isEnabled() + ")");
 
 
 
@@ -126,7 +138,7 @@ public class ProfileFragment extends Fragment {
                 binding.profileImage.setImageResource(displayPfp);
 
                 // init the profile fields from the user
-                // only set them if empty which is only when the fragment is created for the first time
+                // only set them if empty which is only when  the fragment is created for the first time
                 if (Objects.equals(profileViewModel.firstName.getValue(), "")) {
                     profileViewModel.firstName.setValue(user.getFirstName());
                 }
@@ -194,18 +206,6 @@ public class ProfileFragment extends Fragment {
         } else {
             proceedAction.run();
         }
-    }
-
-    private void back(){
-
-        requireActivity().getOnBackPressedDispatcher().onBackPressed(); // normal behavior
-
-//        if (requireActivity().getSupportFragmentManager().getBackStackEntryCount() > 0) {
-//            requireActivity().getSupportFragmentManager().popBackStack();
-//        } else {
-//            requireActivity().onBackPressed(); // fallback, respects activity behavior
-//        }
-
     }
 
 

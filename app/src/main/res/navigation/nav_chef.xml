@@ -14,4 +14,8 @@
         android:name="com.seg2505.uTaste.fragments.profile.ProfileFragment"
         android:label="Profile" />
 
+    <action
+        android:id="@+id/action_global_profileFragment"
+        app:destination="@id/profileFragment" />
+
 </navigation>

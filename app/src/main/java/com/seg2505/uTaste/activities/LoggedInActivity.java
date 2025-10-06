@@ -7,8 +7,10 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
@@ -38,12 +40,18 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
 
     protected NavController navController;
 
+    private static final String KEY_USER_ID = "key_user_id";
+    private int currentUserId = -1; // Add a field to store the userId
+    private OnBackPressedCallback activityBackCallback;
+
     /** Subclasses provide their binding inflater */
     protected abstract VB inflateBinding(LayoutInflater inflater);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+
 //
 //        if (findViewById(R.id.nav_host_fragment)== null){
 //            throw new Resources.NotFoundException("Main container layout not found. Every subclass of LoggedInActivity must have a main layout with id 'container'.");
@@ -64,31 +72,47 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
         binding = inflateBinding(getLayoutInflater());
         baseBinding.contentFrame.addView(binding.getRoot());
 
+        // Handle back button → confirm logout
+        // Log.d("myBUG", "adding logged in activity back button handler");
+        // getOnBackPressedDispatcher().addCallback(this,
+        //         new OnBackPressedCallback(true) {
+        //             @Override
+        //             public void handleOnBackPressed() {
 
+        //                 // If NavController can go back, let it handle
+        //                 if (!navController.popBackStack()) {
+
+        //                     showLogoutConfirmationDialog();
+
+        //                 }
+
+
+
+        //         }
+        //         }
+        // );
 
 
         userViewModel = new ViewModelProvider(this).get(UserViewModel.class);
 
-        Intent intent = getIntent();
-        int userId = intent.getIntExtra(EXTRA_USER_UID, -1);
-        if (userId == -1) {
-            throw new RuntimeException("No user id provided in Extra.");
+        if (savedInstanceState != null) {
+            Log.i("LoggedInActivity_TAG", "taking userId from savedInstanceState.");
+            currentUserId = savedInstanceState.getInt(KEY_USER_ID, -1);
+        } else {
+            Log.i("LoggedInActivity_TAG", "taking userId from intent.");
+            Intent intent = getIntent();
+            currentUserId = intent.getIntExtra(EXTRA_USER_UID, -1);
         }
-        userViewModel.setUserIdToObserve(userId);
+
+        if (currentUserId == -1) {
+            throw new IllegalStateException("currentUserId is not set (LoggedInActivity)");
+        }
+        userViewModel.setUserIdToObserve(currentUserId);
+
 
         binding.setLifecycleOwner(this);
 
-        // Handle back button → confirm logout
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            @Override
-            public void handleOnBackPressed() {
-                if (navController != null && !navController.popBackStack()) {
 
-                    showLogoutConfirmationDialog();
-                }
-
-            }
-        });
 
 
         setupNavigation(); // order matters
@@ -102,6 +126,12 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
         });
     }
 
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        // Save the current userId
+        outState.putInt(KEY_USER_ID, currentUserId);
+    }
 
     protected void setupToolbar() {
         Toolbar toolbar = baseBinding.baseToolbar;
@@ -119,7 +149,7 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
         if (navController != null) {
 
             baseBinding.profileImageContainerBtn.setOnClickListener(v -> {
-                    navController.navigate(R.id.profileFragment);
+                    navController.navigate(R.id.action_global_profileFragment);
                 });
 
 
@@ -164,11 +194,23 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
 
 
     private void showLogoutConfirmationDialog() {
-        new AlertDialog.Builder(this)
+        AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("Logout")
                 .setMessage("Going back will log you out of the app. Are you sure you want to continue?")
-                .setPositiveButton("Logout", (dialog, which) -> UserLaunchNavigationHelper.logout(this))
-                .setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss())
-                .show();
+                .setPositiveButton("Logout", (dialogInterface, which) -> {
+                    dialogInterface.dismiss();
+                    UserLaunchNavigationHelper.logout(this);
+                })
+                .setNegativeButton("Cancel", (dialogInterface, which) -> dialogInterface.dismiss())
+                .create();
+
+        dialog.setOnDismissListener(d -> {
+            // Re-enable activity back callback after the dialog is dismissed
+            if (activityBackCallback != null) {
+                activityBackCallback.setEnabled(true);
+            }
+        });
+
+        dialog.show();
     }
 }
