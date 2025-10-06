@@ -12,6 +12,4 @@ package com.seg2505.uTaste.activities;
 
 public class ChangePasswordActivity {
 
-    // UI elements :
-
 }
