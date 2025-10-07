@@ -10,6 +10,10 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Transformations;
 
+/*
+* Used too keep track of the currently loggedin user.
+* This is used to automatically update the UI when the user changes.
+* */
 public class UserViewModel extends AndroidViewModel {
     private UserRepository userRepository;
     private final MutableLiveData<Integer> _userIdLiveData = new MutableLiveData<>();
@@ -30,6 +34,9 @@ public class UserViewModel extends AndroidViewModel {
         });
     }
 
+    /*
+    * Triggers a fetch with the user repo to get the correct user.
+    * */
     public void setUserIdToObserve(int uid) {
         if (uid != 0 && (_userIdLiveData.getValue() == null || _userIdLiveData.getValue() != uid)) {
             _userIdLiveData.setValue(uid);
@@ -39,6 +46,9 @@ public class UserViewModel extends AndroidViewModel {
         }
     }
 
+    /*
+    * Updated the user in the database (and the view model) form the user param
+    * */
     public void updateUser(User updatedUser) {
         if (updatedUser != null && updatedUser.getUid() != 0) {
             userRepository.update(updatedUser);
@@ -49,6 +59,9 @@ public class UserViewModel extends AndroidViewModel {
         }
     }
 
+    /**
+     * Updates the user in the database (and the view model)
+     * */
     public void update(){
         User updatedUser = userLiveData.getValue();
 

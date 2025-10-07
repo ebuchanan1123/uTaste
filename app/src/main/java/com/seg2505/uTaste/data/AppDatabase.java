@@ -8,7 +8,7 @@ import androidx.room.RoomDatabase;
 import androidx.room.TypeConverters;
 
 @Database(entities = {User.class}, version = 1)
-@TypeConverters({Converters.class}) // For date obj
+@TypeConverters({Converters.class}) // For date and role
 public abstract class AppDatabase extends RoomDatabase {
 
     public static final String DATABASE_NAME = "uTaste.db";
@@ -18,9 +18,9 @@ public abstract class AppDatabase extends RoomDatabase {
 
     private static volatile AppDatabase INSTANCE;
 
-    public static AppDatabase getDatabase(final Context context) { // final since we shouldnt be able to change the context
+    public static AppDatabase getDatabase(Context context) {
         if (INSTANCE == null) {
-            synchronized (AppDatabase.class) { // thread safe (probably not necessary)
+            synchronized (AppDatabase.class) {
                 if (INSTANCE == null) {
                     INSTANCE = Room.databaseBuilder(context.getApplicationContext(),
                             AppDatabase.class, DATABASE_NAME).build();

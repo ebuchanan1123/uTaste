@@ -39,24 +39,6 @@ public class AuthenticationActivity extends BaseActivity {
 
         authBinding = DataBindingUtil.setContentView(this, R.layout.activity_authentication);
 
-
-//        UserViewModel userViewModel = new ViewModelProvider(this).get(UserViewModel.class);
-//        userViewModel.setUserIdToObserve(1);// TODO
-
-//        authBinding.setUserVMod(userViewModel);
-//        authBinding.setTest("Hello World");
-//        authBinding.setLifecycleOwner(this);
-
-//        userViewModel.userLiveData.observe(this, user -> {
-//            if (user != null) {
-//                user.setFirstName("HAHAHAHAH"); // TODO
-//                userViewModel.updateUser(user);
-//            }
-//        });
-
-
-
-
         // Click login button with enter key is pressed in password field
         authBinding.textAuthPwd.setOnEditorActionListener(
                 (v, actionId, event) -> {
@@ -119,7 +101,6 @@ public class AuthenticationActivity extends BaseActivity {
             v.clearFocus();
         }
 
-//        Toast.makeText(this, "Login successful", Toast.LENGTH_SHORT).show();
         Log.i("AuthenticationActivity", "Login successful");
 
         UserLaunchNavigationHelper.saveLoggedInUserId(this, user.getUid());

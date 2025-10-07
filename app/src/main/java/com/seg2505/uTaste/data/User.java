@@ -14,6 +14,12 @@ import com.seg2505.uTaste.utils.UserHelpers;
 
 import java.util.Date;
 
+/*
+* User as it will appear in the database
+* Uses Room the manage the db
+* This class possess user attributes and functionality.
+* TODO this will later be used as the base class for all users like Admin, Chef and Waiter.
+* */
 @Entity(tableName = "user",
         indices = {@Index(value = {"email"}, unique = true)})
 public class User {

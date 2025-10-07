@@ -14,7 +14,9 @@ import androidx.core.content.ContextCompat;
 
 import com.seg2505.uTaste.R;
 
-
+/*
+* Custom component for reusability of this layout and behavior for consistent look and feel throughout the app
+* */
 public class LabeledEditText extends LinearLayout {
 
     private TextView labelTextView;
@@ -86,6 +88,9 @@ public class LabeledEditText extends LinearLayout {
         setEditable(initialEditableState);
     }
 
+    /*
+    * This is to change the look and behavior of the edit text based on the editable field.
+    * */
     private void updateEditTextState() {
         if (inputEditText == null) return;
 

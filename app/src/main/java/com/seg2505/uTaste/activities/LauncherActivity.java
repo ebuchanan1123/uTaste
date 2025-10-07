@@ -49,9 +49,9 @@ public class LauncherActivity extends AppCompatActivity {
                 Log.i("uDataBase", "Chef already exists.");
             }
 
-            // TODO WAITER FOR TESTING ONLY:
+            // TODO WAITER FOR TESTING ONLY (SINCE ADMIN CREATES THE WAITERS):
             if (userDao.countUsersWithRoleBlocking(Role.WAITER) == 0) {
-                User waiter = new User("Tux","Penguin","w", Role.WAITER); // TODO use actual emails this is just for testing
+                User waiter = new User("Tux","Penguin","w", Role.WAITER);
                 userDao.insertAll(waiter);
 
             }else{
@@ -75,13 +75,7 @@ public class LauncherActivity extends AppCompatActivity {
                     Log.i("LauncherActivity", "No user is logged in. Launching authentication activity.");
                     launchAuthenticationActivity();
                 }
-
-
         });
-
-
-
-
 
     }
 

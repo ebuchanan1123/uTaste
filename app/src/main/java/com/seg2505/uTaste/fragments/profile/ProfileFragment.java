@@ -23,6 +23,8 @@ import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.MenuHost;
+import androidx.core.view.MenuProvider;
 import androidx.databinding.DataBindingUtil;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.MutableLiveData;
@@ -46,10 +48,6 @@ public class ProfileFragment extends Fragment {
     private UserViewModel userViewModel;
     private FragmentProfileBinding binding;
     private OnBackPressedCallback profileBackCallback;
-
-    public static ProfileFragment newInstance() {
-        return new ProfileFragment();
-    }
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -190,7 +188,7 @@ public class ProfileFragment extends Fragment {
                 User::getEmail
         );
 
-
+        setupMenu();
     }
 
     void back(){
@@ -301,5 +299,29 @@ public class ProfileFragment extends Fragment {
 
         }
     }
+
+    /*
+    * Setting the menu of the toolbar for the profile fragment
+    * This sets up the behavior of the up button
+    *
+    * */
+    private void setupMenu() {
+        MenuHost menuHost = requireActivity();
+
+        menuHost.addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull android.view.Menu menu, @NonNull android.view.MenuInflater menuInflater) {}
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull android.view.MenuItem menuItem) {
+                if (menuItem.getItemId() == android.R.id.home) {
+                    attemptExit(() -> back());
+                    return true;
+                }
+                return false;
+            }
+        }, getViewLifecycleOwner());
+    }
+
 
 }

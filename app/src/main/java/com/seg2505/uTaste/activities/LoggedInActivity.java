@@ -50,18 +50,7 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-
-//
-//        if (findViewById(R.id.nav_host_fragment)== null){
-//            throw new Resources.NotFoundException("Main container layout not found. Every subclass of LoggedInActivity must have a main layout with id 'container'.");
-//        }
-//
-//        // TODO update this when adding toolbar.
-//        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.nav_host_fragment), (v, insets) -> {
-//            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-//            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-//            return insets;
-//        });
+        // TODO implement handle back pressed to confirm logout.
 
         // Inflate the base layout (with toolbar + content frame)
         baseBinding = ActivityLoggedInBaseBinding.inflate(getLayoutInflater());
@@ -70,19 +59,6 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
         // Inflate child layout into the content frame
         binding = inflateBinding(getLayoutInflater());
         baseBinding.contentFrame.addView(binding.getRoot());
-
-        // Handle back button → confirm logout
-         Log.d("myBUG", "adding logged in activity back button handler");
-         getOnBackPressedDispatcher().addCallback(this,
-                 new OnBackPressedCallback(true) {
-                     @Override
-                     public void handleOnBackPressed() {
-                         if (!navController.popBackStack()) {
-                             showLogoutConfirmationDialog();
-                         }
-
-                 }
-         });
 
 
         userViewModel = new ViewModelProvider(this).get(UserViewModel.class);
@@ -101,10 +77,7 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
         }
         userViewModel.setUserIdToObserve(currentUserId);
 
-
         binding.setLifecycleOwner(this);
-
-
 
 
         setupNavigation(); // order matters
@@ -122,7 +95,13 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         // Save the current userId
-        outState.putInt(KEY_USER_ID, currentUserId);
+        outState.putInt(KEY_USER_ID, currentUserId); // for when the activity is recreated
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+
     }
 
     protected void setupToolbar() {
@@ -144,13 +123,8 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
                     navController.navigate(R.id.action_global_profileFragment);
                 });
 
+            NavigationUI.setupActionBarWithNavController(this, navController);
 
-            AppBarConfiguration appBarConfig = new AppBarConfiguration.Builder(
-                    navController.getGraph())
-                    .build();
-
-            // post to make sure the toolbar is ready
-            baseBinding.baseToolbar.post(() -> NavigationUI.setupWithNavController(baseBinding.baseToolbar, navController, appBarConfig));
 
             navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
                 if (destination.getId() == R.id.profileFragment) {
@@ -169,8 +143,8 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
 
 
         }else{
-        Log.e("LoggedInActivity_TAG", "setupToolbar: navController is null");
-    }
+            Log.e("LoggedInActivity_TAG", "setupToolbar: navController is null");
+        }
 
 
     }
@@ -185,7 +159,7 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
     }
 
 
-    private void showLogoutConfirmationDialog() {
+    private void showLogoutConfirmationDialog() { // TODO re-implement this
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("Logout")
                 .setMessage("Going back will log you out of the app. Are you sure you want to continue?")
@@ -198,4 +172,5 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
 
         dialog.show();
     }
+
 }
