@@ -8,6 +8,9 @@ import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.Role;
 import com.seg2505.uTaste.data.User;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 public class UserHelpers {
 
     private static final @DrawableRes int[] WAITER_PFP_IMAGES = {
@@ -89,5 +92,27 @@ public class UserHelpers {
         Role role = user.getRole();
         return getNextPfp(currentPfpResId, role);
 
+    }
+
+    // https://stackoverflow.com/questions/8204680/java-regex-email
+    public static boolean validateEmail(String email) {
+        if (email == null) return false;
+        return email.matches("(?i)^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,6}$");
+    }
+
+    public static boolean validateNormalEntry(String e){
+        if (e == null || e.trim().isEmpty()) {
+            return false;
+        }
+        // returns true if there are no digits
+        return !e.matches(".*\\d.*");
+    }
+
+    public static boolean validateLastName(String lastName) {
+       return validateNormalEntry(lastName);
+    }
+
+    public static boolean validateFirstName(String firstName) {
+        return validateNormalEntry(firstName);
     }
 }

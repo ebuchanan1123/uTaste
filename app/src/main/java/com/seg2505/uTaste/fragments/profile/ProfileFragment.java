@@ -10,6 +10,7 @@ import static com.seg2505.uTaste.fragments.profile.ProfileViewModel.LAST_NAME_IN
 import static com.seg2505.uTaste.fragments.profile.ProfileViewModel.PROFILE_PICTURE_INDEX;
 
 import android.app.AlertDialog;
+import android.database.sqlite.SQLiteConstraintException;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -284,18 +285,59 @@ public class ProfileFragment extends Fragment {
      * */
     private void applyChanges() {
 
+        boolean changes = false;
+
         User user = userViewModel.userLiveData.getValue();
         if (user!=null) {
-            user.setFirstName(binding.letFirstName.getText());
-            user.setLastName(binding.letLastName.getText());
-            user.setEmail(binding.letEmail.getText());
+            String firstName = binding.letFirstName.getText();
+            String lastName = binding.letLastName.getText();
+            String email = binding.letEmail.getText();
 
+            //TODO after applying, make the text stay (currently only email does it becaus eof its different implementation)
+
+            if(UserHelpers.validateFirstName(firstName)) {
+                user.setFirstName(firstName);
+                changes = true;
+                // TODO reset error message
+
+            }else{
+                // TODO show error message
+                Toast.makeText(requireContext(),"first name is wrong!", Toast.LENGTH_SHORT).show();
+            }
+            if(UserHelpers.validateLastName(lastName)){
+                user.setLastName(lastName);
+                changes = true;
+                // TODO reset error message
+
+            }else{
+                // TODO show error message
+                Toast.makeText(requireContext(),"last name is wrong!", Toast.LENGTH_SHORT).show();
+            }
+
+            try {
+                if (UserHelpers.validateEmail(email)) {
+                    user.setEmail(email);
+                    changes = true;
+                    // TODO reset error message
+                    
+
+                } else {
+                    // TODO show error message
+                    Toast.makeText(requireContext(),"email is wrong!", Toast.LENGTH_SHORT).show();
+                }
+            }catch (SQLiteConstraintException e){
+                // TODO show error message
+                Toast.makeText(requireContext(),"email already in use!", Toast.LENGTH_SHORT).show();
+
+            }
             if (profileViewModel.profilePicture.getValue() != null && profileViewModel.profilePicture.getValue() != 0) {
+                changes = true;
                 user.setPfpResId(profileViewModel.profilePicture.getValue());
             }
-            
-            userViewModel.updateUser(user);
-            profileViewModel.resetChanges();
+            if (changes) {
+                userViewModel.updateUser(user);
+                profileViewModel.resetChanges(); // TODO doesnt work as i want it
+            }
 
         }
     }

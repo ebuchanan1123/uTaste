@@ -43,7 +43,7 @@ public class ProfileViewModel extends ViewModel {
         return false;
     }
 
-    private void updateHasAnyChanges() {
+    public void updateHasAnyChanges() {
         _hasAnyChanges.setValue(calculateHasAnyChanges());
     }
 
