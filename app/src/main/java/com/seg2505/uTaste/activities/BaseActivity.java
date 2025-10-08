@@ -16,8 +16,8 @@ import androidx.appcompat.app.AppCompatActivity;
 /**
  * This is the base activity for all activities in the app.
  * It contains the common code for all activities.
- * 1) Close the keyboard when a user clicks outside of an EditText
- * 2) Enable EdgeToEdge
+ * - Close the keyboard when a user clicks outside of an EditText
+ * - Enable EdgeToEdge (so we can draw behind the system bars; for the custom toolbar for example)
  * */
 public abstract class BaseActivity extends AppCompatActivity {
 
@@ -30,7 +30,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     }
 
     /*
-    * This is to dissmis the keyboard when we click outside the focused element.
+    * Dismisses the keyboard when we click outside the focused element.
     * */
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
@@ -55,11 +55,15 @@ public abstract class BaseActivity extends AppCompatActivity {
         return super.dispatchTouchEvent(ev);
     }
 
+    /**
+     * Hides the keyboard.
+     * @param view The view that is currently focused.
+     */
     protected void hideKeyboard(View view) {
         if (view != null) {
-            InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-            if (imm != null) {
-                imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
+            InputMethodManager inputMethodManager = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (inputMethodManager != null) {
+                inputMethodManager.hideSoftInputFromWindow(view.getWindowToken(), 0);
             }
         }
     }

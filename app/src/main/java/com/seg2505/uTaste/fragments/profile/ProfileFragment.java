@@ -32,7 +32,6 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.seg2505.uTaste.R;
-import com.seg2505.uTaste.activities.LoggedInActivity;
 import com.seg2505.uTaste.data.User;
 import com.seg2505.uTaste.data.UserViewModel;
 import com.seg2505.uTaste.databinding.FragmentProfileBinding;
@@ -43,11 +42,16 @@ import com.seg2505.uTaste.utils.UserLaunchNavigationHelper;
 import java.util.Objects;
 import java.util.function.Function;
 
+/**
+ * A fragment representing the Profile screen.
+ * Allows the user to view and edit their profile information.
+ * Changes are temporarily stored in the ProfileViewModel until applied.
+ * Back button and logout handling with confirmation if there are unsaved changes.
+ * */
 public class ProfileFragment extends Fragment {
     private ProfileViewModel profileViewModel;
     private UserViewModel userViewModel;
     private FragmentProfileBinding binding;
-    private OnBackPressedCallback profileBackCallback;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {

@@ -7,9 +7,6 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.Toast;
-
-import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.Toolbar;
@@ -20,13 +17,11 @@ import androidx.databinding.ViewDataBinding;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
-import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
 
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.data.UserViewModel;
 import com.seg2505.uTaste.databinding.ActivityLoggedInBaseBinding;
-import com.seg2505.uTaste.utils.MiscUtils;
 import com.seg2505.uTaste.utils.UserLaunchNavigationHelper;
 
 /**
@@ -43,7 +38,9 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
     private static final String KEY_USER_ID = "key_user_id";
     private int currentUserId = -1; // Add a field to store the userId
 
-    /** Subclasses provide their binding inflater */
+    /**
+     * The subclasses will provide their binding inflater (their layout)
+     * */
     protected abstract VB inflateBinding(LayoutInflater inflater);
 
     @Override
@@ -104,6 +101,9 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
 
     }
 
+    /**
+     * Sets up the toolbar with navigation and profile button.
+     */
     protected void setupToolbar() {
         Toolbar toolbar = baseBinding.baseToolbar;
         setSupportActionBar(toolbar);
@@ -149,6 +149,9 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
 
     }
 
+    /**
+     * Sets up navController.
+     * */
     protected void setupNavigation(){
         NavHostFragment navHostFragment = (NavHostFragment)
                 getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
@@ -158,7 +161,10 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
 
     }
 
-
+    /**
+     * Shows a confirmation dialog before logging out the user.
+     * TODO re-implement this
+     */
     private void showLogoutConfirmationDialog() { // TODO re-implement this
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("Logout")

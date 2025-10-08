@@ -31,21 +31,43 @@ public class LabeledEditText extends LinearLayout {
     @ColorInt
     private int colorDisabled;
 
+    // Constructors needed by android for custom views
+
+    /**
+     * Constructor for LabeledEditText.
+     * @param context The context of the application.
+     */
     public LabeledEditText(Context context) {
         super(context);
         init(context, null);
     }
 
+    /**
+     * Constructor for LabeledEditText with attributes.
+     * @param context The context of the application.
+     * @param attrs The attribute set.
+     */
     public LabeledEditText(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
         init(context, attrs);
     }
 
+    /**
+     * Constructor for LabeledEditText with attributes and style.
+     * @param context The context of the application.
+     * @param attrs The attribute set.
+     * @param defStyleAttr The default style attribute.
+     */
     public LabeledEditText(Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
         init(context, attrs);
     }
 
+    /**
+     * Initializes the view by inflating the layout and setting up attributes.
+     * @param context The context of the application.
+     * @param attrs The attribute set.
+     */
     private void init(Context context, @Nullable AttributeSet attrs) {
         setOrientation(VERTICAL);
         LayoutInflater.from(context).inflate(R.layout.view_labeled_edittext, this, true);
@@ -89,7 +111,7 @@ public class LabeledEditText extends LinearLayout {
     }
 
     /*
-    * This is to change the look and behavior of the edit text based on the editable field.
+    * Changes the look and behavior of the edit text based on the editable field.
     * */
     private void updateEditTextState() {
         if (inputEditText == null) return;
@@ -118,6 +140,10 @@ public class LabeledEditText extends LinearLayout {
         }
     }
 
+    /**
+     * Sets the label text.
+     * @param label The label text to set.
+     */
     public void setLabel(String label) {
         this.label = label;
         if (labelTextView != null) {
@@ -125,19 +151,35 @@ public class LabeledEditText extends LinearLayout {
         }
     }
 
+    /**
+     * Gets the label text.
+     * @return The label text.
+     */
     public String getLabel() {
         return label;
     }
 
+    /**
+     * Sets whether the EditText is editable.
+     * @param editable True if the EditText should be editable, false otherwise.
+     */
     public void setEditable(boolean editable) {
         this.editable = editable;
         updateEditTextState();
     }
 
+    /**
+     * Returns whether the EditText is editable.
+     * @return True if the EditText is editable, false otherwise.
+     */
     public boolean isEditable() {
         return editable;
     }
 
+    /**
+     * Gets the text from the EditText.
+     * @return The text from the EditText.
+     */
     public String getText() {
         if (inputEditText != null) {
             return inputEditText.getText().toString();
@@ -145,6 +187,10 @@ public class LabeledEditText extends LinearLayout {
         return "";
     }
 
+    /**
+     * Sets the text of the EditText.
+     * @param text The text to set.
+     */
     public void setText(String text) {
         if (inputEditText != null) {
             inputEditText.setText(text);
@@ -153,32 +199,51 @@ public class LabeledEditText extends LinearLayout {
         }
     }
 
+    /**
+     * Gets the EditText view.
+     * @return The EditText view.
+     */
     public EditText getInputEditText() {
         return inputEditText;
     }
 
-
+    /**
+     * Sets the color of the EditText when enabled.
+     * @param color The color to set.
+     */
     public void setEnabledColor(@ColorInt int color) {
         this.colorEnabled = color;
         updateEditTextState();
     }
-
+    /**
+     * Sets the color of the EditText when disabled.
+     * @param color The color to set.
+     */
     public void setDisabledColor(@ColorInt int color) {
         this.colorDisabled = color;
         updateEditTextState();
     }
-
+    /**
+     * Gets the EditText view.
+     * @return The EditText view.
+     */
     public EditText getEditText() {
         return findViewById(R.id.le_text);
     }
-
+    /**
+     * Sets the text of the EditText field.
+     * @param text The text to set.
+     */
     public void setFieldText(String text) {
         if (text == null) text = "";
         if (!text.equals(getEditText().getText().toString())) {
             getEditText().setText(text);
         }
     }
-
+    /**
+     * Gets the text of the EditText field.
+     * @return The text of the EditText field.
+     */
     public String getFieldText() {
         return getEditText().getText().toString();
     }

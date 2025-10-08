@@ -16,9 +16,10 @@ import android.view.ViewGroup;
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.databinding.FragmentChefHomeBinding;
 import com.seg2505.uTaste.data.UserViewModel;
-import com.seg2505.uTaste.fragments.admin.AdminViewModel;
-import com.seg2505.uTaste.fragments.profile.ProfileFragment;
 
+/**
+ * A fragment representing the Chef home screen.
+ * */
 public class ChefFragment extends Fragment {
 
 //    private AdminViewModel mViewModel; // TODO this might be needed later

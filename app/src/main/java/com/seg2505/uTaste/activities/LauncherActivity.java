@@ -5,7 +5,6 @@ import android.os.Bundle;
 import android.util.Log;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.room.Room;
 
 import com.seg2505.uTaste.Role;
 import com.seg2505.uTaste.data.AppDatabase;
@@ -17,8 +16,9 @@ import java.util.concurrent.Executors;
 
 /**
  * The Launcher Activity is the entry point of the app.
- * It is headless and checks if a user is already logged in.
- * TODO
+ * - headless
+ * - checks if a user is already logged in
+ * - makes sure the default admin and chef accounts exist
  * */
 public class LauncherActivity extends AppCompatActivity {
 
@@ -27,11 +27,11 @@ public class LauncherActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // TODO already logged in ?
-
         Executors.newSingleThreadExecutor().execute(()->{
             AppDatabase db = AppDatabase.getDatabase(this);
             UserDao userDao = db.userDao();
+
+            // Setup default users if they don't exist yet
 
             if (userDao.countUsersWithRoleBlocking(Role.ADMIN) == 0) {
                 User admin = new User("Jeff","Bongos","a", Role.ADMIN); // TODO use actual emails this is just for testing
@@ -57,8 +57,8 @@ public class LauncherActivity extends AppCompatActivity {
             }else{
                 Log.i("uDataBase", "Waiter already exists.");
             }
-
             
+            // Check if a user is already logged in TODO: do we actually want this?
             if(UserLaunchNavigationHelper.getLoggedInUserId(this) != -1){
                 User u = userDao.loadById(UserLaunchNavigationHelper.getLoggedInUserId(this));
                 if(u != null){
@@ -79,6 +79,9 @@ public class LauncherActivity extends AppCompatActivity {
 
     }
 
+    /**
+     * Launches the AuthenticationActivity and finishes this one.
+     * */
     private void launchAuthenticationActivity() {
         startActivity(new Intent(this, AuthenticationActivity.class));
         finish(); // so the user can't go back to the launcher

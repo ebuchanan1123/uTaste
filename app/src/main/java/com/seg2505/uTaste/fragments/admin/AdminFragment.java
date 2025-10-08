@@ -20,10 +20,12 @@ import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.databinding.FragmentAdminHomeBinding;
 import com.seg2505.uTaste.data.AppDatabase;
 import com.seg2505.uTaste.data.UserViewModel;
-import com.seg2505.uTaste.fragments.profile.ProfileFragment;
 import com.seg2505.uTaste.utils.UserLaunchNavigationHelper;
 
-
+/**
+ * A fragment representing the Admin home screen.
+ * Currently only has the option to delete the database.
+ * */
 public class AdminFragment extends Fragment {
 
 //    private AdminViewModel mViewModel; // TODO this might be needed later

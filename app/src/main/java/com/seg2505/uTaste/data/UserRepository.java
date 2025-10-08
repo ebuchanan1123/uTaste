@@ -38,9 +38,10 @@ public class UserRepository {
         return userDao.getAllByRole(role);
     }
 
-
-
-
+    /**
+     * Adds a new user to othe db.
+     * @param user The user to add.
+     * */
     public void insert(User user) {
         // TODO we will use this to add the waiters
         databaseWriteExecutor.execute(() -> {
@@ -49,6 +50,10 @@ public class UserRepository {
         });
     }
 
+    /**
+     * Updates a user in the db.
+     * @param user The user to update.
+     * */
     public void update(User user) {
         databaseWriteExecutor.execute(() -> {
             user.setLastModified(new Date());
@@ -57,6 +62,10 @@ public class UserRepository {
         });
     }
 
+    /**
+     * Deletes a user from the db.
+     * @param uid The user to delete.
+     * */
     public void deleteUserById(int uid) {
         // TODO we will use this to delete the waiters
         databaseWriteExecutor.execute(() -> {

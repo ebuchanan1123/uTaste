@@ -1,17 +1,13 @@
 package com.seg2505.uTaste.activities;
 
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
-
-
-import androidx.navigation.NavController;
-import androidx.navigation.fragment.NavHostFragment;
-
-import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.databinding.ActivityAdminBinding;
-import com.seg2505.uTaste.fragments.admin.AdminFragment;
 
+/**
+ * Subclass of LoggedInActivity to provide the appropriate Admin layout.
+ * (Currently mainly for organizational purposes)
+ */
 public class AdminActivity extends LoggedInActivity<ActivityAdminBinding> {
 
     @Override

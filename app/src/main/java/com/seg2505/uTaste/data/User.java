@@ -7,7 +7,6 @@ import androidx.room.Ignore;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
-import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.Role;
 import com.seg2505.uTaste.utils.Security;
 import com.seg2505.uTaste.utils.UserHelpers;
@@ -61,11 +60,10 @@ public class User {
         this.createdAt = new Date();
         this.lastModified = new Date();
         this.salt = Security.generateSalt();
-        this.passwordHash = Security.hashPassword(getDefaultPassword(role), salt);
-        this.pfpResId = getDefaultPfp(role);
+        this.passwordHash = Security.hashPassword(UserHelpers.getDefaultPassword(role), salt);
+        this.pfpResId = UserHelpers.getDefaultPfp(role);
 
     }
-
 
 
     @Ignore
@@ -141,27 +139,6 @@ public class User {
                 "- lastModified=" + lastModified + '\n' +
                 "- pfpResId=" + pfpResId +
                 '}';
-    }
-
-
-    public static String getDefaultPassword(Role role) {
-        return "1";
-        // TODO : re enable this:
-
-//        switch (role) {
-//            case ADMIN:
-//                return "admin_pwd";
-//            case CHEF:
-//                return "chef_pwd";
-//            case WAITER:
-//                return "waiter_pwd";
-//            default:
-//                throw new IllegalArgumentException("Unknown role: " + role);
-//        }
-    }
-
-    private static int getDefaultPfp(Role role) {
-        return UserHelpers.getRandomPfp(role);
     }
 
 

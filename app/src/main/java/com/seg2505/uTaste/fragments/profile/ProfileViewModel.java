@@ -5,7 +5,10 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import java.util.Arrays;
-
+/**
+ * ViewModel for managing profile data and tracking changes.
+ * It holds the user's profile information and tracks if any field has been modified.
+ */
 public class ProfileViewModel extends ViewModel {
     public final MutableLiveData<String> firstName = new MutableLiveData<>("");
     public final MutableLiveData<String> lastName = new MutableLiveData<>("");
