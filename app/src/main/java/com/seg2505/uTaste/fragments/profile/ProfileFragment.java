@@ -226,6 +226,20 @@ public class ProfileFragment extends Fragment {
 
 
     private void showConfirmDialog(Runnable proceedAction) {
+
+        if (profileViewModel.hasErrors()){
+            new AlertDialog.Builder(requireContext())
+                    .setTitle("Discard changes?")
+                    .setMessage("You have unsaved changes. You can't save your changes as some fields have errors. Do you want to cancel or discard?")
+                    .setNegativeButton("Discard", (d, w) -> {
+                        profileViewModel.resetChanges();
+                        proceedAction.run();
+                    })
+                    .setNeutralButton("Cancel", null)
+                    .show();
+            return;
+        }
+
         new AlertDialog.Builder(requireContext())
                 .setTitle("Discard changes?")
                 .setMessage("You have unsaved changes. Do you want to save or discard?")
