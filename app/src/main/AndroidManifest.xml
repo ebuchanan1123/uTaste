@@ -33,9 +33,6 @@
             android:name=".activities.AuthenticationActivity"
             android:exported="true"
             />
-        <activity
-            android:name=".activities.ChangePasswordActivity"
-            android:exported="false" />
     </application>
 
 </manifest>
