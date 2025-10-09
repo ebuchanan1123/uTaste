@@ -169,19 +169,20 @@ public class ProfileFragment extends Fragment {
         // Apply button click listener
         binding.btnApplyLayoutBtn.setOnClickListener(v-> applyChanges());
 
-
-    addProfileFieldTextWatcher(
-        binding.letFirstName.getEditText(),
-        profileViewModel.firstName,
-        FIRST_NAME_INDEX,
-        User::getFirstName
-    );
-    addProfileFieldTextWatcher(
-        binding.letLastName.getEditText(),
-        profileViewModel.lastName,
-        LAST_NAME_INDEX,
-        User::getLastName
-    );
+        // This is to be able to temporary save the edits to the profile view
+        // and to be able to know what has changed.
+        addProfileFieldTextWatcher(
+            binding.letFirstName.getEditText(),
+            profileViewModel.firstName,
+            FIRST_NAME_INDEX,
+            User::getFirstName
+        );
+        addProfileFieldTextWatcher(
+            binding.letLastName.getEditText(),
+            profileViewModel.lastName,
+            LAST_NAME_INDEX,
+            User::getLastName
+        );
         // TODO email must be unique
         addProfileFieldTextWatcher(
                 binding.letEmail.getEditText(),
@@ -345,7 +346,10 @@ public class ProfileFragment extends Fragment {
         });
     }
 
-
+    /**
+     * Sets the values on the user view model and 'commits' the changes to the db.
+     * Also resets the changes flag in the view model to hide the apply button.
+     * */
     private void applyChanges() {
 
         if (profileViewModel.hasErrors()) {
