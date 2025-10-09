@@ -63,5 +63,20 @@
             app:srcCompat="@drawable/baseline_edit_24"
             app:tint="@color/text_contrast_inverted" />
 
+        <TextView
+            android:id="@+id/le_error_msg"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="15dp"
+            android:layout_marginTop="3dp"
+            android:text="ERROR!"
+            android:textColor="@color/error_color"
+            android:textSize="13sp"
+            android:visibility="visible"
+            app:layout_constraintEnd_toEndOf="@+id/le_text"
+            app:layout_constraintStart_toStartOf="@+id/le_text"
+            app:layout_constraintTop_toBottomOf="@+id/le_text"
+             />
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 </merge>

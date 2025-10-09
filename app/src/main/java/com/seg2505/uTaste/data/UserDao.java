@@ -50,6 +50,9 @@ public interface UserDao {
     @Query("DELETE FROM user WHERE uid = :uid")
     void deleteUserById(int uid);
 
+    @Query("SELECT email FROM user")
+    LiveData<List<String>> getAllEmails();
+
 
 }
 

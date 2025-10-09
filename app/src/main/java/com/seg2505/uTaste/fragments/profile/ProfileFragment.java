@@ -10,6 +10,7 @@ import static com.seg2505.uTaste.fragments.profile.ProfileViewModel.LAST_NAME_IN
 import static com.seg2505.uTaste.fragments.profile.ProfileViewModel.PROFILE_PICTURE_INDEX;
 
 import android.app.AlertDialog;
+// import android.database.sqlite.SQLiteConstraintException;
 import android.database.sqlite.SQLiteConstraintException;
 import android.os.Bundle;
 import android.text.Editable;
@@ -34,6 +35,7 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.activities.LoggedInActivity;
+import com.seg2505.uTaste.custom.LabeledEditText;
 import com.seg2505.uTaste.data.User;
 import com.seg2505.uTaste.data.UserViewModel;
 import com.seg2505.uTaste.databinding.FragmentProfileBinding;
@@ -43,18 +45,22 @@ import com.seg2505.uTaste.utils.UserLaunchNavigationHelper;
 
 import java.util.Objects;
 import java.util.function.Function;
+// import java.util.HashMap;
 
 public class ProfileFragment extends Fragment {
     private ProfileViewModel profileViewModel;
     private UserViewModel userViewModel;
     private FragmentProfileBinding binding;
     private OnBackPressedCallback profileBackCallback;
+    // NOTE: email uniqueness is checked only when applying changes (to avoid DB calls while typing)
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        profileViewModel = new ViewModelProvider(this).get(ProfileViewModel.class);
+    profileViewModel = new ViewModelProvider(this,
+        ViewModelProvider.AndroidViewModelFactory.getInstance(requireActivity().getApplication()))
+        .get(ProfileViewModel.class);
         userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
     }
 
@@ -121,20 +127,16 @@ public class ProfileFragment extends Fragment {
             }
         });
 
-
-
-
+        // Initialize profile fields from the currently observed user when available.
         userViewModel.userLiveData.observe(getViewLifecycleOwner(), user -> {
             if (user != null) {
-
                 // Use profile picture from view model if it exists, otherwise use user's picture
                 int displayPfp = profileViewModel.profilePicture.getValue() != null && profileViewModel.profilePicture.getValue() != 0
                     ? profileViewModel.profilePicture.getValue()
                     : user.getPfpResId();
                 binding.profileImage.setImageResource(displayPfp);
 
-                // init the profile fields from the user
-                // only set them if empty which is only when  the fragment is created for the first time
+                // only set them if empty which is only when the fragment is created for the first time
                 if (Objects.equals(profileViewModel.firstName.getValue(), "")) {
                     profileViewModel.firstName.setValue(user.getFirstName());
                 }
@@ -147,7 +149,6 @@ public class ProfileFragment extends Fragment {
                 if (profileViewModel.profilePicture.getValue() == null || profileViewModel.profilePicture.getValue() == 0) {
                     profileViewModel.profilePicture.setValue(user.getPfpResId());
                 }
-
             }
         });
 
@@ -166,21 +167,19 @@ public class ProfileFragment extends Fragment {
         // Apply button click listener
         binding.btnApplyLayoutBtn.setOnClickListener(v-> applyChanges());
 
-        // This is to be able to temporary save the edits to the profile view
-        // and to be able to know what has changed.
 
-        addProfileFieldTextWatcher(
-                binding.letFirstName.getEditText(),
-                profileViewModel.firstName,
-                FIRST_NAME_INDEX,
-                User::getFirstName
-        );
-        addProfileFieldTextWatcher(
-                binding.letLastName.getEditText(),
-                profileViewModel.lastName,
-                LAST_NAME_INDEX,
-                User::getLastName
-        );
+    addProfileFieldTextWatcher(
+        binding.letFirstName.getEditText(),
+        profileViewModel.firstName,
+        FIRST_NAME_INDEX,
+        User::getFirstName
+    );
+    addProfileFieldTextWatcher(
+        binding.letLastName.getEditText(),
+        profileViewModel.lastName,
+        LAST_NAME_INDEX,
+        User::getLastName
+    );
         // TODO email must be unique
         addProfileFieldTextWatcher(
                 binding.letEmail.getEditText(),
@@ -188,6 +187,20 @@ public class ProfileFragment extends Fragment {
                 EMAIL_INDEX,
                 User::getEmail
         );
+
+        // Bind error LiveData to LabeledEditText instances
+        bindErrorLiveData(profileViewModel.firstNameError, binding.letFirstName);
+        bindErrorLiveData(profileViewModel.lastNameError, binding.letLastName);
+        bindErrorLiveData(profileViewModel.emailError, binding.letEmail);
+
+        profileViewModel.hasAnyErrors.observe(getViewLifecycleOwner(), hasErrors -> {
+            if (hasErrors) {
+                binding.btnApplyLayoutBtn.setAlpha(0.5f);
+            } else {
+                binding.btnApplyLayoutBtn.setAlpha(1.0f);
+            }
+        });
+
 
         setupMenu();
     }
@@ -258,6 +271,7 @@ public class ProfileFragment extends Fragment {
             MutableLiveData<String> profileFieldLiveData,
             int fieldIndex,
             Function<User, String> originalValueExtractor) {
+                // TODO: i dont like the index pattern.
 
         editText.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -274,71 +288,92 @@ public class ProfileFragment extends Fragment {
                     boolean changed = !Objects.equals(newValue, originalValue);
                     profileViewModel.setChangedAt(fieldIndex, changed);
                 }
+                // clear any validation error for this field as user types
+                switch (fieldIndex) {
+                    case FIRST_NAME_INDEX:
+                        validateFirstName(newValue);
+                        break;
+                    case LAST_NAME_INDEX:
+                        validateLastName(newValue);
+                        break;
+                    case EMAIL_INDEX:
+                        validateEmailFormat(newValue);
+                        break;
+                }
+            }
+        });
+    }
+
+    // Synchronous validations (fast checks)
+    private void validateFirstName(String v) {
+        if (UserHelpers.validateFirstName(v)) {
+            profileViewModel.setFirstNameError(null);
+        } else {
+            profileViewModel.setFirstNameError("Must not be empty and not contain numbers.");
+        }
+    }
+
+    private void validateLastName(String v) {
+        if (UserHelpers.validateLastName(v)) {
+            profileViewModel.setLastNameError(null);
+        } else {
+            profileViewModel.setLastNameError("Must not be empty and not contain numbers.");
+        }
+    }
+
+    // Only validate email format while typing. Uniqueness is checked on Apply.
+    private void validateEmailFormat(String email) {
+//        if (email == null || email.isEmpty()) {
+//            profileViewModel.setEmailError("Email must not be empty");
+//            return;
+//        }
+        if (!UserHelpers.validateEmail(email)) {
+            profileViewModel.setEmailError("Please enter a valid email address");
+            return;
+        }
+
+        if(profileViewModel.getAllEmails().contains(email)) { // TODO FIX
+            profileViewModel.setEmailError("Email already in use!");
+            return;
+        }
+
+        profileViewModel.setEmailError(null);
+    }
+
+    // Helper to bind an error LiveData<String> to a LabeledEditText instance
+    private void bindErrorLiveData(MutableLiveData<String> errorLiveData, LabeledEditText labeledEditText) {
+        errorLiveData.observe(getViewLifecycleOwner(), err -> {
+            if (labeledEditText != null) {
+                Log.d("myBUG", "error: " + err);
+                labeledEditText.setErrorMsg(err);
             }
         });
     }
 
 
-    /**
-     * Sets the values on the user view model and 'commits' the changes to the db.
-     * Also resets the changes flag in the view model to hide the apply button.
-     * */
     private void applyChanges() {
 
-        boolean changes = false;
+        if (profileViewModel.hasErrors()) {
+            Toast.makeText(getContext(), "Fix Errors!", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
         User user = userViewModel.userLiveData.getValue();
-        if (user!=null) {
-            String firstName = binding.letFirstName.getText();
-            String lastName = binding.letLastName.getText();
-            String email = binding.letEmail.getText();
+        if (user != null) {
 
-            //TODO after applying, make the text stay (currently only email does it becaus eof its different implementation)
+            String firstName = profileViewModel.firstName.getValue();
+            String lastName = profileViewModel.lastName.getValue();
+            String email = profileViewModel.email.getValue();
 
-            if(UserHelpers.validateFirstName(firstName)) {
-                user.setFirstName(firstName);
-                changes = true;
-                // TODO reset error message
+            if (firstName != null) user.setFirstName(firstName);
+            if (lastName != null) user.setLastName(lastName);
+            if (email != null) user.setEmail(email);
 
-            }else{
-                // TODO show error message
-                Toast.makeText(requireContext(),"first name is wrong!", Toast.LENGTH_SHORT).show();
-            }
-            if(UserHelpers.validateLastName(lastName)){
-                user.setLastName(lastName);
-                changes = true;
-                // TODO reset error message
+            Integer pfp = profileViewModel.profilePicture.getValue();
+            if (pfp != null && pfp != 0) user.setPfpResId(pfp);
 
-            }else{
-                // TODO show error message
-                Toast.makeText(requireContext(),"last name is wrong!", Toast.LENGTH_SHORT).show();
-            }
-
-            try {
-                if (UserHelpers.validateEmail(email)) {
-                    user.setEmail(email);
-                    changes = true;
-                    // TODO reset error message
-                    
-
-                } else {
-                    // TODO show error message
-                    Toast.makeText(requireContext(),"email is wrong!", Toast.LENGTH_SHORT).show();
-                }
-            }catch (SQLiteConstraintException e){
-                // TODO show error message
-                Toast.makeText(requireContext(),"email already in use!", Toast.LENGTH_SHORT).show();
-
-            }
-            if (profileViewModel.profilePicture.getValue() != null && profileViewModel.profilePicture.getValue() != 0) {
-                changes = true;
-                user.setPfpResId(profileViewModel.profilePicture.getValue());
-            }
-            if (changes) {
-                userViewModel.updateUser(user);
-                profileViewModel.resetChanges(); // TODO doesnt work as i want it
-            }
-
+            userViewModel.updateUser(user);
+            profileViewModel.resetChanges();
         }
     }
 
