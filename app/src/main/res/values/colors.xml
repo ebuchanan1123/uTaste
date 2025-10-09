@@ -40,7 +40,7 @@
     <color name="default_labeled_edit_text_disabled_color">#2E2E2E</color>
 
     <!-- Error color used for validation messages -->
-    <color name="error_color">#BC0035</color>
+    <color name="error_color">#FF0048</color>
 
     <color name="labeled_edit_text_bg">#FFF1E4</color>
     <color name="labeled_edit_text">#000000</color>

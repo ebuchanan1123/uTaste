@@ -10,8 +10,6 @@ import static com.seg2505.uTaste.fragments.profile.ProfileViewModel.LAST_NAME_IN
 import static com.seg2505.uTaste.fragments.profile.ProfileViewModel.PROFILE_PICTURE_INDEX;
 
 import android.app.AlertDialog;
-// import android.database.sqlite.SQLiteConstraintException;
-import android.database.sqlite.SQLiteConstraintException;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -34,9 +32,9 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.seg2505.uTaste.R;
-import com.seg2505.uTaste.activities.LoggedInActivity;
 import com.seg2505.uTaste.custom.LabeledEditText;
 import com.seg2505.uTaste.data.User;
+import com.seg2505.uTaste.data.UserRepository;
 import com.seg2505.uTaste.data.UserViewModel;
 import com.seg2505.uTaste.databinding.FragmentProfileBinding;
 import com.seg2505.uTaste.utils.UserHelpers;
@@ -44,6 +42,7 @@ import com.seg2505.uTaste.utils.UserLaunchNavigationHelper;
 
 
 import java.util.Objects;
+import java.util.concurrent.Executors;
 import java.util.function.Function;
 // import java.util.HashMap;
 
@@ -51,8 +50,6 @@ public class ProfileFragment extends Fragment {
     private ProfileViewModel profileViewModel;
     private UserViewModel userViewModel;
     private FragmentProfileBinding binding;
-    private OnBackPressedCallback profileBackCallback;
-    // NOTE: email uniqueness is checked only when applying changes (to avoid DB calls while typing)
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -112,8 +109,7 @@ public class ProfileFragment extends Fragment {
             }
         });
 
-        Log.d("myBUG", "adding profile fragment back button handler");
-
+        // setup back pressed behavior
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
                 new OnBackPressedCallback(true) {
             @Override
@@ -126,6 +122,12 @@ public class ProfileFragment extends Fragment {
                 });
             }
         });
+
+        // loading the emails for validation of uniqueness TODO : is this a good pattern
+        UserRepository ur = new UserRepository(requireActivity().getApplication());
+                Executors.newSingleThreadExecutor().execute(()->{
+                    profileViewModel.allEmails.postValue(ur.getAllEmailsSync());
+                });
 
         // Initialize profile fields from the currently observed user when available.
         userViewModel.userLiveData.observe(getViewLifecycleOwner(), user -> {
@@ -306,34 +308,27 @@ public class ProfileFragment extends Fragment {
 
     // Synchronous validations (fast checks)
     private void validateFirstName(String v) {
-        if (UserHelpers.validateFirstName(v)) {
-            profileViewModel.setFirstNameError(null);
-        } else {
-            profileViewModel.setFirstNameError("Must not be empty and not contain numbers.");
-        }
+    String err = UserHelpers.getIfErrorFirstName(v);
+        profileViewModel.setFirstNameError(err);
     }
 
     private void validateLastName(String v) {
-        if (UserHelpers.validateLastName(v)) {
-            profileViewModel.setLastNameError(null);
-        } else {
-            profileViewModel.setLastNameError("Must not be empty and not contain numbers.");
-        }
+    String err = UserHelpers.getIfErrorLastName(v);
+        profileViewModel.setLastNameError(err);
     }
 
     // Only validate email format while typing. Uniqueness is checked on Apply.
     private void validateEmailFormat(String email) {
-//        if (email == null || email.isEmpty()) {
-//            profileViewModel.setEmailError("Email must not be empty");
-//            return;
-//        }
-        if (!UserHelpers.validateEmail(email)) {
-            profileViewModel.setEmailError("Please enter a valid email address");
+
+        String formatErr = UserHelpers.getIfErrorEmail(email);
+        if (formatErr != null) {
+            profileViewModel.setEmailError(formatErr);
             return;
         }
 
-        if(profileViewModel.getAllEmails().contains(email)) { // TODO FIX
-            profileViewModel.setEmailError("Email already in use!");
+        // check uniqueness against loaded emails (safe copy)
+        if (profileViewModel.getAllEmails().contains(email)) {
+            profileViewModel.setEmailError("Email already in use.");
             return;
         }
 

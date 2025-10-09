@@ -32,9 +32,7 @@ public class ProfileViewModel extends AndroidViewModel {
     // LiveData to indicate if any field currently has a validation error
     private final MutableLiveData<Boolean> _hasAnyErrors = new MutableLiveData<>(false);
     public final LiveData<Boolean> hasAnyErrors = _hasAnyErrors;
-
-    private final UserRepository userRepository;
-    private final MutableLiveData<List<String>> allEmails = new MutableLiveData<>();
+    public final MutableLiveData<List<String>> allEmails = new MutableLiveData<>();
 
     // Array to track individual field changes
     private final boolean[] fieldHasChanged = new boolean[4];
@@ -49,10 +47,6 @@ public class ProfileViewModel extends AndroidViewModel {
 
     public ProfileViewModel(@NonNull Application application) {
         super(application);
-        userRepository = new UserRepository(application);
-        LiveData<List<String>> repoEmails = userRepository.getAllEmails();
-        allEmails.setValue(repoEmails.getValue());
-
 
     }
 
@@ -104,17 +98,12 @@ public class ProfileViewModel extends AndroidViewModel {
         updateHasAnyErrors();
     }
 
-
-    /**
-     * Convenience method to check synchronously if there are any validation errors.
-     */
     public boolean hasErrors() {
         Boolean v = _hasAnyErrors.getValue();
         return v != null && v;
     }
 
     public List<String> getAllEmails() {
-        Log.d("myBUG", "getAllEmails: " + allEmails.getValue());
         if (allEmails.getValue() == null) {
             return new ArrayList<>();
         }

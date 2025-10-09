@@ -95,24 +95,38 @@ public class UserHelpers {
     }
 
     // https://stackoverflow.com/questions/8204680/java-regex-email
-    public static boolean validateEmail(String email) {
-        if (email == null) return false;
-        return email.matches("(?i)^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,6}$");
+    /**
+     * Validate email format.
+     * @param email candidate email
+     * @return null if valid, otherwise an error message
+     */
+    public static String getIfErrorEmail(String email) {
+        if (email == null || email.trim().isEmpty()) return "Must not be empty.";
+        boolean ok = email.matches("(?i)^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,6}$");
+        return ok ? null : "Please enter a valid email address";
     }
 
-    public static boolean validateNormalEntry(String e){
+    /**
+     * Validate a normal textual entry (first/last name): must be non-empty and contain no digits.
+     * @param e candidate string
+     * @return null if valid, otherwise an error message
+     */
+    public static String getIfErrorNormalEntry(String e){
         if (e == null || e.trim().isEmpty()) {
-            return false;
+            return "Must not be empty.";
         }
-        // returns true if there are no digits
-        return !e.matches(".*\\d.*");
+
+        if (e.matches(".*\\d.*")) { // returns true if there are no digits
+            return "Must not contain numbers.";
+        }
+        return null;
     }
 
-    public static boolean validateLastName(String lastName) {
-       return validateNormalEntry(lastName);
+    public static String getIfErrorLastName(String lastName) {
+       return getIfErrorNormalEntry(lastName);
     }
 
-    public static boolean validateFirstName(String firstName) {
-        return validateNormalEntry(firstName);
+    public static String getIfErrorFirstName(String firstName) {
+        return getIfErrorNormalEntry(firstName);
     }
 }

@@ -35,17 +35,16 @@ public class UserRepository {
     }
 
     /**
-     * Return all emails as LiveData for observers.
+     * Return all emails as a List of Strings.
      */
-    public LiveData<List<String>> getAllEmails() {
-        return userDao.getAllEmails();
+
+    public List<String> getAllEmailsSync() {
+        return userDao.getAllEmailsSync();
     }
 
     public LiveData<List<User>> getAllUsersByRole(Role role) { // TODO this will be used to display all the waiters to the admin
         return userDao.getAllByRole(role);
     }
-
-
 
 
     public void insert(User user) {
