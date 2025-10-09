@@ -307,18 +307,15 @@ public class ProfileFragment extends Fragment {
         });
     }
 
-    // Synchronous validations (fast checks)
+    // validations
     private void validateFirstName(String v) {
     String err = UserHelpers.getIfErrorFirstName(v);
         profileViewModel.setFirstNameError(err);
     }
-
     private void validateLastName(String v) {
     String err = UserHelpers.getIfErrorLastName(v);
         profileViewModel.setLastNameError(err);
     }
-
-    // Only validate email format while typing. Uniqueness is checked on Apply.
     private void validateEmailFormat(String email) {
 
         String formatErr = UserHelpers.getIfErrorEmail(email);
@@ -327,7 +324,6 @@ public class ProfileFragment extends Fragment {
             return;
         }
 
-        // check uniqueness against loaded emails (safe copy)
         if (profileViewModel.getAllEmails().contains(email)) {
             profileViewModel.setEmailError("Email already in use.");
             return;
