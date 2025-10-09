@@ -118,10 +118,35 @@ public class User {
     public int getPfpResId(){return pfpResId;}
     public void setPfpResId(int pfpResId){this.pfpResId = pfpResId;}
 
-    public void changePassword(String lastPassword, String newPassword, String newPasswordConfirmation){
-        //TODO : implement this
-    }
+    /**
+     * Change user password with validation
+     * @param lastPassword Current password for verification
+     * @param newPassword New password to set
+     * @param newPasswordConfirmation Confirmation of new password
+     * @throws IllegalArgumentException if validation fails
+     */
+    public void changePassword(String lastPassword, String newPassword, String newPasswordConfirmation) {
 
+        if (!newPassword.equals(newPasswordConfirmation)) { // Validate passwords match
+            throw new IllegalArgumentException("New passwords do not match");
+        }
+
+        if (newPassword.length() < 6) { // Validate minimum length
+            throw new IllegalArgumentException("Password must be at least 6 characters");
+        }
+
+        if (!Security.verifyPassword(lastPassword, this.passwordHash, this.salt)) { // Verify current password
+            throw new IllegalArgumentException("Current password is incorrect");
+        }
+
+        if (lastPassword.equals(newPassword)) { // Check if new password is different
+            throw new IllegalArgumentException("New password must be different from current password");
+        }
+
+        // Generate new salt and hash
+        this.salt = Security.generateSalt();
+        this.passwordHash = Security.hashPassword(newPassword, this.salt);
+    }
 
     @NonNull
     public String toString() {
