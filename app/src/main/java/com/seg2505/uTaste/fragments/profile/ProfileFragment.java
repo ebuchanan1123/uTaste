@@ -211,7 +211,10 @@ public class ProfileFragment extends Fragment {
         }
     }
 
-
+    /**
+     * Shows a dialog prompting the user to save/discard changes before proceeding.
+     * @param proceedAction action to run if the user confirms or chooses to save.
+     */
     private void showConfirmDialog(Runnable proceedAction) {
         new AlertDialog.Builder(requireContext())
                 .setTitle("Discard changes?")
@@ -226,6 +229,7 @@ public class ProfileFragment extends Fragment {
                 })
                 .setNeutralButton("Cancel", null)
                 .show();
+                
     }
 
     private void revertChanges() {

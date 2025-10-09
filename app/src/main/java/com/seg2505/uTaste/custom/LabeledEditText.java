@@ -14,9 +14,10 @@ import androidx.core.content.ContextCompat;
 
 import com.seg2505.uTaste.R;
 
-/*
-* Custom component for reusability of this layout and behavior for consistent look and feel throughout the app
-* */
+/**
+ * Custom component combining a label and an EditText.
+ * Provides a consistent labeled field UI used throughout the app.
+ * */
 public class LabeledEditText extends LinearLayout {
 
     private TextView labelTextView;

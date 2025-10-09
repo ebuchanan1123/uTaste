@@ -26,14 +26,28 @@ public class UserRepository {
         databaseWriteExecutor = Executors.newSingleThreadExecutor();
     }
 
+    /**
+     * Returns a LiveData User from the database by id.
+     * @param uid user id
+     * @return LiveData of User or null if not found
+     */
     public LiveData<User> getUserById(int uid) {
         return userDao.loadLiveDataById(uid); // LiveData for observation
     }
 
+    /**
+     * Returns a LiveData list of all users.
+     * @return LiveData list of users
+     */
     public LiveData<List<User>> getAllUsers() {
         return userDao.getAll();
     }
 
+    /**
+     * Returns a LiveData list of all users for a specific role.
+     * @param role Role to filter
+     * @return LiveData list of users matching the role
+     */
     public LiveData<List<User>> getAllUsersByRole(Role role) { // TODO this will be used to display all the waiters to the admin
         return userDao.getAllByRole(role);
     }
