@@ -26,18 +26,14 @@ import com.seg2505.uTaste.utils.UserLaunchNavigationHelper;
 
 public class AdminFragment extends Fragment {
 
-//    private AdminViewModel mViewModel;
+//    private AdminViewModel mViewModel; // TODO this might be needed later
     private UserViewModel userViewModel;
     private FragmentAdminHomeBinding binding;
-
-    public static AdminFragment newInstance() {
-        return new AdminFragment();
-    }
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-//        mViewModel = new ViewModelProvider(this).get(AdminViewModel.class);
+//        mViewModel = new ViewModelProvider(this).get(AdminViewModel.class); // TODO this might be needed later
         userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
     }
 

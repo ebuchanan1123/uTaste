@@ -12,23 +12,15 @@ import com.seg2505.uTaste.databinding.ActivityWaiterBinding;
 import com.seg2505.uTaste.fragments.waiter.WaiterFragment;
 
 public class WaiterActivity extends LoggedInActivity<ActivityWaiterBinding> {
-
-    NavController navController;
-
     @Override
     protected ActivityWaiterBinding inflateBinding(LayoutInflater inflater) {
-        return ActivityWaiterBinding.inflate(inflater);
+        return ActivityWaiterBinding.inflate(inflater); // provide the correct layout
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-//        if (savedInstanceState == null) {
-//            getSupportFragmentManager().beginTransaction()
-//                    .replace(R.id.container, WaiterFragment.newInstance())
-//                    .commitNow();
-//        }
     }
 
 

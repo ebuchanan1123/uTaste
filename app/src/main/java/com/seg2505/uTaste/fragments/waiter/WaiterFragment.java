@@ -21,18 +21,14 @@ import com.seg2505.uTaste.fragments.profile.ProfileFragment;
 
 public class WaiterFragment extends Fragment {
 
-    private WaiterViewModel mViewModel;
+//    private WaiterViewModel mViewModel; // TODO maybe we need this later
     private UserViewModel userViewModel;
     private FragmentWaiterHomeBinding binding;
-
-    public static WaiterFragment newInstance() {
-        return new WaiterFragment();
-    }
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        mViewModel = new ViewModelProvider(this).get(WaiterViewModel.class);
+//        mViewModel = new ViewModelProvider(this).get(WaiterViewModel.class); // TODO maybe we want this later
         userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
     }
 

@@ -4,10 +4,18 @@ import android.util.Log;
 
 import androidx.lifecycle.LiveData;
 
+import com.seg2505.uTaste.Role;
+
 import java.util.Date;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+/*
+* User Repository is a layer between the database and the ViewModel.
+* It provides a clean API for data access to the rest of the application.
+* TODO there will also be a RECIPE repository.
+* */
 public class UserRepository {
     private UserDao userDao;
     private ExecutorService databaseWriteExecutor;
@@ -19,14 +27,22 @@ public class UserRepository {
     }
 
     public LiveData<User> getUserById(int uid) {
-        return userDao.loadLiveDataById(uid); // LiveData version for observation
+        return userDao.loadLiveDataById(uid); // LiveData for observation
     }
 
-    public User getNonObservableUserById(int uid) { // For synchronous fetches if absolutely needed
-        return userDao.loadById(uid);
+    public LiveData<List<User>> getAllUsers() {
+        return userDao.getAll();
     }
+
+    public LiveData<List<User>> getAllUsersByRole(Role role) { // TODO this will be used to display all the waiters to the admin
+        return userDao.getAllByRole(role);
+    }
+
+
+
 
     public void insert(User user) {
+        // TODO we will use this to add the waiters
         databaseWriteExecutor.execute(() -> {
             userDao.insert(user);
             Log.d("UserRepository", "User inserted: " + user.getEmail());
@@ -42,6 +58,7 @@ public class UserRepository {
     }
 
     public void deleteUserById(int uid) {
+        // TODO we will use this to delete the waiters
         databaseWriteExecutor.execute(() -> {
             userDao.deleteUserById(uid);
             Log.d("UserRepository", "User deleted with UID: " + uid);

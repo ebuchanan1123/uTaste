@@ -21,18 +21,14 @@ import com.seg2505.uTaste.fragments.profile.ProfileFragment;
 
 public class ChefFragment extends Fragment {
 
-    private AdminViewModel mViewModel;
+//    private AdminViewModel mViewModel; // TODO this might be needed later
     private UserViewModel userViewModel;
     private FragmentChefHomeBinding binding;
-
-    public static ChefFragment newInstance() {
-        return new ChefFragment();
-    }
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        mViewModel = new ViewModelProvider(this).get(AdminViewModel.class);
+//        mViewModel = new ViewModelProvider(this).get(AdminViewModel.class); // TODO this might be needed later
         userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
     }
 

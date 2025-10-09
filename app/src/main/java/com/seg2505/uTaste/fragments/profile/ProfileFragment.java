@@ -13,6 +13,7 @@ import android.app.AlertDialog;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -21,14 +22,18 @@ import android.widget.EditText;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.MenuHost;
+import androidx.core.view.MenuProvider;
 import androidx.databinding.DataBindingUtil;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
+import androidx.navigation.fragment.NavHostFragment;
 
 import com.seg2505.uTaste.R;
+import com.seg2505.uTaste.activities.LoggedInActivity;
 import com.seg2505.uTaste.data.User;
 import com.seg2505.uTaste.data.UserViewModel;
 import com.seg2505.uTaste.databinding.FragmentProfileBinding;
@@ -43,12 +48,7 @@ public class ProfileFragment extends Fragment {
     private ProfileViewModel profileViewModel;
     private UserViewModel userViewModel;
     private FragmentProfileBinding binding;
-
-    OnBackPressedCallback onBackPressedCallback;
-
-    public static ProfileFragment newInstance() {
-        return new ProfileFragment();
-    }
+    private OnBackPressedCallback profileBackCallback;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -63,6 +63,11 @@ public class ProfileFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container,
                              Bundle savedInstanceState) {
+        super.onCreateView(inflater, container, savedInstanceState);
+
+
+
+
         binding = DataBindingUtil.inflate(inflater, R.layout.fragment_profile, container, false);
         binding.setLifecycleOwner(getViewLifecycleOwner());
         binding.setProfileVm(profileViewModel);
@@ -74,19 +79,6 @@ public class ProfileFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-
-        onBackPressedCallback = new OnBackPressedCallback(true) {
-            @Override
-            public void handleOnBackPressed() {
-                setEnabled(false);
-                attemptExit(() -> back());
-                setEnabled(true);
-            }
-        };
-
-        requireActivity().getOnBackPressedDispatcher().addCallback(
-                getViewLifecycleOwner(), onBackPressedCallback
-        );
 
 
         binding.btnRevert.setOnClickListener(v-> revertChanges());
@@ -114,6 +106,21 @@ public class ProfileFragment extends Fragment {
             }
         });
 
+        Log.d("myBUG", "adding profile fragment back button handler");
+
+        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
+                new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                attemptExit(() -> {
+
+                    setEnabled(false);
+                    back();
+                    setEnabled(true);
+                });
+            }
+        });
+
 
 
 
@@ -127,7 +134,7 @@ public class ProfileFragment extends Fragment {
                 binding.profileImage.setImageResource(displayPfp);
 
                 // init the profile fields from the user
-                // only set them if empty which is only when the fragment is created for the first time
+                // only set them if empty which is only when  the fragment is created for the first time
                 if (Objects.equals(profileViewModel.firstName.getValue(), "")) {
                     profileViewModel.firstName.setValue(user.getFirstName());
                 }
@@ -182,7 +189,11 @@ public class ProfileFragment extends Fragment {
                 User::getEmail
         );
 
+        setupMenu();
+    }
 
+    void back(){
+        NavHostFragment.findNavController(this).popBackStack();
     }
 
     void logout(){
@@ -195,18 +206,6 @@ public class ProfileFragment extends Fragment {
         } else {
             proceedAction.run();
         }
-    }
-
-    private void back(){
-
-        requireActivity().getOnBackPressedDispatcher().onBackPressed(); // normal behavior
-
-//        if (requireActivity().getSupportFragmentManager().getBackStackEntryCount() > 0) {
-//            requireActivity().getSupportFragmentManager().popBackStack();
-//        } else {
-//            requireActivity().onBackPressed(); // fallback, respects activity behavior
-//        }
-
     }
 
 
@@ -299,5 +298,29 @@ public class ProfileFragment extends Fragment {
 
         }
     }
+
+    /*
+    * Setting the menu of the toolbar for the profile fragment
+    * This sets up the behavior of the up button
+    *
+    * */
+    private void setupMenu() {
+        MenuHost menuHost = requireActivity();
+
+        menuHost.addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull android.view.Menu menu, @NonNull android.view.MenuInflater menuInflater) {}
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull android.view.MenuItem menuItem) {
+                if (menuItem.getItemId() == android.R.id.home) {
+                    attemptExit(() -> back());
+                    return true;
+                }
+                return false;
+            }
+        }, getViewLifecycleOwner());
+    }
+
 
 }

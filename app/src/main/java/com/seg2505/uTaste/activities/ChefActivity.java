@@ -12,23 +12,15 @@ import com.seg2505.uTaste.databinding.ActivityChefBinding;
 import com.seg2505.uTaste.fragments.chef.ChefFragment;
 
 public class ChefActivity extends LoggedInActivity<ActivityChefBinding> {
-
-    NavController navController;
-
     @Override
     protected ActivityChefBinding inflateBinding(LayoutInflater inflater) {
-        return ActivityChefBinding.inflate(inflater);
+        return ActivityChefBinding.inflate(inflater); // provide the correct layout
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-//        if (savedInstanceState == null) {
-//            getSupportFragmentManager().beginTransaction()
-//                    .replace(R.id.container, ChefFragment.newInstance())
-//                    .commitNow();
-//        }
     }
 
 }

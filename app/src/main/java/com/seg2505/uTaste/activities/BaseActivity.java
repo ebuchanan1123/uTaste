@@ -29,6 +29,9 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     }
 
+    /*
+    * This is to dissmis the keyboard when we click outside the focused element.
+    * */
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
         if (ev.getAction() == MotionEvent.ACTION_DOWN) {

@@ -14,24 +14,14 @@ import com.seg2505.uTaste.fragments.admin.AdminFragment;
 
 public class AdminActivity extends LoggedInActivity<ActivityAdminBinding> {
 
-    NavController navController;
-
     @Override
     protected ActivityAdminBinding inflateBinding(LayoutInflater inflater) {
-        return ActivityAdminBinding.inflate(inflater);
+        return ActivityAdminBinding.inflate(inflater); // provide the correct layout
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-//        if (savedInstanceState == null) {
-//            getSupportFragmentManager().beginTransaction()
-//                    .replace(R.id.nav_host_fragment, AdminFragment.newInstance())
-//                    .commitNow();
-//        }
-
-
 
 
     }
