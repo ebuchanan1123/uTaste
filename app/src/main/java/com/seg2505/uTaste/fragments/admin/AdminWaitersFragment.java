@@ -57,10 +57,6 @@ public class AdminWaitersFragment extends Fragment implements WaiterAdapter.List
         vm.getWaiters().observe(getViewLifecycleOwner(), adapter::submitList);
     }
 
-
-
-    // CHANGED: no password field; keep dialog open on validation errors; check duplicates
-    // CHANGED: duplicate-email check uses explicit UserRepository.BoolCallback (no lambda cast)
     private void showCreateDialog() {
         final View content = getLayoutInflater().inflate(R.layout.dialog_waiter_edit, null, false);
 
@@ -74,7 +70,7 @@ public class AdminWaitersFragment extends Fragment implements WaiterAdapter.List
         final AlertDialog dlg = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.create_waiter_title)
                 .setView(content)
-                .setPositiveButton(R.string.action_create, null) // attach after show() so it won't auto-dismiss
+                .setPositiveButton(R.string.action_create, null)
                 .setNegativeButton(android.R.string.cancel, null)
                 .create();
 
@@ -93,19 +89,18 @@ public class AdminWaitersFragment extends Fragment implements WaiterAdapter.List
                 if (first.isEmpty()) { tilFirst.setError(getString(R.string.error_invalid_fields)); ok = false; }
                 if (last.isEmpty())  { tilLast.setError(getString(R.string.error_invalid_fields)); ok = false; }
                 if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-                    tilEmail.setError(getString(R.string.error_invalid_email)); // add this string if you don't have it
+                    tilEmail.setError(getString(R.string.error_invalid_email));
                     ok = false;
                 }
                 if (!ok) return; // stay in dialog
 
-                // CHANGED: use explicit repo callback to avoid ClassCastException
                 createBtn.setEnabled(false);
                 vm.emailExists(email, exists -> {
                     createBtn.setEnabled(true);
                     if (exists) {
                         tilEmail.setError(getString(R.string.error_email_in_use));
                     } else {
-                        vm.createWaiter(first, last, email); // VM hashes default password internally
+                        vm.createWaiter(first, last, email);
                         dlg.dismiss();
                     }
                 });
@@ -116,9 +111,6 @@ public class AdminWaitersFragment extends Fragment implements WaiterAdapter.List
     }
 
 
-
-    // CHANGED: no password editing; add "Reset password to default" neutral action; keep dialog open on errors
-    // CHANGED: no password editing here; add explicit repo callback for duplicate check; add reset button handler
     private void showEditDialog(final User u) {
         final View content = getLayoutInflater().inflate(R.layout.dialog_waiter_edit, null, false);
 
@@ -138,7 +130,7 @@ public class AdminWaitersFragment extends Fragment implements WaiterAdapter.List
                 .setView(content)
                 .setPositiveButton(R.string.action_save, null)
                 .setNegativeButton(android.R.string.cancel, null)
-                .setNeutralButton(R.string.reset_to_default_password, null) // reset action
+                .setNeutralButton(R.string.reset_to_default_password, null)
                 .create();
 
         dlg.setOnShowListener(d -> {
@@ -161,10 +153,9 @@ public class AdminWaitersFragment extends Fragment implements WaiterAdapter.List
                     tilEmail.setError(getString(R.string.error_invalid_email));
                     ok = false;
                 }
-                if (!ok) return; // stay open
+                if (!ok) return;
 
                 if (!email.equalsIgnoreCase(u.getEmail())) {
-                    // CHANGED: explicit repo callback (no lambda cast)
                     saveBtn.setEnabled(false);
                     vm.emailExists(email, exists -> {
                         saveBtn.setEnabled(true);
@@ -181,7 +172,6 @@ public class AdminWaitersFragment extends Fragment implements WaiterAdapter.List
                 }
             });
 
-            // CHANGED: "Reset to default password" (with confirmation)
             resetBtn.setOnClickListener(v -> new MaterialAlertDialogBuilder(requireContext())
                     .setTitle(R.string.reset_to_default_password)
                     .setMessage(R.string.reset_password_confirm)
@@ -204,5 +194,5 @@ public class AdminWaitersFragment extends Fragment implements WaiterAdapter.List
     private static String str(TextInputEditText e){ return e.getText()==null? "" : e.getText().toString().trim(); }
 
     @Override public void onEdit(User u) { showEditDialog(u); }
-    @Override public void onDelete(User u) { confirmDelete(u); } // CHANGED
+    @Override public void onDelete(User u) { confirmDelete(u); }
 }

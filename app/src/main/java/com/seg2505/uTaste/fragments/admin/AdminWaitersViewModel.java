@@ -10,7 +10,7 @@ import androidx.lifecycle.LiveData;
 import com.seg2505.uTaste.Role;
 import com.seg2505.uTaste.data.User;
 import com.seg2505.uTaste.data.UserRepository;
-import com.seg2505.uTaste.data.UserRepository.BoolCallback; // IMPORTANT: use the repo's callback type
+import com.seg2505.uTaste.data.UserRepository.BoolCallback;
 import com.seg2505.uTaste.utils.Security;
 import com.seg2505.uTaste.utils.UserHelpers;
 
@@ -37,7 +37,7 @@ public class AdminWaitersViewModel extends AndroidViewModel {
         repo.deleteUser(waiter);
     }
 
-    // Create waiter: uses default password (no password from UI)
+    // Create waiter now uses default password (no password entered by Admin)
     public void createWaiter(@NonNull String firstName,
                              @NonNull String lastName,
                              @NonNull String emailRaw) {
@@ -60,7 +60,7 @@ public class AdminWaitersViewModel extends AndroidViewModel {
         repo.insertUser(u);
     }
 
-    // Update basic fields (no password editing by admin)
+    // Update info for waiter accounts
     public void updateWaiter(@NonNull User original,
                              @NonNull String firstName,
                              @NonNull String lastName,
@@ -101,7 +101,8 @@ public class AdminWaitersViewModel extends AndroidViewModel {
         repo.updateUser(u);
     }
 
-    // IMPORTANT: single signature using the repository's callback ONLY
+
+    //Check that email is not already in use
     public void emailExists(@NonNull String emailRaw, @Nullable BoolCallback cb) {
         String email = emailRaw.trim().toLowerCase(Locale.US);
         repo.doesEmailExist(email, cb);

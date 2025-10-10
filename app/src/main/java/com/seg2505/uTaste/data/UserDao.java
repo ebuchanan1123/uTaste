@@ -52,7 +52,7 @@ public interface UserDao {
     @Query("DELETE FROM user WHERE uid = :uid")
     void deleteUserById(int uid);
 
-
+    //Used to sort waiters by last name in alphabetical order in waiter list
     @Query("SELECT * FROM `user` WHERE role = :role ORDER BY last_name COLLATE NOCASE, first_name COLLATE NOCASE")
     LiveData<List<User>> loadLiveDataByRole(String role);
 
