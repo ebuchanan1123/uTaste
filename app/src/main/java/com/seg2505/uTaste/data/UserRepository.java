@@ -5,12 +5,15 @@ import android.util.Log;
 import androidx.lifecycle.LiveData;
 
 import com.seg2505.uTaste.Role;
+import com.seg2505.uTaste.fragments.admin.AdminWaitersViewModel;
 
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import androidx.annotation.Nullable;
+import android.os.Handler;
+import android.os.Looper;
 
 
 /*
@@ -45,6 +48,10 @@ public class UserRepository {
     public LiveData<User> getUserById(int uid) {
         return userDao.loadLiveDataById(uid); // LiveData for observation
     }
+
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+
+
 
     public LiveData<List<User>> getAllUsers() {
         return userDao.getAll();
@@ -107,6 +114,17 @@ public class UserRepository {
     public void deleteUser(User u) {
         ioExecutor.execute(() -> userDao.delete(u));
     }
+
+    public interface BoolCallback { void onResult(boolean value); }
+
+    public void doesEmailExist(String email, @Nullable BoolCallback cb) {
+        ioExecutor.execute(() -> {
+            boolean exists = userDao.countByEmail(email) > 0;
+            if (cb != null) mainHandler.post(() -> cb.onResult(exists));
+        });
+    }
+    public void insertUser(User u) { insertUser(u, null); }
+
 
 
 

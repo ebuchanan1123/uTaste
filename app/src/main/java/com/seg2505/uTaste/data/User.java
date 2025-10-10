@@ -175,6 +175,9 @@ public class User {
 
     public String getPasswordHash(){return passwordHash;}
     public String getSalt(){return salt;}
+    public void setSalt(String salt) {this.salt = salt;}
+    public void setPasswordHash(String passwordhash) {this.passwordHash = passwordhash;}
+
 
     public int getPfpResId(){return pfpResId;}
     public void setPfpResId(int pfpResId){this.pfpResId = pfpResId;}

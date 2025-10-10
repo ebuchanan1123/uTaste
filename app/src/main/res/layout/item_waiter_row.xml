@@ -1,6 +1,6 @@
-
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:orientation="horizontal"
     android:padding="12dp"
     android:gravity="center_vertical"
@@ -8,38 +8,89 @@
     android:layout_height="wrap_content">
 
     <LinearLayout
-        android:orientation="vertical"
-        android:layout_weight="1"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content">
-        <TextView
-            android:id="@+id/tv_name"
-            android:textStyle="bold"
-            android:textSize="16sp"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:id="@+id/profileImageContainerBtn"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:layout_gravity="center"
+            android:background="@drawable/circle_bg"
+            android:clipToOutline="true"
+            android:padding="2dp"
+
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/ivPfp"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:src="@drawable/profile_circle"
+
+                />
+        </FrameLayout>
+
+        <LinearLayout
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"/>
-        <TextView
-            android:id="@+id/tv_email"
-            android:textSize="13sp"
-            android:alpha="0.8"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"/>
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tv_name"
+
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                tools:text="Toad" />
+
+            <TextView
+                android:id="@+id/tv_email"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:alpha="0.8"
+                android:textSize="13sp"
+                tools:text="toad_shroom@1uo.com" />
+
+        </LinearLayout>
+
+
+
+
     </LinearLayout>
 
-    <ImageButton
-        android:id="@+id/btn_edit"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:contentDescription="@string/action_edit"
-        app:srcCompat="@drawable/baseline_edit_24"
-        android:background="?attr/selectableItemBackgroundBorderless"/>
 
-    <ImageButton
-        android:id="@+id/btn_delete"
-        android:layout_width="36dp"
-        android:layout_height="36dp"
-        android:padding="4dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/action_delete"
-        app:srcCompat="@drawable/grey_x_asset"/>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal"
+        android:gravity="end"
+        >
+
+        <ImageButton
+            android:id="@+id/btn_edit"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_edit"
+            app:srcCompat="@drawable/baseline_edit_24"
+            app:tint="@color/text_contrast_inverted" />
+
+        <ImageButton
+            android:id="@+id/btn_delete"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_delete"
+            android:padding="4dp"
+            app:srcCompat="@drawable/grey_x_asset"
+            app:tint="@android:color/holo_red_light" />
+    </LinearLayout>
+
 </LinearLayout>

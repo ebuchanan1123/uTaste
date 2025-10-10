@@ -53,7 +53,7 @@ public interface UserDao {
     void deleteUserById(int uid);
 
 
-    @Query("SELECT * FROM `user` WHERE role = :role ORDER BY last_name, first_name")
+    @Query("SELECT * FROM `user` WHERE role = :role ORDER BY last_name COLLATE NOCASE, first_name COLLATE NOCASE")
     LiveData<List<User>> loadLiveDataByRole(String role);
 
 
