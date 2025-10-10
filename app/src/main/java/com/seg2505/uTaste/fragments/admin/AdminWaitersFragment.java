@@ -6,13 +6,16 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Toast;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.DividerItemDecoration;
+
+import com.google.android.material.button.MaterialButton;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.recyclerview.widget.DividerItemDecoration;
-import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
@@ -32,10 +35,13 @@ public class AdminWaitersFragment extends Fragment implements WaiterAdapter.List
     @Override
     public void onViewCreated(@NonNull View v, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(v, savedInstanceState);
+
         vm = new ViewModelProvider(this).get(AdminWaitersViewModel.class);
 
-        androidx.recyclerview.widget.RecyclerView rv = v.findViewById(R.id.rv_waiters);
-        v.findViewById(R.id.fab_create).setOnClickListener(view -> showCreateDialog());
+        RecyclerView rv = v.findViewById(R.id.rv_waiters);
+        MaterialButton btnCreate = v.findViewById(R.id.btn_create_waiter);
+
+        btnCreate.setOnClickListener(view -> showCreateDialog());
 
         adapter = new WaiterAdapter(this);
         rv.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -44,6 +50,8 @@ public class AdminWaitersFragment extends Fragment implements WaiterAdapter.List
 
         vm.getWaiters().observe(getViewLifecycleOwner(), adapter::submitList);
     }
+
+
 
     private void showCreateDialog() {
         View form = getLayoutInflater().inflate(R.layout.dialog_waiter_edit, null, false);
@@ -90,9 +98,21 @@ public class AdminWaitersFragment extends Fragment implements WaiterAdapter.List
                     }
                     vm.updateWaiter(u, fn, ln, em, pw);
                 })
+
+                // Delete button now opens confirmation window instead of deleting immediately
                 .setNeutralButton(R.string.action_delete, (d, which) -> {
-                    vm.deleteWaiter(u);
+                    confirmDelete(u); //Delete button now opens confirmation window instead of deleting immediately
                 })
+
+
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+    private void confirmDelete(User u) { //Confirmation window added when deleting Waiter profile
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.delete_waiter_title)
+                .setMessage(R.string.delete_waiter_message)
+                .setPositiveButton(R.string.action_delete, (d, w) -> vm.deleteWaiter(u))
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
     }
@@ -100,5 +120,5 @@ public class AdminWaitersFragment extends Fragment implements WaiterAdapter.List
     private static String str(TextInputEditText e){ return e.getText()==null? "" : e.getText().toString().trim(); }
 
     @Override public void onEdit(User u) { showEditDialog(u); }
-    @Override public void onDelete(User u) { vm.deleteWaiter(u); }
+    @Override public void onDelete(User u) { confirmDelete(u); } // CHANGED
 }

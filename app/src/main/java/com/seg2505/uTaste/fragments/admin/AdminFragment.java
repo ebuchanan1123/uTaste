@@ -1,108 +1,41 @@
 package com.seg2505.uTaste.fragments.admin;
 
-import androidx.appcompat.app.AlertDialog;
-import androidx.databinding.DataBindingUtil;
-import androidx.lifecycle.ViewModelProvider;
-
 import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.NavController;
+import androidx.navigation.fragment.NavHostFragment;
 
-import android.util.Log;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.Button;
-
-import com.seg2505.uTaste.R;
-import com.seg2505.uTaste.databinding.FragmentAdminHomeBinding;
-import com.seg2505.uTaste.data.AppDatabase;
-import com.seg2505.uTaste.data.UserViewModel;
-import com.seg2505.uTaste.fragments.profile.ProfileFragment;
-import com.seg2505.uTaste.utils.UserLaunchNavigationHelper;
-
+import com.seg2505.uTaste.R; // <-- ensure this import is present
 
 public class AdminFragment extends Fragment {
-
-//    private AdminViewModel mViewModel; // TODO this might be needed later
-    private UserViewModel userViewModel;
-    private FragmentAdminHomeBinding binding;
-
-    @Override
-    public void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-//        mViewModel = new ViewModelProvider(this).get(AdminViewModel.class); // TODO this might be needed later
-        userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
-    }
 
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater,
-                             ViewGroup container,
-                             Bundle savedInstanceState) {
-        binding = DataBindingUtil.inflate(inflater, R.layout.fragment_admin_home, container, false);
-
-        binding.setLifecycleOwner(getViewLifecycleOwner());
-        binding.setUserVm(userViewModel);
-
-        return binding.getRoot();
+                             @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        // CHANGED: inflate the correct layout name
+        return inflater.inflate(R.layout.fragment_admin_home, container, false);
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        binding.btnDeleteDb.setOnClickListener(v-> onDeleteDBClicked()
-        );
-
+        // Button click → navigate to waiters list
+        View btn = view.findViewById(R.id.btn_manage_waiters);
+        if (btn != null) {
+            // You can keep the anonymous class or use a lambda; both work.
+            btn.setOnClickListener(v -> {
+                NavController nav = NavHostFragment.findNavController(this);
+                nav.navigate(R.id.action_adminFragment_to_adminWaitersFragment);
+            });
+        }
     }
-
-    private void onDeleteDBClicked() {
-
-        showDeleteDatabaseAlert(() -> {
-            String dbName = AppDatabase.DATABASE_NAME;
-            try {
-
-                AppDatabase.destroyInstance();
-
-                if (requireContext().deleteDatabase(dbName)) {
-
-                    Log.i("DatabaseHelper", "Database '" + dbName + "' deleted successfully.");
-
-                    UserLaunchNavigationHelper.logout(requireContext());
-                    requireActivity().finish();
-
-                } else {
-                    Log.w("DatabaseHelper", "Failed to delete database '" + dbName + "'. It might not exist.");
-                }
-            } catch (Exception e) {
-                Log.e("DatabaseHelper", "Error deleting database '" + dbName + "'", e);
-            }
-        });
-    }
-
-    public void showDeleteDatabaseAlert(Runnable onConfirm) {
-
-        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext(), R.style.AppTheme_Dialog_Rounded);
-        LayoutInflater inflater = this.getLayoutInflater();
-        View dialogView = inflater.inflate(R.layout.dialog_delete_db_layout, null);
-        builder.setView(dialogView);
-
-        AlertDialog helpDialog = builder.create();
-
-        Button gotItButton = dialogView.findViewById(R.id.btn_dialog_delete);
-        gotItButton.setOnClickListener(v -> {
-            onConfirm.run();
-            helpDialog.dismiss();
-
-        });
-        Button cancelButton = dialogView.findViewById(R.id.btn_dialog_cancel);
-        cancelButton.setOnClickListener(v -> helpDialog.dismiss());
-
-        helpDialog.show();
-    }
-
-
 }

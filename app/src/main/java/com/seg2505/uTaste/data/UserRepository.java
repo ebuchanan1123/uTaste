@@ -10,6 +10,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import androidx.annotation.Nullable;
+
 
 /*
 * User Repository is a layer between the database and the ViewModel.
@@ -19,11 +21,25 @@ import java.util.concurrent.Executors;
 public class UserRepository {
     private UserDao userDao;
     private ExecutorService databaseWriteExecutor;
+    private final java.util.concurrent.Executor ioExecutor;
+
+
 
     public UserRepository(Application application) {
         AppDatabase db = AppDatabase.getDatabase(application);
         userDao = db.userDao();
         databaseWriteExecutor = Executors.newSingleThreadExecutor();
+        ioExecutor = AppDatabase.databaseWriteExecutor; // <-- fix
+
+    }
+    private static volatile UserRepository INSTANCE;
+    public static UserRepository getInstance(Application app) {
+        if (INSTANCE == null) {
+            synchronized (UserRepository.class) {
+                if (INSTANCE == null) INSTANCE = new UserRepository(app);
+            }
+        }
+        return INSTANCE;
     }
 
     public LiveData<User> getUserById(int uid) {
@@ -64,9 +80,35 @@ public class UserRepository {
             Log.d("UserRepository", "User deleted with UID: " + uid);
         });
     }
+    public LiveData<List<User>> loadUsersByRole(Role role) {
+        return userDao.loadLiveDataByRole(role.name());
+    }
+    public interface InsertCallback { void onResult(boolean success, @Nullable String errorMsg); }
 
 
-//    public LiveData<List<User>> getAllUsers() {
-//        return userDao.getAll();
-//    }
+    public void insertUser(User u, @Nullable InsertCallback cb) {
+        if (u.getLastModified() == null) u.setLastModified(new Date());
+        ioExecutor.execute(() -> {
+            int exists = userDao.countByEmail(u.getEmail());
+            if (exists > 0) {
+                if (cb != null) cb.onResult(false, "Email already in use");
+                return;
+            }
+            userDao.insert(u);
+            if (cb != null) cb.onResult(true, null);
+        });
+    }
+
+    public void updateUser(User u) {
+        if (u.lastModified == null) u.lastModified = new Date();
+        ioExecutor.execute(() -> userDao.update(u));
+    }
+
+    public void deleteUser(User u) {
+        ioExecutor.execute(() -> userDao.delete(u));
+    }
+
+
+
+
 }

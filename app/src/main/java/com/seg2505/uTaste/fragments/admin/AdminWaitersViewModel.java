@@ -9,21 +9,17 @@ import androidx.lifecycle.LiveData;
 
 import com.seg2505.uTaste.data.User;
 import com.seg2505.uTaste.data.UserRepository;
-import com.seg2505.uTaste.utils.Role;
-import com.seg2505.uTaste.utils.Security;
+import com.seg2505.uTaste.Role;
 
-import java.util.Date;
 import java.util.List;
 
-public class AdminWaitersViewModel extends AndroidViewModel {
+public class AdminWaitersViewModel extends AndroidViewModel{
 
     private final UserRepository repo;
     private final LiveData<List<User>> waitersLiveData;
 
     public AdminWaitersViewModel(@NonNull Application application) {
         super(application);
-        // If your repository exposes getInstance, you can switch to:
-        // repo = UserRepository.getInstance(application);
         repo = new UserRepository(application);
         waitersLiveData = repo.loadUsersByRole(Role.WAITER);
     }
@@ -37,41 +33,19 @@ public class AdminWaitersViewModel extends AndroidViewModel {
     }
 
     public void createWaiter(String firstName, String lastName, String email, String rawPassword) {
-        String salt = Security.generateSalt();
-        String hash = Security.hashPassword(rawPassword, salt);
-
-        User u = new User();
-        u.setFirstName(firstName);
-        u.setLastName(lastName);
-        u.setEmail(email);
-        u.setSalt(salt);
-        u.setPasswordHash(hash);
-        u.setRole(Role.WAITER);
-        u.setCreatedAt(new Date());
-        u.setLastModified(new Date());
-        repo.insertUser(u); // or repo.insertUser(u, cb) if you added a callback
+        User u = User.createWaiter(firstName, lastName, email, rawPassword);
+        repo.insert(u);
     }
 
     public void updateWaiter(User original, String firstName, String lastName, String email, String maybeNewPassword) {
-        User u = new User();
-        u.setUid(original.getUid());
-        u.setFirstName(firstName);
-        u.setLastName(lastName);
-        u.setEmail(email);
-        u.setRole(Role.WAITER);
-        u.setCreatedAt(original.getCreatedAt());
-        u.setLastModified(new Date());
-
+        User u;
         if (maybeNewPassword != null && !maybeNewPassword.trim().isEmpty()) {
-            String salt = Security.generateSalt();
-            String hash = Security.hashPassword(maybeNewPassword, salt);
-            u.setSalt(salt);
-            u.setPasswordHash(hash);
+            u = User.copyUpdatedWithNewPassword(original, firstName, lastName, email, maybeNewPassword);
         } else {
-            u.setSalt(original.getSalt());
-            u.setPasswordHash(original.getPasswordHash());
+            u = User.copyUpdated(original, firstName, lastName, email);
         }
-
         repo.updateUser(u);
     }
+
+
 }
