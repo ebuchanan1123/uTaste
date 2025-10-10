@@ -38,10 +38,10 @@ public class ChangePasswordFragment extends Fragment {
                              @Nullable Bundle savedInstanceState) {
         binding = DataBindingUtil.inflate(inflater, R.layout.fragment_change_password, container, false);
 
-        userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class); // Get UserViewModel from Activity scope
-        binding.setUserVm(userViewModel);
-        binding.setLifecycleOwner(getViewLifecycleOwner());
+        // Get UserViewModel from Activity scope
+        userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
 
+        binding.setLifecycleOwner(getViewLifecycleOwner());
         return binding.getRoot();
     }
 
@@ -67,7 +67,6 @@ public class ChangePasswordFragment extends Fragment {
 
             @Override
             public void afterTextChanged(Editable s) {
-                // Show message only if typing and length < 6
                 if (s.length() > 0 && s.length() < 6) {
                     binding.tvPasswordRequirement.setVisibility(View.VISIBLE);
                 } else {
@@ -128,6 +127,7 @@ public class ChangePasswordFragment extends Fragment {
             return;
         }
 
+        // Disable button during processing
         binding.btnChangePassword.setEnabled(false);
 
         try {
