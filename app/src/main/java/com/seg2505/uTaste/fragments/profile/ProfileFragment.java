@@ -29,6 +29,8 @@ import androidx.databinding.DataBindingUtil;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavController;
+import androidx.navigation.Navigation;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.seg2505.uTaste.R;
@@ -44,7 +46,6 @@ import java.util.Objects;
 import java.util.function.Function;
 
 import android.content.Intent;
-import com.seg2505.uTaste.activities.ChangePasswordActivity;
 
 public class ProfileFragment extends Fragment {
     private ProfileViewModel profileViewModel;
@@ -245,15 +246,9 @@ public class ProfileFragment extends Fragment {
     }
 
     private void editPwd() {
-        User user = userViewModel.userLiveData.getValue();
-        if (user != null) {
-            Intent intent = new Intent(requireContext(), ChangePasswordActivity.class);
-            intent.putExtra(ChangePasswordActivity.EXTRA_USER_UID, user.getUid());
-            startActivity(intent);
-        } else {
-            Toast.makeText(getContext(), "Not Implemented", Toast.LENGTH_SHORT).show();
+            NavController navController = Navigation.findNavController(requireView());
+            navController.navigate(R.id.changePasswordFragment);
         }
-    }
 
     /**
      * Generic method to add a text watcher to a profile field

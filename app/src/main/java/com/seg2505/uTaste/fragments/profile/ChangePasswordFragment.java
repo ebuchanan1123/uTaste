@@ -28,6 +28,7 @@ import com.seg2505.uTaste.databinding.FragmentChangePasswordBinding;
  * Implements all password validation and uses User.changePassword() method
  */
 public class ChangePasswordFragment extends Fragment {
+
     private FragmentChangePasswordBinding binding;
     private UserViewModel userViewModel;
 
@@ -40,14 +41,19 @@ public class ChangePasswordFragment extends Fragment {
 
         // Get UserViewModel from Activity scope
         userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
-
         binding.setLifecycleOwner(getViewLifecycleOwner());
+
         return binding.getRoot();
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+
+        // Force start empty
+        binding.letCurrentPassword.setText("");
+        binding.letNewPassword.setText("");
+        binding.letConfirmPassword.setText("");
 
         setupPasswordValidation();
         setupButtons();
