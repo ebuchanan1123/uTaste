@@ -49,8 +49,9 @@ public class ChefFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        // My Recipes
         binding.cardRecipes.setOnClickListener(v ->
-                Toast.makeText(requireContext(), "My Recipes - Coming Soon!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "My Recipes - Not Implemented Yet!", Toast.LENGTH_SHORT).show()
         );
 
         // Add Recipe

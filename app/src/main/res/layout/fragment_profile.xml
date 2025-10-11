@@ -17,9 +17,6 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent">
 
-            <!-- Left-aligned back button -->
-
-            <!-- Changes text -->
             <ImageButton
                 android:id="@+id/btnRevert"
                 android:layout_width="40dp"
@@ -50,7 +47,6 @@
                 app:layout_constraintStart_toEndOf="@+id/btnRevert"
                 app:layout_constraintTop_toTopOf="@+id/btnApplyLayoutBtn" />
 
-            <!-- Apply button -->
             <LinearLayout
                 android:id="@+id/btnApplyLayoutBtn"
                 android:layout_width="wrap_content"
@@ -139,7 +135,6 @@
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
 
-
                 <com.seg2505.uTaste.custom.LabeledEditText
                     android:id="@+id/letFirstName"
                     android:layout_width="match_parent"
@@ -162,7 +157,9 @@
                     android:layout_height="wrap_content"
                     app:editable="true"
                     app:fieldText="@{profileVm.email}"
-                    app:labelText="Email" />
+                    app:labelText="Email"
+                    android:inputType="textEmailAddress"
+                    />
 
                 <com.seg2505.uTaste.custom.LabeledEditText
                     android:id="@+id/letRole"
@@ -242,5 +239,4 @@
             type="com.seg2505.uTaste.data.UserViewModel" />
     </data>
 
-    <!-- Makes everything scrollable -->
 </layout>

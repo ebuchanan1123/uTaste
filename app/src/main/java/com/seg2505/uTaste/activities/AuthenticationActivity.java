@@ -1,16 +1,21 @@
 package com.seg2505.uTaste.activities;
 
+import android.content.Intent;
+import android.graphics.Paint;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
+import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.databinding.DataBindingUtil;
 
 import com.seg2505.uTaste.R;
+import com.seg2505.uTaste.data.UserRepository;
 import com.seg2505.uTaste.databinding.ActivityAuthenticationBinding;
 import com.seg2505.uTaste.data.AppDatabase;
 import com.seg2505.uTaste.data.User;
@@ -63,7 +68,7 @@ public class AuthenticationActivity extends BaseActivity {
             AppDatabase db = AppDatabase.getDatabase(this);
 
 
-            User user = db.userDao().findByEmail(authBinding.textAuthUsername.getText().toString());
+            User user = db.userDao().findByEmail(authBinding.textAuthUsername.getText().toString().toLowerCase());
             if (user == null) {
 
                 runOnUiThread(this::authFail);
@@ -130,6 +135,49 @@ public class AuthenticationActivity extends BaseActivity {
         builder.setView(dialogView);
 
         AlertDialog helpDialog = builder.create();
+
+        // setting up the launching of the mail app with the admin email
+        TextView tvEmail = dialogView.findViewById(R.id.tvEmail); // IMPORTANT: use dialogView, not findViewById(this)
+        tvEmail.setPaintFlags(tvEmail.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
+
+        UserRepository userRepository = new UserRepository(getApplication());
+
+        Executors.newSingleThreadExecutor().execute(() -> {
+
+
+
+            User admin = userRepository.getAdmin();
+            String adminEmail = admin.getEmail();
+
+            if (adminEmail == null || adminEmail.isEmpty()) {
+                runOnUiThread(() -> tvEmail.setText("No admin email found."));
+                return;
+            }
+
+            runOnUiThread(() -> {
+                tvEmail.setText(adminEmail);
+
+                tvEmail.setOnClickListener(v -> {
+                    String subject = "Requesting Support for uTaste Authentication";
+                    String body = "Hello "+admin.getFullName()+",\n\nI need help logging in... \n[DESCRIBE YOUR PROBLEM HERE]";
+
+                    // Build mailto URI with subject and body
+                    String uriText = "mailto:" + adminEmail
+                            + "?subject=" + Uri.encode(subject)
+                            + "&body=" + Uri.encode(body);
+
+                    Intent intent = new Intent(Intent.ACTION_SENDTO);
+                    intent.setData(Uri.parse(uriText));
+
+                    if (intent.resolveActivity(getPackageManager()) != null) {
+                        startActivity(intent);
+                    }
+                });
+            });
+        });
+
+
+
 
         Button gotItButton = dialogView.findViewById(R.id.btn_dialog_got_it);
         gotItButton.setOnClickListener(v -> helpDialog.dismiss());

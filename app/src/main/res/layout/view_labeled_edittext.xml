@@ -7,14 +7,11 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-
-
         android:elevation="50dp"
         android:clipToPadding="false"
         android:id="@+id/viewLabeledEdittexContainer"
         >
 
-        <!-- EditText -->
         <EditText
             android:id="@+id/le_text"
             android:layout_width="match_parent"
@@ -25,16 +22,12 @@
             android:inputType="text"
             android:paddingHorizontal="30dp"
             android:paddingVertical="12dp"
-            android:text="@{userVm.userLiveData.firstName}"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-
-
             app:layout_constraintTop_toTopOf="parent"
             tools:text="John Doe" />
 
-        <!-- Label pinned to EditText's top edge -->
         <TextView
             android:id="@+id/le_label"
             android:layout_width="wrap_content"
@@ -45,7 +38,7 @@
             android:fontFamily="@font/amiko_semibold"
             android:paddingHorizontal="15dp"
             android:paddingVertical="4dp"
-            android:text="A Label"
+            tools:text="A Label"
             android:textColor="@color/labeled_edit_text"
             android:textSize="15sp"
             android:textStyle="bold"
@@ -74,8 +67,7 @@
             android:textSize="13sp"
             app:layout_constraintEnd_toEndOf="@+id/le_text"
             app:layout_constraintStart_toStartOf="@+id/le_text"
-            app:layout_constraintTop_toBottomOf="@+id/le_text"
-             />
+            app:layout_constraintTop_toBottomOf="@+id/le_text" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </merge>

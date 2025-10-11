@@ -1,37 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Basic colors -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-
     <color name="text_contrast">#FFFFFFFF</color>
     <color name="text_contrast_inverted">#FF000000</color>
 
+    <!-- Text colors -->
+    <color name="text_primary">#212121</color>
+    <color name="text_secondary">#827A92</color>
+    <color name="muted_text">#757575</color>
+
+    <!-- App palette -->
     <color name="primary">#FFA865</color>
     <color name="primary_subtle">#FFB780</color>
     <color name="primary_transparent">#4BFFDB93</color>
-
-
     <color name="secondary">#9F4FD3</color>
     <color name="thirdary">#E373EF</color>
 
-    <color name="text_primary">#212121</color>
-    <color name="text_secondary">#827A92</color>
+    <!--card colors-->
+    <color name="accent_pink">#E91E63</color>
+    <color name="accent_pink_2">#FF4A87</color>
+    <color name="accent_purple">#7018C2</color>
+    <color name="light">#AA838383</color>
+    <color name="card_bg">#FFFFFF</color>
+    <color name="card_accent_bg">#E91E63</color>
+
 
     <!-- Palette 2 -->
-    <color name="pallet2_primary">#08B4A4</color>
-    <color name="pallet2_secondary">#006064</color>
-    <color name="pallet2_text">#37474F</color>
-    <color name="pallet2_bg1">#E0F2F7</color>
-    <color name="pallet2_bg2">#A6FFF2</color>
-
-
+    <color name="pallet2_primary">#EB95FF</color>
+    <color name="pallet2_secondary">#6720A9</color>
+    <color name="pallet2_text">#DC8BFF</color>
+    <color name="pallet2_text_bright">#EA00FF</color>
+    <color name="pallet2_bg1">#F7E0F7</color>
+    <color name="pallet2_bg2">#C4A6FF</color>
 
     <color name="toolBarBg">#FFA865</color>
     <color name="deleteDBbg">#191721</color>
     <color name="deleteDBbg2">#FF0000</color>
     <color name="gray1">#4E4E4E</color>
-
-
 
     <color name="pfp_bg">#ffffff</color>
     <color name="pfp_border">#000000</color>
@@ -45,12 +52,6 @@
     <color name="labeled_edit_text_bg">#FFF1E4</color>
     <color name="labeled_edit_text">#000000</color>
 
-
-
     <color name="uottawa_logo">#98000000</color>
-
-
-
-
 
 </resources>

@@ -18,7 +18,7 @@
     <fragment
         android:id="@+id/changePasswordFragment"
         android:name="com.seg2505.uTaste.fragments.profile.ChangePasswordFragment"
-        android:label="Change Password"
+        android:label="@string/change_password"
         tools:layout="@layout/fragment_change_password" />
 
     <action

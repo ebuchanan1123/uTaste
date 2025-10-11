@@ -11,17 +11,17 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 /**
  * Helper methods related to User objects.
+ * These helper methods could well be inside of User but keeps classes smaller and more focused.
 */
-
-
 public class UserHelpers {
     public static final String DEFAULT_ADMIN_PASSWORD  = "admin_pwd";
     public static final String DEFAULT_CHEF_PASSWORD   = "chef_pwd";
     public static final String DEFAULT_WAITER_PASSWORD = "waiter_pwd";
     public static final String DEFAULT_PASSWORD = "default";
-
+    private static final int ENTRY_MAX_LENGTH = 20;
 
     private static final @DrawableRes int[] WAITER_PFP_IMAGES = {
+            R.drawable.profile_circle,
             R.drawable.waiter_girl,
             R.drawable.waiter_guy,
             R.drawable.waiter_girl2,
@@ -32,6 +32,7 @@ public class UserHelpers {
 
     };
     private static final @DrawableRes int[] ADMIN_PFP_IMAGES = {
+            R.drawable.profile_circle,
             R.drawable.king,
             R.drawable.koopatroopa,
             R.drawable.tux,
@@ -39,12 +40,14 @@ public class UserHelpers {
 
     };
     private static final @DrawableRes int[] CHEF_PFP_IMAGES = {
+            R.drawable.profile_circle,
             R.drawable.chef,
             R.drawable.chef4,
             R.drawable.chef2,
             R.drawable.chef3,
 
     };
+
 
     /**
      * Returns a random profile image resource ID for the given role.
@@ -87,6 +90,9 @@ public class UserHelpers {
     public static @DrawableRes int getNextPfp(int currentPfpResId , Role role){
         @DrawableRes int[] pfp_imgs = getProfileImgsOfRole(role);
 
+        if (currentPfpResId == -1) {
+            return pfp_imgs[0];
+        }
 
         int index = -1;
         for (int i = 0; i < pfp_imgs.length; i++) {
@@ -146,6 +152,12 @@ public class UserHelpers {
             return "Must not be empty.";
         }
 
+        // too long
+        if (e.length() > ENTRY_MAX_LENGTH) {
+            return "Must be less than "+ENTRY_MAX_LENGTH+" characters.";
+        }
+
+
         if (e.matches(".*\\d.*")) { // returns true if there are no digits
             return "Must not contain numbers.";
         }
@@ -170,6 +182,7 @@ public class UserHelpers {
     }
 
     public static int getDefaultPfp(Role role) {
-        return getRandomPfp(role);
+        return getNextPfp(-1, role);
+
     }
 }

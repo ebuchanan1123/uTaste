@@ -34,7 +34,7 @@ public class LauncherActivity extends AppCompatActivity {
             // Setup default users if they don't exist yet
 
             if (userDao.countUsersWithRoleBlocking(Role.ADMIN) == 0) {
-                User admin = new User("Jeff","Bongos","a", Role.ADMIN); // TODO use actual emails this is just for testing
+                User admin = new User("Jeff","Bongos","admin@uTaste.com", Role.ADMIN);
                 userDao.insertAll(admin);
 
             }else{
@@ -42,21 +42,13 @@ public class LauncherActivity extends AppCompatActivity {
             }
 
             if (userDao.countUsersWithRoleBlocking(Role.CHEF) == 0) {
-                User chef = new User("Koopa","Troopa","c", Role.CHEF); // TODO use actual emails this is just for testing
+                User chef = new User("Koopa","Troopa","chef@uTaste.com", Role.CHEF);
                 userDao.insertAll(chef);
 
             }else{
                 Log.i("uDataBase", "Chef already exists.");
             }
 
-            // TODO WAITER FOR TESTING ONLY (SINCE ADMIN CREATES THE WAITERS):
-            if (userDao.countUsersWithRoleBlocking(Role.WAITER) == 0) {
-                User waiter = new User("Tux","Penguin","w", Role.WAITER);
-                userDao.insertAll(waiter);
-
-            }else{
-                Log.i("uDataBase", "Waiter already exists.");
-            }
             
             // Check if a user is already logged in TODO: do we actually want this?
             if(UserLaunchNavigationHelper.getLoggedInUserId(this) != -1){
