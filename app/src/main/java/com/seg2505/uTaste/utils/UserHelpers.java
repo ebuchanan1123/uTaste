@@ -12,6 +12,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class UserHelpers {
+    public static final String DEFAULT_ADMIN_PASSWORD  = "admin_pwd";
+    public static final String DEFAULT_CHEF_PASSWORD   = "chef_pwd";
+    public static final String DEFAULT_WAITER_PASSWORD = "waiter_pwd";
+    public static final String DEFAULT_PASSWORD = "default";
+
 
     private static final @DrawableRes int[] WAITER_PFP_IMAGES = {
             R.drawable.waiter_girl,
@@ -128,5 +133,14 @@ public class UserHelpers {
 
     public static String getIfErrorFirstName(String firstName) {
         return getIfErrorNormalEntry(firstName);
+    }
+
+    public static String getDefaultPassword(Role role) {
+        switch (role) {
+            case ADMIN:  return DEFAULT_ADMIN_PASSWORD;
+            case CHEF:   return DEFAULT_CHEF_PASSWORD;
+            case WAITER: return DEFAULT_WAITER_PASSWORD;
+            default:     return DEFAULT_PASSWORD;
+        }
     }
 }

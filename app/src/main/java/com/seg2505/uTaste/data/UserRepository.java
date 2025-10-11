@@ -10,6 +10,10 @@ import java.util.Date;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import androidx.annotation.Nullable;
+import android.os.Handler;
+import android.os.Looper;
+
 
 /*
 * User Repository is a layer between the database and the ViewModel.
@@ -19,16 +23,34 @@ import java.util.concurrent.Executors;
 public class UserRepository {
     private UserDao userDao;
     private ExecutorService databaseWriteExecutor;
+    private final java.util.concurrent.Executor ioExecutor;
+
+
 
     public UserRepository(Application application) {
         AppDatabase db = AppDatabase.getDatabase(application);
         userDao = db.userDao();
         databaseWriteExecutor = Executors.newSingleThreadExecutor();
+        ioExecutor = AppDatabase.databaseWriteExecutor; // <-- fix
+
+    }
+    private static volatile UserRepository INSTANCE;
+    public static UserRepository getInstance(Application app) {
+        if (INSTANCE == null) {
+            synchronized (UserRepository.class) {
+                if (INSTANCE == null) INSTANCE = new UserRepository(app);
+            }
+        }
+        return INSTANCE;
     }
 
     public LiveData<User> getUserById(int uid) {
         return userDao.loadLiveDataById(uid); // LiveData for observation
     }
+
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+
+
 
     public LiveData<List<User>> getAllUsers() {
         return userDao.getAll();
@@ -70,9 +92,46 @@ public class UserRepository {
             Log.d("UserRepository", "User deleted with UID: " + uid);
         });
     }
+    public LiveData<List<User>> loadUsersByRole(Role role) {
+        return userDao.loadLiveDataByRole(role.name());
+    }
+    public interface InsertCallback { void onResult(boolean success, @Nullable String errorMsg); }
 
 
-//    public LiveData<List<User>> getAllUsers() {
-//        return userDao.getAll();
-//    }
+    public void insertUser(User u, @Nullable InsertCallback cb) {
+        if (u.getLastModified() == null) u.setLastModified(new Date());
+        ioExecutor.execute(() -> {
+            int exists = userDao.countByEmail(u.getEmail());
+            if (exists > 0) {
+                if (cb != null) cb.onResult(false, "Email already in use");
+                return;
+            }
+            userDao.insert(u);
+            if (cb != null) cb.onResult(true, null);
+        });
+    }
+
+    public void updateUser(User u) {
+        if (u.lastModified == null) u.lastModified = new Date();
+        ioExecutor.execute(() -> userDao.update(u));
+    }
+
+    public void deleteUser(User u) {
+        ioExecutor.execute(() -> userDao.delete(u));
+    }
+
+    public interface BoolCallback { void onResult(boolean value); }
+
+    public void doesEmailExist(String email, @Nullable BoolCallback cb) {
+        ioExecutor.execute(() -> {
+            boolean exists = userDao.countByEmail(email) > 0;
+            if (cb != null) mainHandler.post(() -> cb.onResult(exists));
+        });
+    }
+    public void insertUser(User u) { insertUser(u, null); }
+
+
+
+
+
 }
