@@ -12,6 +12,8 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.MenuHost;
+import androidx.core.view.MenuProvider;
 import androidx.databinding.DataBindingUtil;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -50,7 +52,7 @@ public class ChangePasswordFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // Force start empty
+        // Force to start empty
         binding.letCurrentPassword.setText("");
         binding.letNewPassword.setText("");
         binding.letConfirmPassword.setText("");
@@ -58,6 +60,7 @@ public class ChangePasswordFragment extends Fragment {
         setupPasswordValidation();
         setupButtons();
         setupEnterKeySubmit();
+        setupMenu();
     }
 
     /**
@@ -153,7 +156,7 @@ public class ChangePasswordFragment extends Fragment {
             Toast.makeText(requireContext(), e.getMessage(), Toast.LENGTH_SHORT).show();
             binding.btnChangePassword.setEnabled(true);
 
-            // Focus on appropriate field based on error
+            // Appropriate field based on error
             if (e.getMessage().contains("Current password")) {
                 binding.letCurrentPassword.setText("");
                 binding.letCurrentPassword.getInputEditText().requestFocus();
@@ -173,5 +176,28 @@ public class ChangePasswordFragment extends Fragment {
     private void navigateBack() {
         NavController navController = Navigation.findNavController(requireView());
         navController.popBackStack();
+    }
+
+    /**
+     * Setup the toolbar menu to handle the up button
+     */
+    private void setupMenu() {
+        MenuHost menuHost = requireActivity();
+
+        menuHost.addMenuProvider(new MenuProvider() {
+            @Override
+            public void onCreateMenu(@NonNull android.view.Menu menu, @NonNull android.view.MenuInflater menuInflater) {
+                // No menu items needed
+            }
+
+            @Override
+            public boolean onMenuItemSelected(@NonNull android.view.MenuItem menuItem) {
+                if (menuItem.getItemId() == android.R.id.home) {
+                    navigateBack();
+                    return true;
+                }
+                return false;
+            }
+        }, getViewLifecycleOwner());
     }
 }
