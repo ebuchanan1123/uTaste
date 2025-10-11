@@ -22,10 +22,13 @@ public class LabeledEditText extends LinearLayout {
 
     private TextView labelTextView;
     private EditText inputEditText;
+    private TextView errorTextView;
 
     private String label = "";
     private String fieldText = "";
     private boolean editable = true;
+
+    private String errorMsg = null;
 
     @ColorInt
     private int colorEnabled;
@@ -101,6 +104,7 @@ public class LabeledEditText extends LinearLayout {
 
             this.colorEnabled = a.getColor(R.styleable.LabeledEditText_enabledColor, this.colorEnabled);
             this.colorDisabled = a.getColor(R.styleable.LabeledEditText_disabledColor, this.colorDisabled);
+            this.errorMsg = a.getString(R.styleable.LabeledEditText_errorMsg);
 
             inputType = a.getInt(R.styleable.LabeledEditText_android_inputType, -1);
 
@@ -109,6 +113,12 @@ public class LabeledEditText extends LinearLayout {
 
 
         setLabel(initialLabel);
+
+        // find error text view (exists in layout)
+        errorTextView = findViewById(R.id.le_error_msg);
+
+        // apply initial error message if provided
+        setErrorMsg(errorMsg);
 
         if (fieldText != null) setText(fieldText);
         setEditable(initialEditableState);
@@ -143,9 +153,45 @@ public class LabeledEditText extends LinearLayout {
             inputEditText.setClickable(false);
             inputEditText.setLongClickable(false);
             inputEditText.setCursorVisible(false);
-            inputEditText.setTextColor(colorDisabled);
+            inputEditText.setTextColor(resolveTextColor());
 
         }
+    }
+
+    private boolean hasError() {
+        return errorMsg != null && !errorMsg.isEmpty();
+    }
+
+    @ColorInt
+    private int resolveTextColor() {
+        if (hasError()) {
+            return ContextCompat.getColor(getContext(), R.color.error_color);
+        }
+        return editable ? colorEnabled : colorDisabled;
+    }
+
+    /**
+     * Set an error message. If null or empty, the error is cleared. When an error exists,
+     * the edit text text color becomes the error color and the message is shown. When cleared,
+     * the edit text color reverts to enabled/disabled color and the message view is made INVISIBLE
+     * (not GONE) so layout size stays constant.
+     */
+    public void setErrorMsg(String msg) {
+        this.errorMsg = msg;
+        if (errorTextView != null) {
+            if (msg == null || msg.isEmpty()) {
+                errorTextView.setText("");
+                errorTextView.setVisibility(INVISIBLE);
+            } else {
+                errorTextView.setText(msg);
+                errorTextView.setVisibility(VISIBLE);
+            }
+        }
+        updateEditTextState();
+    }
+
+    public String getErrorMsg() {
+        return errorMsg;
     }
 
     /**

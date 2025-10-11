@@ -63,10 +63,13 @@ public class UserRepository {
     }
 
     /**
-     * Returns a LiveData list of all users for a specific role.
-     * @param role Role to filter
-     * @return LiveData list of users matching the role
+     * Return all emails as a List of Strings.
      */
+
+    public List<String> getAllEmailsSync() {
+        return userDao.getAllEmailsSync();
+    }
+
     public LiveData<List<User>> getAllUsersByRole(Role role) { // TODO this will be used to display all the waiters to the admin
         return userDao.getAllByRole(role);
     }
