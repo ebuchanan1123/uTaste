@@ -7,10 +7,8 @@ import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
 import android.widget.Toast;
-
 import androidx.appcompat.app.AlertDialog;
 import androidx.databinding.DataBindingUtil;
-
 
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.databinding.ActivityAuthenticationBinding;
@@ -54,6 +52,10 @@ public class AuthenticationActivity extends BaseActivity {
 
     }
 
+    /**
+     * Handles login button click.
+     * @param view The login button view.
+     */
     public void onAuthLogin(View view) {
 
         Executors.newSingleThreadExecutor().execute(() -> {
@@ -82,6 +84,9 @@ public class AuthenticationActivity extends BaseActivity {
 
     }
 
+    /**
+     * Handles failed authentication attempt.
+     */
     private void authFail() {
         Toast.makeText(this, "Login failed", Toast.LENGTH_SHORT).show();
         Log.i("AuthenticationActivity", "Login failed");
@@ -92,6 +97,10 @@ public class AuthenticationActivity extends BaseActivity {
     }
 
 
+    /**
+     * Handles successful login.
+     * @param user The user to login.
+     */
     private void login(User user){
         authBinding.textAuthUsername.setText("");
         authBinding.textAuthPwd.setText("");
@@ -109,6 +118,10 @@ public class AuthenticationActivity extends BaseActivity {
     }
 
 
+    /**
+     * Handles help button click to show authentication help dialog.
+     * @param view The help button view.
+     */
     public void onAuthHelp(View view) {
 
         AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.AppTheme_Dialog_Rounded);

@@ -22,6 +22,10 @@ import android.widget.Button;
 import com.seg2505.uTaste.data.AppDatabase;
 import com.seg2505.uTaste.utils.UserLaunchNavigationHelper;
 
+/**
+ * A fragment representing the Admin home screen.
+ * Currently only has the option to delete the database.
+ * */
 public class AdminFragment extends Fragment {
 
     //Delete database re-implemented

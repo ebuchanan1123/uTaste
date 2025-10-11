@@ -20,8 +20,6 @@ import java.util.List;
 * */
 @Dao
 public interface UserDao {
-//    @Query("SELECT * FROM user")
-//    List<User> getAll();
 
     @Query("SELECT * FROM User")
     LiveData<List<User>> getAll();

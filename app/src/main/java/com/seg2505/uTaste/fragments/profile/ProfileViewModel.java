@@ -1,12 +1,10 @@
 package com.seg2505.uTaste.fragments.profile;
 
 import android.app.Application;
-import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.seg2505.uTaste.data.UserRepository;
@@ -18,7 +16,10 @@ import java.util.List;
 import java.util.Objects;
 import java.util.HashSet;
 import java.util.Set;
-
+/**
+ * ViewModel for managing profile data and tracking changes.
+ * It holds the user's profile information and tracks if any field has been modified.
+ */
 public class ProfileViewModel extends AndroidViewModel {
     public final MutableLiveData<String> firstName = new MutableLiveData<>("");
     public final MutableLiveData<String> lastName = new MutableLiveData<>("");

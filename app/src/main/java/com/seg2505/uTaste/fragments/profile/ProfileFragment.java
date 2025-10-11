@@ -48,8 +48,12 @@ import java.util.concurrent.Executors;
 import java.util.function.Function;
 // import java.util.HashMap;
 
-import android.content.Intent;
-
+/**
+ * A fragment representing the Profile screen.
+ * Allows the user to view and edit their profile information.
+ * Changes are temporarily stored in the ProfileViewModel until applied.
+ * Back button and logout handling with confirmation if there are unsaved changes.
+ * */
 public class ProfileFragment extends Fragment {
     private ProfileViewModel profileViewModel;
     private UserViewModel userViewModel;
@@ -228,7 +232,10 @@ public class ProfileFragment extends Fragment {
         }
     }
 
-
+    /**
+     * Shows a dialog prompting the user to save/discard changes before proceeding.
+     * @param proceedAction action to run if the user confirms or chooses to save.
+     */
     private void showConfirmDialog(Runnable proceedAction) {
 
         if (profileViewModel.hasErrors()){
@@ -257,6 +264,7 @@ public class ProfileFragment extends Fragment {
                 })
                 .setNeutralButton("Cancel", null)
                 .show();
+
     }
 
     private void revertChanges() {

@@ -17,24 +17,41 @@ import com.seg2505.uTaste.data.User;
 /**
  * Helper class that centralizes user launch navigation logic based on their role.
  * This allows for reusable navigation code that can be shared between different activities.
+ * This is useful since multiple activities (like AuthenticationActivity and LauncherActivity) need to
+ * navigate to role-based activities after login or app launch.
  */
 public class UserLaunchNavigationHelper {
 
+    /**
+     * Saves the logged-in user's ID in SharedPreferences.
+     * @param context Current context
+     * @param userId The ID of the user to save
+     */
     public static void saveLoggedInUserId(Context context, int userId) {
         SharedPreferences prefs = context.getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
         prefs.edit().putInt("user_id", userId).apply();
     }
     
+    /**
+     * Retrieves the logged-in user's ID from SharedPreferences.
+     * @param context Current context
+     * @return The saved user ID, or -1 if not found
+     */
     public static int getLoggedInUserId(Context context) {
         SharedPreferences prefs = context.getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
         return prefs.getInt("user_id", -1); 
     }
 
+    /**
+     * Logs out the current user by clearing their ID from SharedPreferences
+     * and navigating back to the LauncherActivity.
+     * @param context Current context
+     */
     public static void logout(Context context) {
         SharedPreferences prefs = context.getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
         prefs.edit().remove("user_id").apply();
 
-        Intent intent = new Intent(context, LauncherActivity.class); // TODO launcher activity? needed to be this for when we delete the data base so its regenerated
+        Intent intent = new Intent(context, LauncherActivity.class); 
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         context.startActivity(intent);
     }

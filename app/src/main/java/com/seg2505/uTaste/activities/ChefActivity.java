@@ -1,16 +1,13 @@
 package com.seg2505.uTaste.activities;
 
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
-
-import androidx.navigation.NavController;
-import androidx.navigation.fragment.NavHostFragment;
-
-import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.databinding.ActivityChefBinding;
-import com.seg2505.uTaste.fragments.chef.ChefFragment;
 
+/**
+ * Subclass of LoggedInActivity to provide the appropriate Chef layout.
+ * (Currently mainly for organizational purposes)
+ */
 public class ChefActivity extends LoggedInActivity<ActivityChefBinding> {
     @Override
     protected ActivityChefBinding inflateBinding(LayoutInflater inflater) {

@@ -44,14 +44,20 @@ public class UserRepository {
         return INSTANCE;
     }
 
+    /**
+     * Returns a LiveData User from the database by id.
+     * @param uid user id
+     * @return LiveData of User or null if not found
+     */
     public LiveData<User> getUserById(int uid) {
         return userDao.loadLiveDataById(uid); // LiveData for observation
     }
-
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
-
-
+    /**
+     * Returns a LiveData list of all users.
+     * @return LiveData list of users
+     */
     public LiveData<List<User>> getAllUsers() {
         return userDao.getAll();
     }
@@ -68,7 +74,10 @@ public class UserRepository {
         return userDao.getAllByRole(role);
     }
 
-
+    /**
+     * Adds a new user to othe db.
+     * @param user The user to add.
+     * */
     public void insert(User user) {
         // TODO we will use this to add the waiters
         databaseWriteExecutor.execute(() -> {
@@ -77,6 +86,10 @@ public class UserRepository {
         });
     }
 
+    /**
+     * Updates a user in the db.
+     * @param user The user to update.
+     * */
     public void update(User user) {
         databaseWriteExecutor.execute(() -> {
             user.setLastModified(new Date());
@@ -85,6 +98,10 @@ public class UserRepository {
         });
     }
 
+    /**
+     * Deletes a user from the db.
+     * @param uid The user to delete.
+     * */
     public void deleteUserById(int uid) {
         // TODO we will use this to delete the waiters
         databaseWriteExecutor.execute(() -> {
@@ -112,7 +129,7 @@ public class UserRepository {
     }
 
     public void updateUser(User u) {
-        if (u.lastModified == null) u.lastModified = new Date();
+        if (u.getLastModified() == null) u.setLastModified(new Date());
         ioExecutor.execute(() -> userDao.update(u));
     }
 

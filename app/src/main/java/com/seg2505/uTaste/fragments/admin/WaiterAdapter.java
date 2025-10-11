@@ -49,8 +49,8 @@ public class WaiterAdapter extends RecyclerView.Adapter<WaiterAdapter.VH> {
     public void onBindViewHolder(@NonNull VH h, int pos) {
         User u = items.get(pos);
 
-        h.name.setText(u.firstName + " " + u.lastName);
-        h.email.setText(u.email);
+        h.name.setText(u.getFullName() + " " + u.getLastName());
+        h.email.setText(u.getEmail());
         int resId = u.getPfpResId() != 0 ? u.getPfpResId() : R.drawable.profile_circle; // fallback optional
         h.pfp.setImageResource(resId); // or h.pfp.setImageResource(resId);
         h.itemView.setOnClickListener(v -> listener.onEdit(u));

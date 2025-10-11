@@ -7,9 +7,12 @@ import androidx.annotation.DrawableRes;
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.Role;
 import com.seg2505.uTaste.data.User;
-
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+/**
+ * Helper methods related to User objects.
+*/
+
 
 public class UserHelpers {
     public static final String DEFAULT_ADMIN_PASSWORD  = "admin_pwd";
@@ -43,6 +46,12 @@ public class UserHelpers {
 
     };
 
+    /**
+     * Returns a random profile image resource ID for the given role.
+     * This is used when creating new users to assign them a random profile picture based on their role.
+     * @param role The role of the user.
+     * @return A drawable resource ID representing a profile image.
+     */
     public static @DrawableRes int getRandomPfp(Role role){
 
         @DrawableRes int[] pfp_imgs = getProfileImgsOfRole(role);
@@ -50,7 +59,12 @@ public class UserHelpers {
         return pfp_imgs[(int)(Math.random() * (pfp_imgs.length))];
 
     }
-
+    /**
+     * Returns the array of profile image resource IDs for the given role.
+     * @param role The role of the user.
+     * @return An array of drawable resource IDs representing profile images for the specified role.
+     * @throws IllegalArgumentException if the role is unknown.
+     */
     public static @DrawableRes int[] getProfileImgsOfRole(Role role){
         switch (role){
             case WAITER:
@@ -64,6 +78,12 @@ public class UserHelpers {
         }
     }
 
+    /**
+     * Cycles to the next profile image resource ID for the given role based on the current pfp.
+     * @param currentPfpResId The current profile picture resource ID.
+     * @param role The role of the user.
+     * @return The next profile picture resource ID.
+     */
     public static @DrawableRes int getNextPfp(int currentPfpResId , Role role){
         @DrawableRes int[] pfp_imgs = getProfileImgsOfRole(role);
 
@@ -77,7 +97,7 @@ public class UserHelpers {
         }
 
         if (index == -1) {
-            // shouldnt happen
+            // if wrong role or something else went wrong
             Log.e("getNextPfp()","getNextPfp: currentPfpResId not found in pfp_imgs");
             return pfp_imgs[0];
         }
@@ -91,6 +111,11 @@ public class UserHelpers {
 
     }
 
+    /**
+     * Cycles to the next profile image resource ID for the given user based on their current pfp.
+     * @param user The user whose profile picture is to be cycled.
+     * @return The next profile picture resource ID.
+     */
     public static @DrawableRes int getNextPfp(User user){
 
         @DrawableRes int currentPfpResId = user.getPfpResId();
@@ -142,5 +167,9 @@ public class UserHelpers {
             case WAITER: return DEFAULT_WAITER_PASSWORD;
             default:     return DEFAULT_PASSWORD;
         }
+    }
+
+    public static int getDefaultPfp(Role role) {
+        return getRandomPfp(role);
     }
 }

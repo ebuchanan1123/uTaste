@@ -25,30 +25,30 @@ import java.util.Date;
 public class User {
 
     @PrimaryKey(autoGenerate = true)
-    public int uid;
+    private int uid;
 
     @ColumnInfo(name = "first_name")
-    public String firstName;
+    private String firstName;
 
     @ColumnInfo(name = "last_name")
-    public String lastName;
+    private String lastName;
 
     @ColumnInfo(name = "email")
-    public String email;
+    private String email;
 
     @ColumnInfo(name = "password_hash")
-    public String passwordHash;
+    private String passwordHash;
 
     @ColumnInfo(name = "salt")
-    public String salt;
+    private String salt;
 
     @ColumnInfo(name = "role")
-    public Role role;
+    private Role role;
 
     @ColumnInfo(name = "created_at")
-    public Date createdAt;
+    private Date createdAt;
     @ColumnInfo(name = "last_modified")
-    public Date lastModified;
+    private Date lastModified;
 
     @ColumnInfo(name = "pfp_res_id")
     private int pfpResId;
@@ -61,8 +61,8 @@ public class User {
         this.createdAt = new Date();
         this.lastModified = new Date();
         this.salt = Security.generateSalt();
-        this.passwordHash = Security.hashPassword(getDefaultPassword(role), salt);
-        this.pfpResId = getDefaultPfp(role);
+        this.passwordHash = Security.hashPassword(UserHelpers.getDefaultPassword(role), salt);
+        this.pfpResId = UserHelpers.getDefaultPfp(role);
 
     }
 
@@ -93,7 +93,7 @@ public class User {
         u.salt = salt;
         u.passwordHash = hash;
 
-        u.pfpResId = getDefaultPfp(Role.WAITER);
+        u.pfpResId = UserHelpers.getDefaultPfp(Role.WAITER);
         // uid stays 0; Room will autogenerate
         return u;
     }
@@ -226,25 +226,5 @@ public class User {
                 '}';
     }
 
-
-    public static String getDefaultPassword(Role role) {
-        return "1";
-        // TODO : re enable this:
-
-//        switch (role) {
-//            case ADMIN:
-//                return "admin_pwd";
-//            case CHEF:
-//                return "chef_pwd";
-//            case WAITER:
-//                return "waiter_pwd";
-//            default:
-//                throw new IllegalArgumentException("Unknown role: " + role);
-//        }
-    }
-
-    private static int getDefaultPfp(Role role) {
-        return UserHelpers.getRandomPfp(role);
-    }
 
 }

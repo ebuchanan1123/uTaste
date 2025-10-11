@@ -1,4 +1,3 @@
-// UserViewModel.java
 package com.seg2505.uTaste.data;
 
 import android.app.Application;

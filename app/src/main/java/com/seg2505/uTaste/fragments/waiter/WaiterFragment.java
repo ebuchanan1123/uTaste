@@ -17,9 +17,10 @@ import android.widget.Toast;
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.databinding.FragmentWaiterHomeBinding;
 import com.seg2505.uTaste.data.UserViewModel;
-import com.seg2505.uTaste.fragments.profile.ProfileFragment;
 
-
+/**
+ * A fragment representing the Waiter home screen.
+ */
 public class WaiterFragment extends Fragment {
 
 //    private WaiterViewModel mViewModel; // TODO maybe we need this later
