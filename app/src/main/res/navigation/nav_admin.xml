@@ -26,7 +26,6 @@
         android:label="Manage Waiters"
         tools:layout="@layout/fragment_admin_waiters" />
 
-    <!-- keep your global action to Profile -->
     <fragment
         android:id="@+id/changePasswordFragment"
         android:name="com.seg2505.uTaste.fragments.profile.ChangePasswordFragment"

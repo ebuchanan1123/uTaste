@@ -247,13 +247,4 @@ public class User {
         return UserHelpers.getRandomPfp(role);
     }
 
-    public void setPasswordHash(String passwordHash) {
-        this.passwordHash = passwordHash;
-    }
-
-    public void setSalt(String salt) {
-        this.salt = salt;
-    }
-
-
 }
