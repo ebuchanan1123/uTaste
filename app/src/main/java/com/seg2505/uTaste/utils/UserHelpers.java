@@ -12,6 +12,11 @@ import com.seg2505.uTaste.data.User;
  * Helper methods related to User objects.
 */
 public class UserHelpers {
+    public static final String DEFAULT_ADMIN_PASSWORD  = "admin_pwd";
+    public static final String DEFAULT_CHEF_PASSWORD   = "chef_pwd";
+    public static final String DEFAULT_WAITER_PASSWORD = "waiter_pwd";
+    public static final String DEFAULT_PASSWORD = "default";
+
 
     private static final @DrawableRes int[] WAITER_PFP_IMAGES = {
             R.drawable.waiter_girl,
@@ -116,24 +121,13 @@ public class UserHelpers {
 
     }
 
-    /**
-     * When the users are first created, this is the default password.
-     * @param role The role of the user.
-     * */
     public static String getDefaultPassword(Role role) {
-        return "1";
-        // TODO : re enable this:
-
-//        switch (role) {
-//            case ADMIN:
-//                return "admin_pwd";
-//            case CHEF:
-//                return "chef_pwd";
-//            case WAITER:
-//                return "waiter_pwd";
-//            default:
-//                throw new IllegalArgumentException("Unknown role: " + role);
-//        }
+        switch (role) {
+            case ADMIN:  return DEFAULT_ADMIN_PASSWORD;
+            case CHEF:   return DEFAULT_CHEF_PASSWORD;
+            case WAITER: return DEFAULT_WAITER_PASSWORD;
+            default:     return DEFAULT_PASSWORD;
+        }
     }
 
     public static int getDefaultPfp(Role role) {

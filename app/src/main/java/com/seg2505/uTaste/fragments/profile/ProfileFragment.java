@@ -29,9 +29,12 @@ import androidx.databinding.DataBindingUtil;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavController;
+import androidx.navigation.Navigation;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.seg2505.uTaste.R;
+import com.seg2505.uTaste.activities.LoggedInActivity;
 import com.seg2505.uTaste.data.User;
 import com.seg2505.uTaste.data.UserViewModel;
 import com.seg2505.uTaste.databinding.FragmentProfileBinding;
@@ -229,7 +232,7 @@ public class ProfileFragment extends Fragment {
                 })
                 .setNeutralButton("Cancel", null)
                 .show();
-                
+
     }
 
     private void revertChanges() {
@@ -250,10 +253,9 @@ public class ProfileFragment extends Fragment {
     }
 
     private void editPwd() {
-        Toast.makeText(getContext(), "Not Implemented!", Toast.LENGTH_SHORT).show();
-         // implement user.changePassword()
-        // TODO we could use a dialog fragment for this.
-    }
+            NavController navController = Navigation.findNavController(requireView());
+            navController.navigate(R.id.changePasswordFragment);
+        }
 
     /**
      * Generic method to add a text watcher to a profile field

@@ -86,6 +86,7 @@ public class LabeledEditText extends LinearLayout {
 
         boolean initialEditableState = false;
         String initialLabel = "";
+        int inputType = -1;
 
         if (attrs != null) {
             TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.LabeledEditText, 0, 0);
@@ -101,6 +102,8 @@ public class LabeledEditText extends LinearLayout {
             this.colorEnabled = a.getColor(R.styleable.LabeledEditText_enabledColor, this.colorEnabled);
             this.colorDisabled = a.getColor(R.styleable.LabeledEditText_disabledColor, this.colorDisabled);
 
+            inputType = a.getInt(R.styleable.LabeledEditText_android_inputType, -1);
+
             a.recycle();
         }
 
@@ -109,6 +112,10 @@ public class LabeledEditText extends LinearLayout {
 
         if (fieldText != null) setText(fieldText);
         setEditable(initialEditableState);
+
+        if (inputType != -1 && inputEditText != null) {
+            inputEditText.setInputType(inputType);
+        }
     }
 
     /*

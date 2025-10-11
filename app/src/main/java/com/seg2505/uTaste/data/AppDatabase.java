@@ -22,6 +22,8 @@ public abstract class AppDatabase extends RoomDatabase {
 
     // DAOs
     public abstract UserDao userDao();
+    public static final java.util.concurrent.ExecutorService databaseWriteExecutor =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
 
     private static volatile AppDatabase INSTANCE;
 

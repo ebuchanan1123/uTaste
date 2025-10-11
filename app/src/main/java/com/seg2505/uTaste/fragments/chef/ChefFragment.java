@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.databinding.FragmentChefHomeBinding;
@@ -48,6 +49,28 @@ public class ChefFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        binding.cardRecipes.setOnClickListener(v ->
+                Toast.makeText(requireContext(), "My Recipes - Coming Soon!", Toast.LENGTH_SHORT).show()
+        );
+
+        // Add Recipe
+        binding.cardAddRecipe.setOnClickListener(v ->
+                Toast.makeText(requireContext(), "Add Recipe - Not Implemented Yet!", Toast.LENGTH_SHORT).show()
+        );
+
+        // Ingredients
+        binding.cardIngredients.setOnClickListener(v ->
+                Toast.makeText(requireContext(), "Ingredients - Not Implemented Yet!", Toast.LENGTH_SHORT).show()
+        );
+
+        // Nutrition
+        binding.cardNutrition.setOnClickListener(v ->
+                Toast.makeText(requireContext(), "Nutrition - Not Implemented Yet!", Toast.LENGTH_SHORT).show()
+        );
 
     }
 }
+
+
+
+
