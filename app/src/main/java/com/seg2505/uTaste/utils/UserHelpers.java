@@ -8,6 +8,9 @@ import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.Role;
 import com.seg2505.uTaste.data.User;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 public class UserHelpers {
     public static final String DEFAULT_ADMIN_PASSWORD  = "admin_pwd";
     public static final String DEFAULT_CHEF_PASSWORD   = "chef_pwd";
@@ -94,6 +97,42 @@ public class UserHelpers {
         Role role = user.getRole();
         return getNextPfp(currentPfpResId, role);
 
+    }
+
+    // https://stackoverflow.com/questions/8204680/java-regex-email
+    /**
+     * Validate email format.
+     * @param email candidate email
+     * @return null if valid, otherwise an error message
+     */
+    public static String getIfErrorEmail(String email) {
+        if (email == null || email.trim().isEmpty()) return "Must not be empty.";
+        boolean ok = email.matches("(?i)^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,6}$");
+        return ok ? null : "Please enter a valid email address";
+    }
+
+    /**
+     * Validate a normal textual entry (first/last name): must be non-empty and contain no digits.
+     * @param e candidate string
+     * @return null if valid, otherwise an error message
+     */
+    public static String getIfErrorNormalEntry(String e){
+        if (e == null || e.trim().isEmpty()) {
+            return "Must not be empty.";
+        }
+
+        if (e.matches(".*\\d.*")) { // returns true if there are no digits
+            return "Must not contain numbers.";
+        }
+        return null;
+    }
+
+    public static String getIfErrorLastName(String lastName) {
+       return getIfErrorNormalEntry(lastName);
+    }
+
+    public static String getIfErrorFirstName(String firstName) {
+        return getIfErrorNormalEntry(firstName);
     }
 
     public static String getDefaultPassword(Role role) {

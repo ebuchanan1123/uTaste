@@ -65,6 +65,14 @@ public interface UserDao {
 
 
 
+    @Query("SELECT email FROM user")
+    LiveData<List<String>> getAllEmails();
+
+    @Query("SELECT email FROM user")
+    List<String> getAllEmailsSync();
+
+
+
 
 }
 

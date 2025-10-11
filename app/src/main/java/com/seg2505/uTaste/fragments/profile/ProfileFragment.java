@@ -34,8 +34,9 @@ import androidx.navigation.Navigation;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.seg2505.uTaste.R;
-import com.seg2505.uTaste.activities.LoggedInActivity;
+import com.seg2505.uTaste.custom.LabeledEditText;
 import com.seg2505.uTaste.data.User;
+import com.seg2505.uTaste.data.UserRepository;
 import com.seg2505.uTaste.data.UserViewModel;
 import com.seg2505.uTaste.databinding.FragmentProfileBinding;
 import com.seg2505.uTaste.utils.UserHelpers;
@@ -43,7 +44,9 @@ import com.seg2505.uTaste.utils.UserLaunchNavigationHelper;
 
 
 import java.util.Objects;
+import java.util.concurrent.Executors;
 import java.util.function.Function;
+// import java.util.HashMap;
 
 import android.content.Intent;
 
@@ -51,13 +54,14 @@ public class ProfileFragment extends Fragment {
     private ProfileViewModel profileViewModel;
     private UserViewModel userViewModel;
     private FragmentProfileBinding binding;
-    private OnBackPressedCallback profileBackCallback;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        profileViewModel = new ViewModelProvider(this).get(ProfileViewModel.class);
+    profileViewModel = new ViewModelProvider(this,
+        ViewModelProvider.AndroidViewModelFactory.getInstance(requireActivity().getApplication()))
+        .get(ProfileViewModel.class);
         userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
     }
 
@@ -109,8 +113,7 @@ public class ProfileFragment extends Fragment {
             }
         });
 
-        Log.d("myBUG", "adding profile fragment back button handler");
-
+        // setup back pressed behavior
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
                 new OnBackPressedCallback(true) {
             @Override
@@ -124,20 +127,22 @@ public class ProfileFragment extends Fragment {
             }
         });
 
+        // loading the emails for validation of uniqueness TODO : is this a good pattern
+        UserRepository ur = new UserRepository(requireActivity().getApplication());
+                Executors.newSingleThreadExecutor().execute(()->{
+                    profileViewModel.allEmails.postValue(ur.getAllEmailsSync());
+                });
 
-
-
+        // Initialize profile fields from the currently observed user when available.
         userViewModel.userLiveData.observe(getViewLifecycleOwner(), user -> {
             if (user != null) {
-
                 // Use profile picture from view model if it exists, otherwise use user's picture
                 int displayPfp = profileViewModel.profilePicture.getValue() != null && profileViewModel.profilePicture.getValue() != 0
                     ? profileViewModel.profilePicture.getValue()
                     : user.getPfpResId();
                 binding.profileImage.setImageResource(displayPfp);
 
-                // init the profile fields from the user
-                // only set them if empty which is only when  the fragment is created for the first time
+                // only set them if empty which is only when the fragment is created for the first time
                 if (Objects.equals(profileViewModel.firstName.getValue(), "")) {
                     profileViewModel.firstName.setValue(user.getFirstName());
                 }
@@ -150,7 +155,6 @@ public class ProfileFragment extends Fragment {
                 if (profileViewModel.profilePicture.getValue() == null || profileViewModel.profilePicture.getValue() == 0) {
                     profileViewModel.profilePicture.setValue(user.getPfpResId());
                 }
-
             }
         });
 
@@ -171,18 +175,17 @@ public class ProfileFragment extends Fragment {
 
         // This is to be able to temporary save the edits to the profile view
         // and to be able to know what has changed.
-
         addProfileFieldTextWatcher(
-                binding.letFirstName.getEditText(),
-                profileViewModel.firstName,
-                FIRST_NAME_INDEX,
-                User::getFirstName
+            binding.letFirstName.getEditText(),
+            profileViewModel.firstName,
+            FIRST_NAME_INDEX,
+            User::getFirstName
         );
         addProfileFieldTextWatcher(
-                binding.letLastName.getEditText(),
-                profileViewModel.lastName,
-                LAST_NAME_INDEX,
-                User::getLastName
+            binding.letLastName.getEditText(),
+            profileViewModel.lastName,
+            LAST_NAME_INDEX,
+            User::getLastName
         );
         // TODO email must be unique
         addProfileFieldTextWatcher(
@@ -191,6 +194,20 @@ public class ProfileFragment extends Fragment {
                 EMAIL_INDEX,
                 User::getEmail
         );
+
+        // Bind error LiveData to LabeledEditText instances
+        bindErrorLiveData(profileViewModel.firstNameError, binding.letFirstName);
+        bindErrorLiveData(profileViewModel.lastNameError, binding.letLastName);
+        bindErrorLiveData(profileViewModel.emailError, binding.letEmail);
+
+        profileViewModel.hasAnyErrors.observe(getViewLifecycleOwner(), hasErrors -> {
+            if (hasErrors) {
+                binding.btnApplyLayoutBtn.setAlpha(0.5f);
+            } else {
+                binding.btnApplyLayoutBtn.setAlpha(1.0f);
+            }
+        });
+
 
         setupMenu();
     }
@@ -213,6 +230,20 @@ public class ProfileFragment extends Fragment {
 
 
     private void showConfirmDialog(Runnable proceedAction) {
+
+        if (profileViewModel.hasErrors()){
+            new AlertDialog.Builder(requireContext())
+                    .setTitle("Discard changes?")
+                    .setMessage("You have unsaved changes. You can't save your changes as some fields have errors. Do you want to cancel or discard?")
+                    .setNegativeButton("Discard", (d, w) -> {
+                        profileViewModel.resetChanges();
+                        proceedAction.run();
+                    })
+                    .setNeutralButton("Cancel", null)
+                    .show();
+            return;
+        }
+
         new AlertDialog.Builder(requireContext())
                 .setTitle("Discard changes?")
                 .setMessage("You have unsaved changes. Do you want to save or discard?")
@@ -260,6 +291,7 @@ public class ProfileFragment extends Fragment {
             MutableLiveData<String> profileFieldLiveData,
             int fieldIndex,
             Function<User, String> originalValueExtractor) {
+                // TODO: i dont like the index pattern.
 
         editText.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -276,10 +308,56 @@ public class ProfileFragment extends Fragment {
                     boolean changed = !Objects.equals(newValue, originalValue);
                     profileViewModel.setChangedAt(fieldIndex, changed);
                 }
+                // clear any validation error for this field as user types
+                switch (fieldIndex) {
+                    case FIRST_NAME_INDEX:
+                        validateFirstName(newValue);
+                        break;
+                    case LAST_NAME_INDEX:
+                        validateLastName(newValue);
+                        break;
+                    case EMAIL_INDEX:
+                        validateEmailFormat(newValue);
+                        break;
+                }
             }
         });
     }
 
+    // validations
+    private void validateFirstName(String v) {
+    String err = UserHelpers.getIfErrorFirstName(v);
+        profileViewModel.setFirstNameError(err);
+    }
+    private void validateLastName(String v) {
+    String err = UserHelpers.getIfErrorLastName(v);
+        profileViewModel.setLastNameError(err);
+    }
+    private void validateEmailFormat(String email) {
+
+        String formatErr = UserHelpers.getIfErrorEmail(email);
+        if (formatErr != null) {
+            profileViewModel.setEmailError(formatErr);
+            return;
+        }
+
+        if (profileViewModel.getAllEmails().contains(email)) {
+            profileViewModel.setEmailError("Email already in use.");
+            return;
+        }
+
+        profileViewModel.setEmailError(null);
+    }
+
+    // Helper to bind an error LiveData<String> to a LabeledEditText instance
+    private void bindErrorLiveData(MutableLiveData<String> errorLiveData, LabeledEditText labeledEditText) {
+        errorLiveData.observe(getViewLifecycleOwner(), err -> {
+            if (labeledEditText != null) {
+                Log.d("myBUG", "error: " + err);
+                labeledEditText.setErrorMsg(err);
+            }
+        });
+    }
 
     /**
      * Sets the values on the user view model and 'commits' the changes to the db.
@@ -287,19 +365,27 @@ public class ProfileFragment extends Fragment {
      * */
     private void applyChanges() {
 
-        User user = userViewModel.userLiveData.getValue();
-        if (user!=null) {
-            user.setFirstName(binding.letFirstName.getText());
-            user.setLastName(binding.letLastName.getText());
-            user.setEmail(binding.letEmail.getText());
+        if (profileViewModel.hasErrors()) {
+            Toast.makeText(getContext(), "Fix Errors!", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
-            if (profileViewModel.profilePicture.getValue() != null && profileViewModel.profilePicture.getValue() != 0) {
-                user.setPfpResId(profileViewModel.profilePicture.getValue());
-            }
-            
+        User user = userViewModel.userLiveData.getValue();
+        if (user != null) {
+
+            String firstName = profileViewModel.firstName.getValue();
+            String lastName = profileViewModel.lastName.getValue();
+            String email = profileViewModel.email.getValue();
+
+            if (firstName != null) user.setFirstName(firstName);
+            if (lastName != null) user.setLastName(lastName);
+            if (email != null) user.setEmail(email);
+
+            Integer pfp = profileViewModel.profilePicture.getValue();
+            if (pfp != null && pfp != 0) user.setPfpResId(pfp);
+
             userViewModel.updateUser(user);
             profileViewModel.resetChanges();
-
         }
     }
 
