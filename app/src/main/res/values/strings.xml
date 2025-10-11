@@ -48,5 +48,13 @@
 
 
 
+    <string name="change_password_title">Change Password</string>
+    <string name="current_password">Current Password</string>
+    <string name="new_password">New Password</string>
+    <string name="confirm_new_password">Confirm New Password</string>
+    <string name="password_requirements">Password must be at least 6 characters</string>
+    <string name="btn_change_password">Change Password</string>
+    <string name="cancel">Cancel</string>
+
 
 </resources>
