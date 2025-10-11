@@ -93,7 +93,7 @@ public class User {
         u.salt = salt;
         u.passwordHash = hash;
 
-        u.pfpResId = getDefaultPfp(Role.WAITER);
+        u.pfpResId = UserHelpers.getDefaultPfp(Role.WAITER);
         // uid stays 0; Room will autogenerate
         return u;
     }

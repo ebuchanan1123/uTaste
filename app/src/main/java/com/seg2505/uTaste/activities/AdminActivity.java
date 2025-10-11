@@ -21,4 +21,3 @@ public class AdminActivity extends LoggedInActivity<ActivityAdminBinding> {
     }
 }
 
-}

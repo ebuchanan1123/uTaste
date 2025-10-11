@@ -126,7 +126,7 @@ public class UserRepository {
     }
 
     public void updateUser(User u) {
-        if (u.lastModified == null) u.lastModified = new Date();
+        if (u.getLastModified() == null) u.setLastModified(new Date());
         ioExecutor.execute(() -> userDao.update(u));
     }
 
