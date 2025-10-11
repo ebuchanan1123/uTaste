@@ -27,7 +27,6 @@ import androidx.navigation.ui.NavigationUI;
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.data.UserViewModel;
 import com.seg2505.uTaste.databinding.ActivityLoggedInBaseBinding;
-//import com.seg2505.uTaste.utils.MiscUtils;
 import com.seg2505.uTaste.utils.UserLaunchNavigationHelper;
 
 /**
