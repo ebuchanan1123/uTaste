@@ -9,13 +9,24 @@
         android:id="@+id/adminFragment"
         android:name="com.seg2505.uTaste.fragments.admin.AdminFragment"
         android:label="Home"
-        />
+        tools:layout="@layout/fragment_admin_home">
+        <action
+            android:id="@+id/action_adminFragment_to_adminWaitersFragment"
+            app:destination="@id/adminWaitersFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/profileFragment"
         android:name="com.seg2505.uTaste.fragments.profile.ProfileFragment"
         android:label="Profile" />
 
+    <fragment
+        android:id="@+id/adminWaitersFragment"
+        android:name="com.seg2505.uTaste.fragments.admin.AdminWaitersFragment"
+        android:label="Manage Waiters"
+        tools:layout="@layout/fragment_admin_waiters" />
+
+    <!-- keep your global action to Profile -->
     <fragment
         android:id="@+id/changePasswordFragment"
         android:name="com.seg2505.uTaste.fragments.profile.ChangePasswordFragment"

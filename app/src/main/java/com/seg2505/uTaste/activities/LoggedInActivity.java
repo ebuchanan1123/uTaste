@@ -11,6 +11,7 @@ import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
@@ -38,6 +39,8 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
     private ActivityLoggedInBaseBinding baseBinding;
 
     protected NavController navController;
+    private AppBarConfiguration appBarConfiguration;
+
 
     private static final String KEY_USER_ID = "key_user_id";
     private int currentUserId = -1; // Add a field to store the userId
@@ -88,6 +91,25 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
                 baseBinding.tvName.setText((user.getFullName()));
             }
         });
+
+    }
+    @Override
+    protected void onPostCreate(@Nullable Bundle savedInstanceState) {
+        super.onPostCreate(savedInstanceState);
+
+        // Find the NavController hosted in each role activity layout (activity_admin/chef/waiter.xml)
+        NavHostFragment host = (NavHostFragment) getSupportFragmentManager()
+                .findFragmentById(R.id.nav_host_fragment);   // <-- this id is in activity_admin.xml etc.
+        if (host != null) {
+            navController = host.getNavController();
+
+            // Make only the graph's startDestination a top-level destination so other screens show a back arrow
+            int startDestId = navController.getGraph().getStartDestinationId();
+            appBarConfiguration = new AppBarConfiguration.Builder(startDestId).build();
+
+            // This wires the toolbar title + back arrow to the NavController
+            NavigationUI.setupActionBarWithNavController(this, navController, appBarConfiguration);
+        }
     }
 
     @Override
@@ -102,6 +124,13 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
         super.onDestroy();
 
     }
+    @Override
+    public boolean onSupportNavigateUp() {
+        return navController != null
+                && NavigationUI.navigateUp(navController, appBarConfiguration)
+                || super.onSupportNavigateUp();
+    }
+
 
     protected void setupToolbar() {
         Toolbar toolbar = baseBinding.baseToolbar;

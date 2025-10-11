@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.databinding.FragmentWaiterHomeBinding;
@@ -47,6 +48,20 @@ public class WaiterFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        // View Menu
+        binding.cardViewRecipes.setOnClickListener(v ->
+                Toast.makeText(requireContext(), "View Menu - Coming Soon!", Toast.LENGTH_SHORT).show()
+        );
+
+        // Record Sale
+        binding.cardRecordSale.setOnClickListener(v ->
+                Toast.makeText(requireContext(), "Record Sale - Not Implemented Yet!", Toast.LENGTH_SHORT).show()
+        );
+
+        // Sales Report
+        binding.cardSalesReport.setOnClickListener(v ->
+                Toast.makeText(requireContext(), "Sales Report - Not Implemented Yet!", Toast.LENGTH_SHORT).show()
+        );
 
     }
 }
