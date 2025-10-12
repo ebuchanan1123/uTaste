@@ -16,9 +16,15 @@ import com.seg2505.uTaste.data.User;
 
 import java.util.ArrayList;
 import java.util.List;
-
-public class WaiterAdapter extends RecyclerView.Adapter<WaiterAdapter.VH> {
-
+/**
+ * RecyclerView Adapter for displaying a list of Waiters.
+ * Handles the display and interaction logic for each Waiter item.
+ * Has a RecyclerView.ViewHolder inner class to hold item views.
+ */
+public class WaiterAdapter extends RecyclerView.Adapter<WaiterAdapter.WaiterVH> {
+    /**
+     * Listener interface for handling edit and delete actions on Waiter items.
+     */
     public interface Listener {
         void onEdit(User u);
         void onDelete(User u);
@@ -27,29 +33,38 @@ public class WaiterAdapter extends RecyclerView.Adapter<WaiterAdapter.VH> {
     private final Listener listener;
     private final List<User> items = new ArrayList<>();
 
+    /**
+     * Constructor for WaiterAdapter.
+     * @param listener Listener for handling edit and delete actions.
+     */
     public WaiterAdapter(Listener listener) {
         this.listener = listener;
     }
 
+    /**
+     * Submits a new list of Waiters to the adapter.
+     * @param users List of Waiters to display.
+     */
     public void submitList(List<User> users) {
         items.clear();
         if (users != null) items.addAll(users);
         notifyDataSetChanged();
     }
 
-    @NonNull @Override
-    public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+    @NonNull 
+    @Override
+    public WaiterVH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
 
         View v = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_waiter_row, parent, false);
-        return new VH(v);
+        return new WaiterVH(v);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull VH h, int pos) {
+    public void onBindViewHolder(@NonNull WaiterVH h, int pos) {
         User u = items.get(pos);
 
-        h.name.setText(u.getFullName() + " " + u.getLastName());
+        h.name.setText(u.getFullName());
         h.email.setText(u.getEmail());
         int resId = u.getPfpResId() != 0 ? u.getPfpResId() : R.drawable.profile_circle; // fallback optional
         h.pfp.setImageResource(resId); // or h.pfp.setImageResource(resId);
@@ -60,18 +75,22 @@ public class WaiterAdapter extends RecyclerView.Adapter<WaiterAdapter.VH> {
 
     @Override public int getItemCount() { return items.size(); }
 
-    static class VH extends RecyclerView.ViewHolder {
+    /**
+     * RecyclerView.ViewHolder class for Waiter items.
+     * Holds references to the views in each item layout.
+     */
+    static class WaiterVH extends RecyclerView.ViewHolder {
         TextView name, email;
-        private ImageView pfp = itemView.findViewById(R.id.ivPfp);
-
+        ImageView pfp;
         ImageButton btnEdit, btnDelete;
 
-        VH(@NonNull View itemView) {
+        WaiterVH(@NonNull View itemView) {
             super(itemView);
             name = itemView.findViewById(R.id.tv_name);
             email = itemView.findViewById(R.id.tv_email);
             btnEdit = itemView.findViewById(R.id.btn_edit);
             btnDelete = itemView.findViewById(R.id.btn_delete);
+            pfp = itemView.findViewById(R.id.ivPfp);
 
         }
     }

@@ -1,22 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Basic colors -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-
     <color name="text_contrast">#FF000000</color>
     <color name="text_contrast_inverted">#FFFFFFFF</color>
 
+    <!-- Text colors for night -->
+    <color name="text_primary">#EEEEEE</color>
+    <color name="text_secondary">#BDBDBD</color>
+    <color name="muted_text">#9E9E9E</color>
+
+    <!-- App palette -->
     <color name="primary">#FFF2C9</color>
     <color name="primary_subtle">#9D8D66</color>
     <color name="primary_transparent">#19A6805D</color>
     <color name="secondary">#DBB5F4</color>
     <color name="thirdary">#8B75EF</color>
-    <color name="text_primary">#eeeeee</color>
-    <color name="text_secondary">#827A92</color>
+
+    <!-- card colors -->
+    <color name="accent_pink">#FF80AB</color>
+    <color name="accent_pink_2">#FF4A87</color>
+    <color name="accent_purple">#A940FF</color>
+    <color name="light">#707070</color>
+    <color name="card_bg">#74584259</color>
+    <color name="card_accent_bg">#FF4081</color>
+
+    <color name="pallet2_primary">#FF1FE5</color>
+    <color name="pallet2_secondary">#F613A8</color>
+    <color name="pallet2_text">#FBA6EE</color>
+    <color name="pallet2_bg1">#42084D</color>
+    <color name="pallet2_bg2">#DC7F73</color>
 
     <color name="toolBarBg">#2C2538</color>
-
-
 
     <color name="default_labeled_edit_text_enabled_color">#FFFFFF</color>
     <color name="default_labeled_edit_text_disabled_color">#C7C7C7</color>

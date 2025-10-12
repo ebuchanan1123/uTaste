@@ -51,7 +51,7 @@ public class WaiterFragment extends Fragment {
 
         // View Menu
         binding.cardViewRecipes.setOnClickListener(v ->
-                Toast.makeText(requireContext(), "View Menu - Coming Soon!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "View Menu - Not Implemented Yet!", Toast.LENGTH_SHORT).show()
         );
 
         // Record Sale

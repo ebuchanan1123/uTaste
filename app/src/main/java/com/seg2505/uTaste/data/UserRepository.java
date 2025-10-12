@@ -18,32 +18,18 @@ import android.os.Looper;
 /*
 * User Repository is a layer between the database and the ViewModel.
 * It provides a clean API for data access to the rest of the application.
-* TODO there will also be a RECIPE repository.
 * */
 public class UserRepository {
-    private UserDao userDao;
-    private ExecutorService databaseWriteExecutor;
-    private final java.util.concurrent.Executor ioExecutor;
-
-
+    private final UserDao userDao;
+    private final ExecutorService databaseWriteExecutor;
 
     public UserRepository(Application application) {
         AppDatabase db = AppDatabase.getDatabase(application);
         userDao = db.userDao();
         databaseWriteExecutor = Executors.newSingleThreadExecutor();
-        ioExecutor = AppDatabase.databaseWriteExecutor; // <-- fix
+
 
     }
-    private static volatile UserRepository INSTANCE;
-    public static UserRepository getInstance(Application app) {
-        if (INSTANCE == null) {
-            synchronized (UserRepository.class) {
-                if (INSTANCE == null) INSTANCE = new UserRepository(app);
-            }
-        }
-        return INSTANCE;
-    }
-
     /**
      * Returns a LiveData User from the database by id.
      * @param uid user id
@@ -52,7 +38,6 @@ public class UserRepository {
     public LiveData<User> getUserById(int uid) {
         return userDao.loadLiveDataById(uid); // LiveData for observation
     }
-    private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     /**
      * Returns a LiveData list of all users.
@@ -65,13 +50,8 @@ public class UserRepository {
     /**
      * Return all emails as a List of Strings.
      */
-
     public List<String> getAllEmailsSync() {
         return userDao.getAllEmailsSync();
-    }
-
-    public LiveData<List<User>> getAllUsersByRole(Role role) { // TODO this will be used to display all the waiters to the admin
-        return userDao.getAllByRole(role);
     }
 
     /**
@@ -98,57 +78,25 @@ public class UserRepository {
         });
     }
 
+
     /**
-     * Deletes a user from the db.
-     * @param uid The user to delete.
-     * */
-    public void deleteUserById(int uid) {
-        // TODO we will use this to delete the waiters
-        databaseWriteExecutor.execute(() -> {
-            userDao.deleteUserById(uid);
-            Log.d("UserRepository", "User deleted with UID: " + uid);
-        });
-    }
+     * Returns a LiveData list of users by role.
+     * @param role The role to filter by.
+     * @return LiveData list of users
+    * */
     public LiveData<List<User>> loadUsersByRole(Role role) {
         return userDao.loadLiveDataByRole(role.name());
     }
-    public interface InsertCallback { void onResult(boolean success, @Nullable String errorMsg); }
 
-
-    public void insertUser(User u, @Nullable InsertCallback cb) {
-        if (u.getLastModified() == null) u.setLastModified(new Date());
-        ioExecutor.execute(() -> {
-            int exists = userDao.countByEmail(u.getEmail());
-            if (exists > 0) {
-                if (cb != null) cb.onResult(false, "Email already in use");
-                return;
-            }
-            userDao.insert(u);
-            if (cb != null) cb.onResult(true, null);
-        });
-    }
-
-    public void updateUser(User u) {
-        if (u.getLastModified() == null) u.setLastModified(new Date());
-        ioExecutor.execute(() -> userDao.update(u));
-    }
-
+    /**
+     * Deletes a user from the db.
+     * @param u The user to delete.
+     * */
     public void deleteUser(User u) {
-        ioExecutor.execute(() -> userDao.delete(u));
+        databaseWriteExecutor.execute(() -> userDao.delete(u));
     }
 
-    public interface BoolCallback { void onResult(boolean value); }
-
-    public void doesEmailExist(String email, @Nullable BoolCallback cb) {
-        ioExecutor.execute(() -> {
-            boolean exists = userDao.countByEmail(email) > 0;
-            if (cb != null) mainHandler.post(() -> cb.onResult(exists));
-        });
+    public User getAdmin() {
+        return userDao.getByRole(Role.ADMIN).get(0);
     }
-    public void insertUser(User u) { insertUser(u, null); }
-
-
-
-
-
 }

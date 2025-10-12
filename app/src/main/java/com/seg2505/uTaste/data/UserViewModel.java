@@ -58,19 +58,4 @@ public class UserViewModel extends AndroidViewModel {
         }
     }
 
-    /**
-     * Updates the user in the database (and the view model)
-     * */
-    public void update(){
-        User updatedUser = userLiveData.getValue();
-
-        if (updatedUser != null && updatedUser.getUid() != 0) {
-            userRepository.update(updatedUser);
-
-            Log.i("UserViewModel", "Update request sent for user: " + updatedUser.getEmail());
-        } else {
-            Log.w("UserViewModel", "Attempted to update a null user or user with no ID.");
-        }
-    }
-
 }

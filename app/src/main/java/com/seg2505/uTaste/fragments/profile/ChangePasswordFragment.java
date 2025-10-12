@@ -52,15 +52,9 @@ public class ChangePasswordFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // Force to start empty
-        binding.letCurrentPassword.setText("");
-        binding.letNewPassword.setText("");
-        binding.letConfirmPassword.setText("");
-
         setupPasswordValidation();
         setupButtons();
         setupEnterKeySubmit();
-        setupMenu();
     }
 
     /**
@@ -99,12 +93,19 @@ public class ChangePasswordFragment extends Fragment {
                 }
         );
     }
-
+    /**
+     * Setup button click listeners
+     */
     private void setupButtons() {
         binding.btnChangePassword.setOnClickListener(v -> onChangePasswordClicked());
         binding.btnCancel.setOnClickListener(v -> navigateBack());
     }
 
+    /**
+     * Handles Change Password button click
+     * Validates input fields and shows errors if any
+     * Calls User.changePassword() and updates via ViewModel
+     */
     private void onChangePasswordClicked() {
         String currentPassword = binding.letCurrentPassword.getText();
         String newPassword = binding.letNewPassword.getText();
@@ -178,26 +179,5 @@ public class ChangePasswordFragment extends Fragment {
         navController.popBackStack();
     }
 
-    /**
-     * Setup the toolbar menu to handle the up button
-     */
-    private void setupMenu() {
-        MenuHost menuHost = requireActivity();
 
-        menuHost.addMenuProvider(new MenuProvider() {
-            @Override
-            public void onCreateMenu(@NonNull android.view.Menu menu, @NonNull android.view.MenuInflater menuInflater) {
-                // No menu items needed
-            }
-
-            @Override
-            public boolean onMenuItemSelected(@NonNull android.view.MenuItem menuItem) {
-                if (menuItem.getItemId() == android.R.id.home) {
-                    navigateBack();
-                    return true;
-                }
-                return false;
-            }
-        }, getViewLifecycleOwner());
-    }
 }

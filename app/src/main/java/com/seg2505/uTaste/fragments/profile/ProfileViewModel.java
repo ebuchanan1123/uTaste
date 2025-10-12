@@ -46,11 +46,20 @@ public class ProfileViewModel extends AndroidViewModel {
     private final MutableLiveData<Boolean> _hasAnyChanges = new MutableLiveData<>(false);
     public final LiveData<Boolean> hasAnyChanges = _hasAnyChanges;
 
+    /**
+     * Constructor for ProfileViewModel.
+     * @param application Application context
+     */
     public ProfileViewModel(@NonNull Application application) {
         super(application);
 
     }
 
+    /**
+     * Sets the change status for a specific field and updates the overall change status.
+     * @param index Index of the field (0: firstName, 1: lastName, 2: email, 3: profilePicture) TODO: i dont like this pattern
+     * @param changed True if the field has changed, false otherwise
+     */
     public void setChangedAt(int index, boolean changed) {
         if (index >= 0 && index < fieldHasChanged.length) {
             if (fieldHasChanged[index] != changed) { // Only update if the state actually changes
@@ -60,6 +69,10 @@ public class ProfileViewModel extends AndroidViewModel {
         }
     }
 
+    /**
+     * Calculates if any field has changed.
+     * @return True if any field has changed, false otherwise
+     */
     private boolean calculateHasAnyChanges() {
         for (boolean changed : fieldHasChanged) {
             if (changed) {
@@ -69,10 +82,17 @@ public class ProfileViewModel extends AndroidViewModel {
         return false;
     }
 
+    /**
+     * Updates the LiveData indicating if any field has changed.
+     */
     public void updateHasAnyChanges() {
         _hasAnyChanges.setValue(calculateHasAnyChanges());
     }
 
+    /**
+     * Resets all change tracking flags to false and updates the overall change status.
+     * Also clears any validation errors.
+     */
     public void resetChanges() {
         Arrays.fill(fieldHasChanged, false);
         updateHasAnyChanges(); // Update the LiveData after resetting
@@ -85,6 +105,9 @@ public class ProfileViewModel extends AndroidViewModel {
     public void setEmailError(String msg) { emailError.setValue(msg); updateHasAnyErrors(); }
 
 
+    /**
+     * Updates the LiveData indicating if any field has a validation error.
+     */
     private void updateHasAnyErrors() {
         boolean any = (firstNameError.getValue() != null && !firstNameError.getValue().isEmpty())
                 || (lastNameError.getValue() != null && !lastNameError.getValue().isEmpty())
@@ -92,6 +115,9 @@ public class ProfileViewModel extends AndroidViewModel {
         _hasAnyErrors.setValue(any);
     }
 
+    /**
+     * Resets all validation error messages to null and updates the overall error status.
+     */
     public void resetErrors() {
         firstNameError.setValue(null);
         lastNameError.setValue(null);
@@ -99,15 +125,25 @@ public class ProfileViewModel extends AndroidViewModel {
         updateHasAnyErrors();
     }
 
+    /**
+     * Checks if any field currently has a validation error.
+     * @return True if any field has an error, false otherwise
+     */
     public boolean hasErrors() {
         Boolean v = _hasAnyErrors.getValue();
         return v != null && v;
     }
 
+    /**
+     * Gets a list of all emails of users in the database.
+     * @return List of all emails lowercase
+     */
     public List<String> getAllEmails() {
         if (allEmails.getValue() == null) {
             return new ArrayList<>();
         }
+        // to lower all
+        allEmails.getValue().replaceAll(String::toLowerCase);
         return new ArrayList<>(allEmails.getValue()) {
         };
 

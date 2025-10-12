@@ -1,23 +1,17 @@
-
 package com.seg2505.uTaste.fragments.admin;
 
 
 import android.widget.Button;
-import android.util.Patterns;
 import androidx.appcompat.app.AlertDialog;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.textfield.TextInputEditText;
-import com.google.android.material.textfield.TextInputLayout;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.DividerItemDecoration;
 
-import com.google.android.material.button.MaterialButton;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -26,16 +20,30 @@ import androidx.lifecycle.ViewModelProvider;
 
 
 import com.seg2505.uTaste.R;
+import com.seg2505.uTaste.Role;
 import com.seg2505.uTaste.data.User;
+import com.seg2505.uTaste.data.UserRepository;
+import com.seg2505.uTaste.databinding.DialogWaiterEditBinding;
+import com.seg2505.uTaste.databinding.FragmentAdminWaitersBinding;
+import com.seg2505.uTaste.utils.UserHelpers;
 
+import java.util.ArrayList;
+import java.util.concurrent.Executors;
+
+/**
+ * Fragment for Admin to manage Waiters (create, edit, delete).
+ */
 public class AdminWaitersFragment extends Fragment implements WaiterAdapter.Listener {
 
     private AdminWaitersViewModel vm;
     private WaiterAdapter adapter;
+    private FragmentAdminWaitersBinding binding;
 
-    @Nullable @Override
+    @Nullable
+    @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.fragment_admin_waiters, container, false);
+        binding = FragmentAdminWaitersBinding.inflate(inflater, container, false);
+        return binding.getRoot();
     }
 
     @Override
@@ -44,32 +52,29 @@ public class AdminWaitersFragment extends Fragment implements WaiterAdapter.List
 
         vm = new ViewModelProvider(this).get(AdminWaitersViewModel.class);
 
-        RecyclerView rv = v.findViewById(R.id.rv_waiters);
-        MaterialButton btnCreate = v.findViewById(R.id.btn_create_waiter);
-
-        btnCreate.setOnClickListener(view -> showCreateDialog());
+        binding.btnCreateWaiter.setOnClickListener(view -> showCreateDialog());
 
         adapter = new WaiterAdapter(this);
-        rv.setLayoutManager(new LinearLayoutManager(requireContext()));
-        rv.addItemDecoration(new DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL));
-        rv.setAdapter(adapter);
+        binding.rvWaiters.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.rvWaiters.addItemDecoration(new DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL));
+        binding.rvWaiters.setAdapter(adapter);
 
         vm.getWaiters().observe(getViewLifecycleOwner(), adapter::submitList);
+
+        loadEmailList();
     }
 
+    /**
+     * Shows a dialog to create a new Waiter.
+     * Validates input and shows errors if any.
+     * On successful validation, creates the Waiter and updates the ViewModel.
+     */
     private void showCreateDialog() {
-        final View content = getLayoutInflater().inflate(R.layout.dialog_waiter_edit, null, false);
-
-        final TextInputLayout tilFirst = content.findViewById(R.id.til_first_name);
-        final TextInputLayout tilLast  = content.findViewById(R.id.til_last_name);
-        final TextInputLayout tilEmail = content.findViewById(R.id.til_email);
-        final TextInputEditText etFirst = content.findViewById(R.id.et_first_name);
-        final TextInputEditText etLast  = content.findViewById(R.id.et_last_name);
-        final TextInputEditText etEmail = content.findViewById(R.id.et_email);
+        final DialogWaiterEditBinding waiterEditBinding = DialogWaiterEditBinding.inflate(getLayoutInflater());
 
         final AlertDialog dlg = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.create_waiter_title)
-                .setView(content)
+                .setView(waiterEditBinding.getRoot())
                 .setPositiveButton(R.string.action_create, null)
                 .setNegativeButton(android.R.string.cancel, null)
                 .create();
@@ -77,57 +82,54 @@ public class AdminWaitersFragment extends Fragment implements WaiterAdapter.List
         dlg.setOnShowListener(d -> {
             Button createBtn = dlg.getButton(AlertDialog.BUTTON_POSITIVE);
             createBtn.setOnClickListener(v -> {
-                tilFirst.setError(null);
-                tilLast.setError(null);
-                tilEmail.setError(null);
+                final String first = String.valueOf(waiterEditBinding.etFirstName.getText()).trim();
+                final String last  = String.valueOf(waiterEditBinding.etLastName.getText()).trim();
+                final String email = String.valueOf(waiterEditBinding.etEmail.getText()).trim();
 
-                final String first = String.valueOf(etFirst.getText()).trim();
-                final String last  = String.valueOf(etLast.getText()).trim();
-                final String email = String.valueOf(etEmail.getText()).trim();
+                String firstNameErr = UserHelpers.getIfErrorFirstName(first);
+                String lastNameErr = UserHelpers.getIfErrorLastName(last);
+                String emailErr = UserHelpers.getIfErrorEmail(email);
 
-                boolean ok = true;
-                if (first.isEmpty()) { tilFirst.setError(getString(R.string.error_invalid_fields)); ok = false; }
-                if (last.isEmpty())  { tilLast.setError(getString(R.string.error_invalid_fields)); ok = false; }
-                if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-                    tilEmail.setError(getString(R.string.error_invalid_email));
-                    ok = false;
+                if (vm.getAllEmails().contains(email.toLowerCase())) {
+                    emailErr = getString(R.string.error_email_in_use);
                 }
-                if (!ok) return; // stay in dialog
 
-                createBtn.setEnabled(false);
-                vm.emailExists(email, exists -> {
-                    createBtn.setEnabled(true);
-                    if (exists) {
-                        tilEmail.setError(getString(R.string.error_email_in_use));
-                    } else {
-                        vm.createWaiter(first, last, email);
-                        dlg.dismiss();
-                    }
-                });
+                waiterEditBinding.tilFirstName.setError(firstNameErr);
+                waiterEditBinding.tilLastName.setError(lastNameErr);
+                waiterEditBinding.tilEmail.setError(emailErr);
+
+                if (firstNameErr != null || lastNameErr != null || emailErr != null) return;
+
+                User u = new User(first, last, email, Role.WAITER);
+
+                vm.insert(u);
+                dlg.dismiss();
+
+                //quick fix for out of date list of emails TODO make better.
+                loadEmailList();
             });
         });
 
         dlg.show();
     }
 
-
+    /**
+     * Shows a dialog to edit an existing Waiter.
+     * Validates input and shows errors if any.
+     * On successful validation, updates the Waiter and updates the ViewModel.
+     * Also provides an option to reset the Waiter's password to default.
+     * @param u The User (Waiter) to be edited.
+     */
     private void showEditDialog(final User u) {
-        final View content = getLayoutInflater().inflate(R.layout.dialog_waiter_edit, null, false);
+        final DialogWaiterEditBinding waiterEditBinding = DialogWaiterEditBinding.inflate(getLayoutInflater());
 
-        final TextInputLayout tilFirst = content.findViewById(R.id.til_first_name);
-        final TextInputLayout tilLast  = content.findViewById(R.id.til_last_name);
-        final TextInputLayout tilEmail = content.findViewById(R.id.til_email);
-        final TextInputEditText etFirst = content.findViewById(R.id.et_first_name);
-        final TextInputEditText etLast  = content.findViewById(R.id.et_last_name);
-        final TextInputEditText etEmail = content.findViewById(R.id.et_email);
-
-        etFirst.setText(u.getFirstName());
-        etLast.setText(u.getLastName());
-        etEmail.setText(u.getEmail());
+        waiterEditBinding.etFirstName.setText(u.getFirstName());
+        waiterEditBinding.etLastName.setText(u.getLastName());
+        waiterEditBinding.etEmail.setText(u.getEmail());
 
         final AlertDialog dlg = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.edit_waiter_title)
-                .setView(content)
+                .setView(waiterEditBinding.getRoot())
                 .setPositiveButton(R.string.action_save, null)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setNeutralButton(R.string.reset_to_default_password, null)
@@ -138,50 +140,66 @@ public class AdminWaitersFragment extends Fragment implements WaiterAdapter.List
             Button resetBtn = dlg.getButton(AlertDialog.BUTTON_NEUTRAL);
 
             saveBtn.setOnClickListener(v -> {
-                tilFirst.setError(null);
-                tilLast.setError(null);
-                tilEmail.setError(null);
 
-                final String first = String.valueOf(etFirst.getText()).trim();
-                final String last  = String.valueOf(etLast.getText()).trim();
-                final String email = String.valueOf(etEmail.getText()).trim();
 
-                boolean ok = true;
-                if (first.isEmpty()) { tilFirst.setError(getString(R.string.error_invalid_fields)); ok = false; }
-                if (last.isEmpty())  { tilLast.setError(getString(R.string.error_invalid_fields)); ok = false; }
-                if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-                    tilEmail.setError(getString(R.string.error_invalid_email));
-                    ok = false;
+                final String first = String.valueOf(waiterEditBinding.etFirstName.getText()).trim();
+                final String last  = String.valueOf(waiterEditBinding.etLastName.getText()).trim();
+                final String email = String.valueOf(waiterEditBinding.etEmail.getText()).trim();
+
+                String firstNameErr = UserHelpers.getIfErrorFirstName(first);
+                String lastNameErr = UserHelpers.getIfErrorLastName(last);
+                String emailErr = UserHelpers.getIfErrorEmail(email);
+
+                ArrayList<String> emailsWithoutSelf = new ArrayList<>(vm.getAllEmails());
+                emailsWithoutSelf.remove(u.getEmail().toLowerCase());
+
+                if (emailsWithoutSelf.contains(email.toLowerCase())) {
+                    emailErr = getString(R.string.error_email_in_use);
                 }
-                if (!ok) return;
 
-                if (!email.equalsIgnoreCase(u.getEmail())) {
-                    saveBtn.setEnabled(false);
-                    vm.emailExists(email, exists -> {
-                        saveBtn.setEnabled(true);
-                        if (exists) {
-                            tilEmail.setError(getString(R.string.error_email_in_use));
-                        } else {
-                            vm.updateWaiter(u, first, last, email);
-                            dlg.dismiss();
-                        }
-                    });
-                } else {
-                    vm.updateWaiter(u, first, last, email);
-                    dlg.dismiss();
-                }
+                waiterEditBinding.tilFirstName.setError(firstNameErr);
+                waiterEditBinding.tilLastName.setError(lastNameErr);
+                waiterEditBinding.tilEmail.setError(emailErr);
+
+                if (firstNameErr != null || lastNameErr != null || emailErr != null) return;
+
+                u.setFirstName(first);
+                u.setLastName(last);
+                u.setEmail(email);
+
+                vm.update(u);
+                dlg.dismiss();
+                //quick fix for out of date list of emails TODO make better.
+                loadEmailList();
+
             });
 
             resetBtn.setOnClickListener(v -> new MaterialAlertDialogBuilder(requireContext())
                     .setTitle(R.string.reset_to_default_password)
                     .setMessage(R.string.reset_password_confirm)
-                    .setPositiveButton(R.string.action_confirm, (dd, w) -> vm.resetWaiterPassword(u))
+                    .setPositiveButton(R.string.action_confirm, (dd, w) -> {
+                        u.resetPwd();
+                        vm.update(u);
+                        dlg.dismiss();
+                    })
                     .setNegativeButton(android.R.string.cancel, null)
                     .show());
         });
 
         dlg.show();
     }
+
+    private void loadEmailList() {
+        UserRepository ur = new UserRepository(requireActivity().getApplication()); // TODO this should be in the view model
+        Executors.newSingleThreadExecutor().execute(()-> vm.allEmails.postValue(ur.getAllEmailsSync()));
+
+    }
+
+    /**
+     * Shows a confirmation dialog before deleting a Waiter.
+     * On confirmation, deletes the Waiter and updates the ViewModel.
+     * @param u The User (Waiter) to be deleted.
+     */
     private void confirmDelete(User u) { //Confirmation window added when deleting Waiter profile
         new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.delete_waiter_title)
@@ -190,9 +208,10 @@ public class AdminWaitersFragment extends Fragment implements WaiterAdapter.List
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
     }
-
-    private static String str(TextInputEditText e){ return e.getText()==null? "" : e.getText().toString().trim(); }
-
+    
+    // implementing WaiterAdapter.Listener
     @Override public void onEdit(User u) { showEditDialog(u); }
     @Override public void onDelete(User u) { confirmDelete(u); }
+
+
 }

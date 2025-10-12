@@ -18,7 +18,6 @@ import java.util.Date;
 * User as it will appear in the database
 * Uses Room the manage the db
 * This class possess user attributes and functionality.
-* TODO this will later be used as the base class for all users like Admin, Chef and Waiter.
 * */
 @Entity(tableName = "user",
         indices = {@Index(value = {"email"}, unique = true)})
@@ -66,8 +65,6 @@ public class User {
 
     }
 
-
-
     @Ignore
     public User(String firstName, String lastName, String email, Role role){
         this(email, role);
@@ -75,58 +72,6 @@ public class User {
         this.lastName = lastName;
     }
 
-    @Ignore
-    public static User createWaiter(String firstName, String lastName, String email, String plainPassword) {
-        String salt = Security.generateSalt();
-        String hash = Security.hashPassword(plainPassword, salt);
-
-        User u = new User(); // we add an @Ignore no-arg below
-        // set fields directly since we are inside the class
-        u.firstName = firstName;
-        u.lastName = lastName;
-        u.email = email;
-        u.role = Role.WAITER;
-
-        u.createdAt = new Date();
-        u.lastModified = new Date();
-
-        u.salt = salt;
-        u.passwordHash = hash;
-
-        u.pfpResId = UserHelpers.getDefaultPfp(Role.WAITER);
-        // uid stays 0; Room will autogenerate
-        return u;
-    }
-
-    // 2) Copy for update (no password change)
-    @Ignore
-    public static User copyUpdated(User original, String firstName, String lastName, String email) {
-        User u = new User();
-        u.uid = original.uid; // keep same PK
-        u.firstName = firstName;
-        u.lastName = lastName;
-        u.email = email;
-        u.role = original.role;
-
-        u.createdAt = original.createdAt;
-        u.lastModified = new Date();
-
-        u.passwordHash = original.passwordHash;
-        u.salt = original.salt;
-        u.pfpResId = original.pfpResId;
-        return u;
-    }
-
-    // 3) Copy for update WITH new password (re-salt + re-hash)
-    @Ignore
-    public static User copyUpdatedWithNewPassword(User original, String firstName, String lastName, String email, String newPlainPassword) {
-        User u = copyUpdated(original, firstName, lastName, email);
-        String salt = Security.generateSalt();
-        String hash = Security.hashPassword(newPlainPassword, salt);
-        u.salt = salt;
-        u.passwordHash = hash;
-        return u;
-    }
     @Ignore
     public User() { }
 
@@ -158,7 +103,6 @@ public class User {
 
     // setters and getters
     public int getUid() {return uid;}
-    public void setUid(int uid) {this.uid = uid;}
     public String getFirstName() {return firstName;}
     public void setFirstName(String firstName) {this.firstName = firstName;}
     public String getLastName() {return lastName;}
@@ -172,13 +116,8 @@ public class User {
     public void setCreatedAt(Date createdAt){this.createdAt = createdAt;}
     public Date getLastModified(){return lastModified;}
     public void setLastModified(Date lastModified){this.lastModified = lastModified;}
-
     public String getPasswordHash(){return passwordHash;}
     public String getSalt(){return salt;}
-    public void setSalt(String salt) {this.salt = salt;}
-    public void setPasswordHash(String passwordhash) {this.passwordHash = passwordhash;}
-
-
     public int getPfpResId(){return pfpResId;}
     public void setPfpResId(int pfpResId){this.pfpResId = pfpResId;}
 
@@ -227,4 +166,12 @@ public class User {
     }
 
 
+    /**
+     * Resets the user's password to the default password for their role.
+     * */
+    public void resetPwd() {
+        this.salt = Security.generateSalt();
+        this.passwordHash = Security.hashPassword(UserHelpers.getDefaultPassword(role), salt);
+
+    }
 }

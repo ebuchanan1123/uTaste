@@ -15,12 +15,11 @@
     <string name="utaste">uTaste</string>
     <string name="changes_to_profile_info">You\'ve made some changes to your profile.</string>
     <string name="apply">Apply</string>
-    <string name="change_password">Change Password</string>
     <string name="logout">Logout</string>
 
     <string name="delete_db_message">
         This action will permanently delete all data in the database.
-        \n\nAdmin password will reset to <b>\'admin_pwd\'</b> and Chef password to <b>\'chef_pwd\'</b>.
+        \n\nAdmin password will reset to <b>\'%1$s\'</b> and Chef password to <b>\'%2$s\'</b>.
         \n\nAre you sure you want to proceed?
     </string>
     <string name="delete_waiter_title">Delete waiter</string>
@@ -48,13 +47,46 @@
 
 
 
-    <string name="change_password_title">Change Password</string>
+    <string name="change_password">Edit Password</string>
     <string name="current_password">Current Password</string>
     <string name="new_password">New Password</string>
     <string name="confirm_new_password">Confirm New Password</string>
     <string name="password_requirements">Password must be at least 6 characters</string>
-    <string name="btn_change_password">Change Password</string>
     <string name="cancel">Cancel</string>
+    <string name="password_err_msg">Password must be at least 6 characters</string>
 
+
+
+    <!-- Added strings for fragment layouts -->
+    <string name="welcome_back_format">Welcome back, %1$s</string>
+    <string name="role_admin">Admin</string>
+    <string name="role_chef">Chef</string>
+    <string name="role_waiter">Waiter</string>
+    <string name="section_management">MANAGEMENT</string>
+    <string name="section_danger_zone">DANGER ZONE</string>
+    <string name="section_menu">MENU</string>
+    <string name="section_quick_actions">QUICK ACTIONS</string>
+    <string name="manage_waiters_subtitle">View, edit and create waiters accounts</string>
+    <string name="delete_database_title">Delete Database</string>
+    <string name="delete_database_message">Deletes the entire uTaste database</string>
+    <string name="chevron">›</string>
+    <string name="my_recipes">My Recipes</string>
+    <string name="my_recipes_subtitle">View and manage all recipes</string>
+    <string name="create_new_recipe">+ Create New Recipe</string>
+    <string name="create_new_recipe_subtitle">Add a new recipe to the menu</string>
+    <string name="plus_sign">+</string>
+    <string name="ingredients">Ingredients</string>
+    <string name="ingredients_subtitle">Manage recipe ingredients</string>
+    <string name="nutrition_info">Nutrition Information</string>
+    <string name="nutrition_info_subtitle">View nutritional data</string>
+    <string name="view_menu">View Menu</string>
+    <string name="view_menu_subtitle">Browse available recipes</string>
+    <string name="record_sale">Record Sale</string>
+    <string name="record_sale_subtitle">Log a new customer order</string>
+    <string name="sales_report">Sales Report</string>
+    <string name="sales_report_subtitle">View sales statistics</string>
+    <string name="section_sales">SALES</string>
+    <string name="danger_icon_description">Danger Icon.</string>
+    <string name="delete_all_caps">DELETE</string>
 
 </resources>

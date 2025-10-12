@@ -29,7 +29,7 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     }
 
-    /*
+    /**
     * Dismisses the keyboard when we click outside the focused element.
     * */
     @Override

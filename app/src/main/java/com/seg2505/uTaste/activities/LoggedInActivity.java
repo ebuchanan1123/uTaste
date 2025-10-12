@@ -24,6 +24,7 @@ import androidx.navigation.ui.NavigationUI;
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.data.UserViewModel;
 import com.seg2505.uTaste.databinding.ActivityLoggedInBaseBinding;
+import com.seg2505.uTaste.fragments.profile.ProfileFragment;
 import com.seg2505.uTaste.utils.UserLaunchNavigationHelper;
 
 /**
@@ -36,6 +37,7 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
     private ActivityLoggedInBaseBinding baseBinding;
 
     protected NavController navController;
+    private NavHostFragment navHostFragment;
     private AppBarConfiguration appBarConfiguration;
 
 
@@ -92,24 +94,6 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
         });
 
     }
-    @Override
-    protected void onPostCreate(@Nullable Bundle savedInstanceState) {
-        super.onPostCreate(savedInstanceState);
-
-        // Find the NavController hosted in each role activity layout (activity_admin/chef/waiter.xml)
-        NavHostFragment host = (NavHostFragment) getSupportFragmentManager()
-                .findFragmentById(R.id.nav_host_fragment);   // <-- this id is in activity_admin.xml etc.
-        if (host != null) {
-            navController = host.getNavController();
-
-            // Make only the graph's startDestination a top-level destination so other screens show a back arrow
-            int startDestId = navController.getGraph().getStartDestinationId();
-            appBarConfiguration = new AppBarConfiguration.Builder(startDestId).build();
-
-            // This wires the toolbar title + back arrow to the NavController
-            NavigationUI.setupActionBarWithNavController(this, navController, appBarConfiguration);
-        }
-    }
 
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
@@ -119,17 +103,10 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
     }
 
     @Override
-    protected void onDestroy() {
-        super.onDestroy();
-
-    }
-    @Override
     public boolean onSupportNavigateUp() {
-        return navController != null
-                && NavigationUI.navigateUp(navController, appBarConfiguration)
-                || super.onSupportNavigateUp();
+        getOnBackPressedDispatcher().onBackPressed();
+        return true;
     }
-
 
     /**
      * Sets up the toolbar with navigation and profile button.
@@ -153,22 +130,13 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
                     navController.navigate(R.id.action_global_profileFragment);
                 });
 
-            NavigationUI.setupActionBarWithNavController(this, navController);
+            int startDestId = navController.getGraph().getStartDestinationId();
+            appBarConfiguration = new AppBarConfiguration.Builder(startDestId).build();
+            NavigationUI.setupActionBarWithNavController(this, navController, appBarConfiguration);
 
 
             navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
-                if (destination.getId() == R.id.profileFragment) {
-                    baseBinding.profileImageContainerBtn.setVisibility(View.GONE);
-                } else {
-                    baseBinding.profileImageContainerBtn.setVisibility(View.VISIBLE);
-                    baseBinding.profileImageContainerBtn.setAlpha(0f);
-                    baseBinding.profileImageContainerBtn.setTranslationX(baseBinding.profileImageContainerBtn.getWidth());
-                    baseBinding.profileImageContainerBtn.animate()
-                            .translationX(0)
-                            .alpha(1f)
-                            .setDuration(300)
-                            .start();
-                }
+                baseBinding.profileImageContainerBtn.setEnabled(destination.getId() != R.id.profileFragment);
             });
 
 
@@ -183,7 +151,7 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
      * Sets up navController.
      * */
     protected void setupNavigation(){
-        NavHostFragment navHostFragment = (NavHostFragment)
+        navHostFragment = (NavHostFragment)
                 getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
         if (navHostFragment != null) {
             navController = navHostFragment.getNavController();
@@ -195,7 +163,7 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
      * Shows a confirmation dialog before logging out the user.
      * TODO re-implement this
      */
-    private void showLogoutConfirmationDialog() { // TODO re-implement this
+    private void showLogoutConfirmationDialog() {
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("Logout")
                 .setMessage("Going back will log you out of the app. Are you sure you want to continue?")

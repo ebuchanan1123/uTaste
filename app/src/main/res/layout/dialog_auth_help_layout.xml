@@ -3,10 +3,10 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    xmlns:tools="http://schemas.android.com/tools"
     android:orientation="vertical"
     android:padding="24dp"
-    android:background="@drawable/dialog_rounded_corners_bg"
->
+    android:background="@drawable/dialog_rounded_corners_bg">
 
     <ImageView
         android:layout_width="48dp"
@@ -37,6 +37,18 @@
         android:layout_gravity="center_horizontal"
         android:gravity="center_horizontal"
         android:lineSpacingMultiplier="1.2"
+        android:layout_marginBottom="16dp"/>
+
+    <TextView
+        android:id="@+id/tvEmail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        tools:text="email@example.com"
+        android:gravity="center"
+        android:textStyle="bold"
+        android:clickable="true"
+        android:focusable="true"
+        android:textColor="@color/pallet2_text_bright"
         android:layout_marginBottom="16dp"/>
 
     <Button

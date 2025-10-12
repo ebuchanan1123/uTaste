@@ -15,11 +15,4 @@ public class WaiterActivity extends LoggedInActivity<ActivityWaiterBinding> {
         return ActivityWaiterBinding.inflate(inflater); // provide the correct layout
     }
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-
-    }
-
-
 }

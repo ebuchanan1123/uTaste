@@ -1,6 +1,5 @@
 package com.seg2505.uTaste.fragments.profile;
 
-
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 
@@ -42,11 +41,10 @@ import com.seg2505.uTaste.databinding.FragmentProfileBinding;
 import com.seg2505.uTaste.utils.UserHelpers;
 import com.seg2505.uTaste.utils.UserLaunchNavigationHelper;
 
-
+import java.util.ArrayList;
 import java.util.Objects;
 import java.util.concurrent.Executors;
 import java.util.function.Function;
-// import java.util.HashMap;
 
 /**
  * A fragment representing the Profile screen.
@@ -75,8 +73,6 @@ public class ProfileFragment extends Fragment {
                              ViewGroup container,
                              Bundle savedInstanceState) {
         super.onCreateView(inflater, container, savedInstanceState);
-
-
 
 
         binding = DataBindingUtil.inflate(inflater, R.layout.fragment_profile, container, false);
@@ -132,10 +128,7 @@ public class ProfileFragment extends Fragment {
         });
 
         // loading the emails for validation of uniqueness TODO : is this a good pattern
-        UserRepository ur = new UserRepository(requireActivity().getApplication());
-                Executors.newSingleThreadExecutor().execute(()->{
-                    profileViewModel.allEmails.postValue(ur.getAllEmailsSync());
-                });
+        loadEmailList();
 
         // Initialize profile fields from the currently observed user when available.
         userViewModel.userLiveData.observe(getViewLifecycleOwner(), user -> {
@@ -213,7 +206,11 @@ public class ProfileFragment extends Fragment {
         });
 
 
-        setupMenu();
+    }
+
+    private void loadEmailList() {
+        UserRepository ur = new UserRepository(requireActivity().getApplication()); // TODO this should be in the view model
+        Executors.newSingleThreadExecutor().execute(()-> profileViewModel.allEmails.postValue(ur.getAllEmailsSync()));
     }
 
     void back(){
@@ -349,7 +346,10 @@ public class ProfileFragment extends Fragment {
             return;
         }
 
-        if (profileViewModel.getAllEmails().contains(email)) {
+        ArrayList<String> emailsWithoutSelf = new ArrayList<>(profileViewModel.getAllEmails());
+        emailsWithoutSelf.remove(userViewModel.userLiveData.getValue().getEmail().toLowerCase());
+
+        if (emailsWithoutSelf.contains(email.toLowerCase())) {
             profileViewModel.setEmailError("Email already in use.");
             return;
         }
@@ -394,30 +394,10 @@ public class ProfileFragment extends Fragment {
 
             userViewModel.updateUser(user);
             profileViewModel.resetChanges();
+
+            //quick fix for out of date list of emails TODO make better.
+            loadEmailList();
         }
-    }
-
-    /*
-    * Setting the menu of the toolbar for the profile fragment
-    * This sets up the behavior of the up button
-    *
-    * */
-    private void setupMenu() {
-        MenuHost menuHost = requireActivity();
-
-        menuHost.addMenuProvider(new MenuProvider() {
-            @Override
-            public void onCreateMenu(@NonNull android.view.Menu menu, @NonNull android.view.MenuInflater menuInflater) {}
-
-            @Override
-            public boolean onMenuItemSelected(@NonNull android.view.MenuItem menuItem) {
-                if (menuItem.getItemId() == android.R.id.home) {
-                    attemptExit(() -> back());
-                    return true;
-                }
-                return false;
-            }
-        }, getViewLifecycleOwner());
     }
 
 

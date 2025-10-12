@@ -35,6 +35,9 @@ public class LabeledEditText extends LinearLayout {
     @ColorInt
     private int colorDisabled;
 
+    private int inputType = -1;
+
+
     // Constructors needed by android for custom views
 
     /**
@@ -89,7 +92,6 @@ public class LabeledEditText extends LinearLayout {
 
         boolean initialEditableState = false;
         String initialLabel = "";
-        int inputType = -1;
 
         if (attrs != null) {
             TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.LabeledEditText, 0, 0);
@@ -142,7 +144,7 @@ public class LabeledEditText extends LinearLayout {
             inputEditText.setClickable(true);
             inputEditText.setLongClickable(true);
             inputEditText.setCursorVisible(true);
-            inputEditText.setTextColor(colorEnabled);
+            inputEditText.setTextColor(resolveTextColor());
 
         } else {
             findViewById(R.id.edit_icon).setVisibility(GONE);
@@ -155,6 +157,10 @@ public class LabeledEditText extends LinearLayout {
             inputEditText.setCursorVisible(false);
             inputEditText.setTextColor(resolveTextColor());
 
+        }
+
+        if (inputType!=-1){ // TODO may need some cleaning up
+            findViewById(R.id.edit_icon).setVisibility(GONE);
         }
     }
 
