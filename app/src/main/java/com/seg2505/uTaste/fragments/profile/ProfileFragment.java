@@ -128,10 +128,7 @@ public class ProfileFragment extends Fragment {
         });
 
         // loading the emails for validation of uniqueness TODO : is this a good pattern
-        UserRepository ur = new UserRepository(requireActivity().getApplication());
-                Executors.newSingleThreadExecutor().execute(()->{
-                    profileViewModel.allEmails.postValue(ur.getAllEmailsSync());
-        });
+        loadEmailList();
 
         // Initialize profile fields from the currently observed user when available.
         userViewModel.userLiveData.observe(getViewLifecycleOwner(), user -> {
@@ -209,6 +206,11 @@ public class ProfileFragment extends Fragment {
         });
 
 
+    }
+
+    private void loadEmailList() {
+        UserRepository ur = new UserRepository(requireActivity().getApplication());
+        Executors.newSingleThreadExecutor().execute(()-> profileViewModel.allEmails.postValue(ur.getAllEmailsSync()));
     }
 
     void back(){
@@ -392,6 +394,9 @@ public class ProfileFragment extends Fragment {
 
             userViewModel.updateUser(user);
             profileViewModel.resetChanges();
+
+            //quick fix for out of date list of emails TODO make better.
+            loadEmailList();
         }
     }
 

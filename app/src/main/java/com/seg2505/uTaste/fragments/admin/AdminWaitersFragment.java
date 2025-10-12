@@ -61,8 +61,7 @@ public class AdminWaitersFragment extends Fragment implements WaiterAdapter.List
 
         vm.getWaiters().observe(getViewLifecycleOwner(), adapter::submitList);
 
-        UserRepository ur = new UserRepository(requireActivity().getApplication());
-        Executors.newSingleThreadExecutor().execute(()-> vm.allEmails.postValue(ur.getAllEmailsSync()));
+        loadEmailList();
     }
 
     /**
@@ -105,6 +104,9 @@ public class AdminWaitersFragment extends Fragment implements WaiterAdapter.List
 
                 vm.insert(u);
                 dlg.dismiss();
+
+                //quick fix for out of date list of emails TODO make better.
+                loadEmailList();
             });
         });
 
@@ -167,6 +169,8 @@ public class AdminWaitersFragment extends Fragment implements WaiterAdapter.List
 
                 vm.update(u);
                 dlg.dismiss();
+                //quick fix for out of date list of emails TODO make better.
+                loadEmailList();
 
             });
 
@@ -183,6 +187,12 @@ public class AdminWaitersFragment extends Fragment implements WaiterAdapter.List
         });
 
         dlg.show();
+    }
+
+    private void loadEmailList() {
+        UserRepository ur = new UserRepository(requireActivity().getApplication());
+        Executors.newSingleThreadExecutor().execute(()-> vm.allEmails.postValue(ur.getAllEmailsSync()));
+
     }
 
     /**
