@@ -190,7 +190,7 @@ public class AdminWaitersFragment extends Fragment implements WaiterAdapter.List
     }
 
     private void loadEmailList() {
-        UserRepository ur = new UserRepository(requireActivity().getApplication());
+        UserRepository ur = new UserRepository(requireActivity().getApplication()); // TODO this should be in the view model
         Executors.newSingleThreadExecutor().execute(()-> vm.allEmails.postValue(ur.getAllEmailsSync()));
 
     }

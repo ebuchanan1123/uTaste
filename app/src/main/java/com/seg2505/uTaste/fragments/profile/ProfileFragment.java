@@ -209,7 +209,7 @@ public class ProfileFragment extends Fragment {
     }
 
     private void loadEmailList() {
-        UserRepository ur = new UserRepository(requireActivity().getApplication());
+        UserRepository ur = new UserRepository(requireActivity().getApplication()); // TODO this should be in the view model
         Executors.newSingleThreadExecutor().execute(()-> profileViewModel.allEmails.postValue(ur.getAllEmailsSync()));
     }
 
