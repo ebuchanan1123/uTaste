@@ -9,7 +9,7 @@ skinparam swimlaneWidth 400
 skinparam defaultFontSize 11
 
 |#FFF0F5|User|
-|#FFF0F5|System|
+|#F0F0F0|System|
 
 start
 
