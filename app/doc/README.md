@@ -1,6 +1,55 @@
 # uTaste : Developer README
+**Project:** SEG2505
+**Team:** 18  
+**Deliverable:** 1
+**Authors(GitHub ID):** Amelie Jehanne Lanto(jehanne-lanto); Evan Buchanan(ebuchanan1123); Mathys Bertin(MrFlamesJr Voxel); Nassim Belkhir(CatMan2727)
 
 This document gives a concise overview of the app's code, the main design decisions, where to find things in the repository, and practical steps for adding features or making changes.
+uTaste is an Android app (Java) for a gastronomic restaurant. Multiple users share one device and sign in with one of three roles: Administrator, Chef, or Waiter.
+This document gives a concise overview of the app's code, the main design decisions, where to find things in the repository, and practical steps for adding features or making changes.
+
+
+## Build Instructions
+
+### Steps
+1. Clone: `git clone [url]`
+2. Open in Android Studio
+3. Sync Gradle
+4. Build → Make Project
+5. Run on emulator/device
+
+
+## Validation Scenario
+
+### Test 1: Admin Login & Waiter Creation
+1. Launch app
+2. Login as admin (admin@utaste.com / admin-pwd)
+3. Manage waiters
+4. Click "Create Waiter"
+5. Enter: Waiter / Wait / waiter@utaste.com
+6. Verify waiter appears in list
+7. Log out 
+8. Login as the waiter created with the default password (waiter@utaste.com / waiter-pwd)
+
+### Test 2: Password Change
+1. Login as admin
+2. Navigate to profile
+3. Click "Change Password"
+4. Enter old/new password
+5. Logout and login with new password
+
+### Test 3: Chef and Waiter login
+1. Launch app
+2. Login as chef (chef@utaste.com / chef-pwd) or waiter (waiter@utaste.com / waiter-pwd)
+3. Home pages
+4. Lists available features (non-active)
+5. Logout
+
+
+## Known Limitations
+
+**Scope:** This deliverable focuses on user authentication and waiter management only. Recipe management (Chef), nutritional information, and sales tracking (Waiter) will be implemented in the future.
+
 
 ## Project layout
 
