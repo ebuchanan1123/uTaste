@@ -22,14 +22,14 @@ This document gives a concise overview of the app's code, the main design decisi
 ## Validation Scenario
 
 ### Test 1: Admin Login & Waiter Creation
-1. Launch app
-2. Login as admin (admin@utaste.com / admin-pwd)
+1. Launch 
+2. Login as admin (admin@utaste.com / admin_pwd)
 3. Manage waiters
 4. Click "Create Waiter"
 5. Enter: Waiter / Wait / waiter@utaste.com
 6. Verify waiter appears in list
 7. Log out 
-8. Login as the waiter created with the default password (waiter@utaste.com / waiter-pwd)
+8. Login as the waiter created with the default password (waiter@utaste.com / waiter_pwd)
 
 ### Test 2: Password Change
 1. Login as admin
@@ -40,7 +40,7 @@ This document gives a concise overview of the app's code, the main design decisi
 
 ### Test 3: Chef and Waiter login
 1. Launch app
-2. Login as chef (chef@utaste.com / chef-pwd) or waiter (waiter@utaste.com / waiter-pwd)
+2. Login as chef (chef@utaste.com / chef_pwd) or waiter (waiter@utaste.com / waiter_pwd)
 3. Home pages
 4. Lists available features (non-active)
 5. Logout
