@@ -8,7 +8,11 @@
     <fragment
         android:id="@+id/chefFragment"
         android:name="com.seg2505.uTaste.fragments.chef.ChefFragment"
-        android:label="Home" />
+        android:label="Home">
+        <action
+            android:id="@+id/action_chefFragment_to_recipesFragment"
+            app:destination="@id/recipesFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/profileFragment"
@@ -20,6 +24,11 @@
         android:name="com.seg2505.uTaste.fragments.profile.ChangePasswordFragment"
         android:label="@string/change_password"
         tools:layout="@layout/fragment_change_password" />
+
+    <fragment
+        android:id="@+id/recipesFragment"
+        android:name="com.seg2505.uTaste.fragments.chef.RecipesFragment"
+        android:label="My Recipes" />
 
     <action
         android:id="@+id/action_global_profileFragment"

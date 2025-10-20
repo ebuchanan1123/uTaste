@@ -22,6 +22,8 @@
     <color name="accent_pink">#FF80AB</color>
     <color name="accent_pink_2">#FF4A87</color>
     <color name="accent_purple">#A940FF</color>
+    <color name="purple_dim">#947018C2</color>
+    <color name="purple_dim2">#2E7B43CA</color>
     <color name="light">#707070</color>
     <color name="card_bg">#74584259</color>
     <color name="card_accent_bg">#FF4081</color>

@@ -8,6 +8,7 @@ import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.fragment.NavHostFragment;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -51,7 +52,7 @@ public class ChefFragment extends Fragment {
 
         // My Recipes
         binding.cardRecipes.setOnClickListener(v ->
-                Toast.makeText(requireContext(), "My Recipes - Not Implemented Yet!", Toast.LENGTH_SHORT).show()
+                NavHostFragment.findNavController(this).navigate(R.id.action_chefFragment_to_recipesFragment)
         );
 
         // Add Recipe
