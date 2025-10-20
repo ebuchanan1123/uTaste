@@ -159,9 +159,6 @@ public class LabeledEditText extends LinearLayout {
 
         }
 
-        if (inputType!=-1){ // TODO may need some cleaning up
-            findViewById(R.id.edit_icon).setVisibility(GONE);
-        }
     }
 
     private boolean hasError() {
