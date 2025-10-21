@@ -5,6 +5,7 @@ import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
 import java.util.Date;
+import java.util.Random;
 
 @Entity(tableName = "recipe")
 public class Recipe {
@@ -95,4 +96,11 @@ public class Recipe {
     public void setLastModified(Date lastModified) {
         this.lastModified = lastModified;
     }
+
+    public float getRatingAverage5Stars() {
+
+        // TODO: Implement actual rating calculation
+        return 3;
+    }
+    
 }

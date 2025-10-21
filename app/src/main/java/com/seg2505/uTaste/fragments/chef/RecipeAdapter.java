@@ -16,6 +16,7 @@ import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.RatingBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -73,6 +74,8 @@ public class RecipeAdapter extends ListAdapter<Recipe, RecipeAdapter.RecipeViewH
         holder.recipeName.setText(recipe.getName());
         holder.recipeDescription.setText(recipe.getDescription());
         holder.recipeIngredients.setText(recipe.getIngredients());
+        holder.ratingBar.setRating(recipe.getRatingAverage5Stars());
+
 
         if (recipe.getImageResId() != 0) {
             holder.recipeImage.setImageResource(recipe.getImageResId());
@@ -108,11 +111,6 @@ public class RecipeAdapter extends ListAdapter<Recipe, RecipeAdapter.RecipeViewH
 
         holder.openBtn.setOnClickListener(v -> openRecipe(v, recipe));
 
-        // so you can scroll the rating (it didnt work because of the scrolling of the list...)
-        holder.ratingsScrollView.setOnTouchListener((v, event) -> {
-            v.getParent().requestDisallowInterceptTouchEvent(true);
-            return false;
-        });
     }
 
     private void openRecipe(View v, Recipe recipe) {
@@ -197,7 +195,7 @@ public class RecipeAdapter extends ListAdapter<Recipe, RecipeAdapter.RecipeViewH
         LinearLayout expandableLayout;
         ImageButton expandButton;
         Button openBtn;
-        NestedScrollView ratingsScrollView;
+        RatingBar ratingBar;
 
         public RecipeViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -210,7 +208,7 @@ public class RecipeAdapter extends ListAdapter<Recipe, RecipeAdapter.RecipeViewH
             openBtn = itemView.findViewById(R.id.open_btn);
             createdAt = itemView.findViewById(R.id.tv_created_at);
             lastModified = itemView.findViewById(R.id.tv_last_modified);
-            ratingsScrollView = itemView.findViewById(R.id.ratings_scroll_view);
+            ratingBar = itemView.findViewById(R.id.rating_bar);
         }
     }
 }

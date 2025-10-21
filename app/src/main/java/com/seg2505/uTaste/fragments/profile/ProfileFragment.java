@@ -22,8 +22,6 @@ import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.view.MenuHost;
-import androidx.core.view.MenuProvider;
 import androidx.databinding.DataBindingUtil;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.MutableLiveData;
@@ -100,13 +98,13 @@ public class ProfileFragment extends Fragment {
 
                 int currentPfp = profileViewModel.profilePicture.getValue() != null && profileViewModel.profilePicture.getValue() != 0
                         ? profileViewModel.profilePicture.getValue()
-                        : user.getPfpResId();
+                        : user.getPfpResIdSafe();
 
                 int next = UserHelpers.getNextPfp(currentPfp, user.getRole());
 
                 profileViewModel.profilePicture.setValue(next);
 
-                boolean changed = (next != user.getPfpResId());
+                boolean changed = (next != user.getPfpResIdSafe());
                 profileViewModel.setChangedAt(PROFILE_PICTURE_INDEX, changed);
 
                 binding.profileImage.setImageResource(next); // TODO this is here since we dont use @{} for the pfp (which is probably fine)
@@ -136,7 +134,7 @@ public class ProfileFragment extends Fragment {
                 // Use profile picture from view model if it exists, otherwise use user's picture
                 int displayPfp = profileViewModel.profilePicture.getValue() != null && profileViewModel.profilePicture.getValue() != 0
                     ? profileViewModel.profilePicture.getValue()
-                    : user.getPfpResId();
+                    : user.getPfpResIdSafe();
                 binding.profileImage.setImageResource(displayPfp);
 
                 // only set them if empty which is only when the fragment is created for the first time
@@ -150,7 +148,7 @@ public class ProfileFragment extends Fragment {
                     profileViewModel.email.setValue(user.getEmail());
                 }
                 if (profileViewModel.profilePicture.getValue() == null || profileViewModel.profilePicture.getValue() == 0) {
-                    profileViewModel.profilePicture.setValue(user.getPfpResId());
+                    profileViewModel.profilePicture.setValue(user.getPfpResIdSafe());
                 }
             }
         });
@@ -272,11 +270,11 @@ public class ProfileFragment extends Fragment {
             profileViewModel.firstName.setValue(user.getFirstName());
             profileViewModel.lastName.setValue(user.getLastName());
             profileViewModel.email.setValue(user.getEmail());
-            profileViewModel.profilePicture.setValue(user.getPfpResId());
+            profileViewModel.profilePicture.setValue(user.getPfpResIdSafe());
             profileViewModel.resetChanges();
 
             // Update the UI to show the original profile picture
-            binding.profileImage.setImageResource(user.getPfpResId()); // TODO this is here since we dont use @{} for the pfp
+            binding.profileImage.setImageResource(user.getPfpResIdSafe()); // TODO this is here since we dont use @{} for the pfp
         }
 
     }

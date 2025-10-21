@@ -8,7 +8,6 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
@@ -24,8 +23,12 @@ import androidx.navigation.ui.NavigationUI;
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.data.UserViewModel;
 import com.seg2505.uTaste.databinding.ActivityLoggedInBaseBinding;
-import com.seg2505.uTaste.fragments.profile.ProfileFragment;
 import com.seg2505.uTaste.utils.UserLaunchNavigationHelper;
+
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+
 
 /**
  * Base class for activities that require a logged in user
@@ -35,15 +38,13 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
     protected UserViewModel userViewModel;
     protected VB binding;
     private ActivityLoggedInBaseBinding baseBinding;
-
-    protected NavController navController;
-    private NavHostFragment navHostFragment;
     private AppBarConfiguration appBarConfiguration;
-
 
     private static final String KEY_USER_ID = "key_user_id";
     private int currentUserId = -1; // Add a field to store the userId
 
+    protected NavController navController;
+    protected NavHostFragment navHostFragment;
     /**
      * The subclasses will provide their binding inflater (their layout)
      * */
@@ -88,12 +89,23 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
 
         userViewModel.userLiveData.observe(this, user -> {
             if (user != null) {
-                baseBinding.profileImage.setImageResource(user.getPfpResId());
+                baseBinding.profileImage.setImageResource(user.getPfpResIdSafe());
                 baseBinding.tvName.setText((user.getFullName()));
             }
         });
 
+
     }
+
+    protected void setupNavigation(){
+        navHostFragment = (NavHostFragment)
+                getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
+        if (navHostFragment != null) {
+            navController = navHostFragment.getNavController();
+        }else Log.e("BaseActivity_TAG", "setupNavigation: navHostFragment is null");
+
+    }
+
 
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
@@ -136,6 +148,15 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
 
 
             navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
+                Set<Integer> homeFragments = new HashSet<>(Arrays.asList(
+                        R.id.adminFragment,
+                        R.id.chefFragment,
+                        R.id.waiterFragment
+                ));
+
+                boolean isHomeFragment = homeFragments.contains(destination.getId());
+                baseBinding.profileImageContainerBtn.setVisibility(isHomeFragment ? View.VISIBLE : View.GONE);
+                baseBinding.tvName.setVisibility(isHomeFragment ? View.VISIBLE : View.GONE);
                 baseBinding.profileImageContainerBtn.setEnabled(destination.getId() != R.id.profileFragment);
             });
 
@@ -150,14 +171,14 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
     /**
      * Sets up navController.
      * */
-    protected void setupNavigation(){
-        navHostFragment = (NavHostFragment)
-                getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
-        if (navHostFragment != null) {
-            navController = navHostFragment.getNavController();
-        }else Log.e("LoggedInActivity_TAG", "setupNavigation: navHostFragment is null");
-
-    }
+//    protected void setupNavigation(){
+//        navHostFragment = (NavHostFragment)
+//                getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
+//        if (navHostFragment != null) {
+//            navController = navHostFragment.getNavController();
+//        }else Log.e("LoggedInActivity_TAG", "setupNavigation: navHostFragment is null");
+//
+//    }
 
     /**
      * Shows a confirmation dialog before logging out the user.

@@ -7,8 +7,7 @@ import androidx.annotation.DrawableRes;
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.Role;
 import com.seg2505.uTaste.data.User;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+
 /**
  * Helper methods related to User objects.
  * These helper methods could well be inside of User but keeps classes smaller and more focused.

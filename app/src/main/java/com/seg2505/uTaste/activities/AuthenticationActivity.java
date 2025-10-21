@@ -21,6 +21,7 @@ import com.seg2505.uTaste.data.AppDatabase;
 import com.seg2505.uTaste.data.User;
 import com.seg2505.uTaste.utils.Security;
 
+import java.util.List;
 import java.util.concurrent.Executors;
 
 import com.seg2505.uTaste.utils.UserLaunchNavigationHelper;
@@ -55,6 +56,30 @@ public class AuthenticationActivity extends BaseActivity {
         );
 
 
+    }
+
+    @Override
+    protected void onDebug() {
+        Executors.newSingleThreadExecutor().execute(() -> {
+            AppDatabase db = AppDatabase.getDatabase(this);
+            List<User> users = db.userDao().getAllUsers();
+
+            runOnUiThread(() -> {
+                AlertDialog.Builder builder = new AlertDialog.Builder(this);
+                builder.setTitle("DEBUG: Choose a user to login");
+
+                String[] userItems = new String[users.size()];
+                for (int i = 0; i < users.size(); i++) {
+                    userItems[i] = users.get(i).getRole() +" : "+ users.get(i).getFullName();
+                }
+
+                builder.setItems(userItems, (dialog, which) -> {
+                    login(users.get(which));
+                });
+
+                builder.show();
+            });
+        });
     }
 
     /**

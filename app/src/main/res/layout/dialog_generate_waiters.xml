@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:id="@+id/tv_generate_waiters_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="How many random waiters to generate?"
+        android:textAppearance="?attr/textAppearanceBody1"
+        android:paddingBottom="8dp" />
+
+    <EditText
+        android:id="@+id/et_waiter_count"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="number"
+        android:text="5"
+        android:hint="e.g. 5" />
+
+    <TextView
+        android:id="@+id/tv_generate_waiters_note"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Generated accounts will have valid emails form their firts and last name."
+        android:textAppearance="?attr/textAppearanceCaption"
+        android:paddingTop="8dp" />
+
+</LinearLayout>
