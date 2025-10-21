@@ -10,8 +10,8 @@
         android:name="com.seg2505.uTaste.fragments.chef.ChefFragment"
         android:label="Home">
         <action
-            android:id="@+id/action_chefFragment_to_recipesFragment"
-            app:destination="@id/recipesFragment" />
+            android:id="@+id/action_chefFragment_to_RecipesListFragment"
+            app:destination="@id/RecipesListFragment" />
     </fragment>
 
     <fragment
@@ -26,9 +26,22 @@
         tools:layout="@layout/fragment_change_password" />
 
     <fragment
-        android:id="@+id/recipesFragment"
-        android:name="com.seg2505.uTaste.fragments.chef.RecipesFragment"
-        android:label="My Recipes" />
+        android:id="@+id/RecipesListFragment"
+        android:name="com.seg2505.uTaste.fragments.chef.RecipesListFragment"
+        android:label="My Recipes">
+        <action
+            android:id="@+id/action_RecipesListFragment_to_recipeDetailsFragment"
+            app:destination="@id/recipeDetailsFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/recipeDetailsFragment"
+        android:name="com.seg2505.uTaste.fragments.chef.RecipeDetailsFragment"
+        android:label="Recipe Details">
+        <argument
+            android:name="recipeId"
+            app:argType="integer" />
+    </fragment>
 
     <action
         android:id="@+id/action_global_profileFragment"

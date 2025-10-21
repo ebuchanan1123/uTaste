@@ -34,13 +34,33 @@
                     android:layout_marginEnd="8dp"
                     android:textAppearance="@style/TextAppearance.MaterialComponents.Headline6" />
 
-                <TextView
-                    android:id="@+id/text_view_recipe_description"
-                    tools:text="description"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:textAppearance="@style/TextAppearance.MaterialComponents.Body2" />
+
+                <LinearLayout
+                    android:layout_height="match_parent"
+                    android:layout_width="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingVertical="6dp">
+
+<!--                    <View-->
+<!--                        android:id="@+id/divider3"-->
+<!--                        android:layout_width="4dp"-->
+<!--                        android:layout_marginStart="0dp"-->
+<!--                        android:layout_height="match_parent"-->
+<!--                        android:background="@color/secondary" />-->
+
+                    <TextView
+                        android:id="@+id/text_view_recipe_description"
+                        tools:text="description blah blah blah blah blah blah ra ta ta ta atat ata ata atazzzzzz"
+                        android:layout_gravity="center_vertical"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="2"
+                        android:layout_marginStart="6dp"
+                        android:layout_marginEnd="15dp"
+                        android:textAppearance="@style/TextAppearance.MaterialComponents.Body2" />
+                </LinearLayout>
+
             </LinearLayout>
 
             <LinearLayout
@@ -50,15 +70,22 @@
                 android:layout_gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <ImageButton
-                    android:id="@+id/button_edit"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:scaleType="fitCenter"
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/open_btn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:layout_marginEnd="20dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:src="@drawable/edit"
-                    app:tint="@color/text_contrast_inverted" />
+                    android:elevation="6dp"
+                    android:paddingBottom="10dp"
+                    android:fontFamily="@font/alata"
+                    android:text="Open"
+                    android:textColor="@color/text_contrast_inverted"
+                    android:textSize="16sp"
+                    app:cornerRadius="8dp"
+                    app:backgroundTint="@color/purple_dim2"
+                 />
+
 
                 <ImageButton
                     android:id="@+id/button_expand"
@@ -68,7 +95,9 @@
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:scaleType="fitCenter"
                     android:rotation="180"
+                    android:layout_gravity="center"
                     android:src="@drawable/expand_arrow"/>
+
 
 
             </LinearLayout>
@@ -81,7 +110,6 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
 
-
             >
 
             <TextView
@@ -91,13 +119,213 @@
                 android:layout_marginTop="8dp"
                 tools:text="ingredients" />
 
-            <ImageView
-                android:id="@+id/image_view_recipe_image"
+
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
-                android:layout_margin="20dp"
-                android:layout_height="140dp"
-                android:layout_marginTop="8dp"
-                android:src="@drawable/chicken" />
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingVertical="30dp">
+
+                <ImageView
+                    android:id="@+id/image_view_recipe_image"
+                    android:layout_width="140dp"
+                    android:layout_height="140dp"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/chicken"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@+id/ratings_scroll_view"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <!--Ratings TODO : actually implement this-->
+                <androidx.core.widget.NestedScrollView
+                    android:id="@+id/ratings_scroll_view"
+                    android:layout_width="wrap_content"
+                    android:layout_height="140dp"
+                    android:paddingVertical="10dp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent">
+
+                    <LinearLayout
+                        android:id="@+id/ratings_container"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <RatingBar
+                            style="@style/Widget.AppCompat.RatingBar.Indicator"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:isIndicator="true"
+                            android:numStars="5"
+                            android:rating="4.5"
+                            android:scaleX=".7"
+                            android:scaleY=".7" />
+
+                        <RatingBar
+                            style="@style/Widget.AppCompat.RatingBar.Indicator"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:isIndicator="true"
+                            android:numStars="5"
+                            android:rating="1.5"
+                            android:scaleX=".7"
+                            android:scaleY=".7" />
+
+                        <RatingBar
+                            style="@style/Widget.AppCompat.RatingBar.Indicator"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:isIndicator="true"
+                            android:numStars="5"
+                            android:rating="3"
+                            android:scaleX=".7"
+                            android:scaleY=".7" />
+
+                        <RatingBar
+                            style="@style/Widget.AppCompat.RatingBar.Indicator"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:isIndicator="true"
+                            android:numStars="5"
+                            android:rating="4.5"
+                            android:scaleX=".7"
+                            android:scaleY=".7" />
+
+                        <RatingBar
+                            style="@style/Widget.AppCompat.RatingBar.Indicator"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:isIndicator="true"
+                            android:numStars="5"
+                            android:rating="1"
+                            android:scaleX=".7"
+                            android:scaleY=".7" />
+
+                        <RatingBar
+                            style="@style/Widget.AppCompat.RatingBar.Indicator"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:isIndicator="true"
+                            android:numStars="5"
+                            android:rating="2"
+                            android:scaleX=".7"
+                            android:scaleY=".7" />
+
+                        <RatingBar
+                            style="@style/Widget.AppCompat.RatingBar.Indicator"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:isIndicator="true"
+                            android:numStars="5"
+                            android:rating="1.5"
+                            android:scaleX=".7"
+                            android:scaleY=".7" />
+
+                        <RatingBar
+                            style="@style/Widget.AppCompat.RatingBar.Indicator"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:isIndicator="true"
+                            android:numStars="5"
+                            android:rating="3"
+                            android:scaleX=".7"
+                            android:scaleY=".7" />
+
+                        <RatingBar
+                            style="@style/Widget.AppCompat.RatingBar.Indicator"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:isIndicator="true"
+                            android:numStars="5"
+                            android:rating="3"
+                            android:scaleX=".7"
+                            android:scaleY=".7" />
+
+                        <RatingBar
+                            style="@style/Widget.AppCompat.RatingBar.Indicator"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:isIndicator="true"
+                            android:numStars="5"
+                            android:rating="3.5"
+                            android:scaleX=".7"
+                            android:scaleY=".7" />
+
+
+                    </LinearLayout>
+                </androidx.core.widget.NestedScrollView>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="16dp">
+
+                <TextView
+                    android:id="@+id/tv_last_modified_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="10dp"
+                    android:fontFamily="@font/anuphan_bold"
+                    android:text="Last modified"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    app:layout_constraintEnd_toStartOf="@+id/divider2"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <TextView
+                    android:id="@+id/tv_last_modified"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/anuphan"
+                    tools:text="Oct 18, 2025"
+                    android:textSize="13sp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="@+id/tv_last_modified_label"
+                    app:layout_constraintTop_toBottomOf="@+id/tv_last_modified_label" />
+
+                <View
+                    android:id="@+id/divider2"
+                    android:layout_width="1dp"
+                    android:layout_height="0dp"
+                    android:layout_marginVertical="2dp"
+                    android:background="@color/secondary"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintVertical_bias="1.0" />
+
+                <TextView
+                    android:id="@+id/tv_created_at_label"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:fontFamily="@font/anuphan_bold"
+                    android:text="Created"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    app:layout_constraintBottom_toTopOf="@+id/tv_created_at"
+                    app:layout_constraintStart_toEndOf="@+id/divider2"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <TextView
+                    android:id="@+id/tv_created_at"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/anuphan"
+                    tools:text="Oct 12, 2025"
+                    android:textSize="13sp"
+                    app:layout_constraintStart_toStartOf="@+id/tv_created_at_label"
+                    app:layout_constraintTop_toBottomOf="@+id/tv_created_at_label" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
 
         </LinearLayout>
 

@@ -1,11 +1,18 @@
 package com.seg2505.uTaste.fragments.chef;
 
+import static com.seg2505.uTaste.utils.MiscUtils.formatDate;
+
+import android.animation.ValueAnimator;
+import android.annotation.SuppressLint;
 import android.content.Context;
+import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.AccelerateDecelerateInterpolator;
 import android.view.animation.BounceInterpolator;
+import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -14,25 +21,44 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.core.widget.NestedScrollView;
+import androidx.navigation.Navigation;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
-import androidx.transition.AutoTransition;
-import androidx.transition.TransitionManager;
 
 import com.google.android.material.card.MaterialCardView;
 import com.seg2505.uTaste.R;
-import com.seg2505.uTaste.models.Recipe;
+import com.seg2505.uTaste.data.Recipe;
 
-import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 
-public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeViewHolder> {
+public class RecipeAdapter extends ListAdapter<Recipe, RecipeAdapter.RecipeViewHolder> {
 
-    private Context context;
-    private ArrayList<Recipe> recipes;
+    private final Context context;
+    private final Set<Integer> expandedRecipeIds = new HashSet<>(); // since i dont care if its not persistent
 
-    public RecipeAdapter(Context context, ArrayList<Recipe> recipes) {
+    public RecipeAdapter(Context context) {
+        super(DIFF_CALLBACK);
         this.context = context;
-        this.recipes = recipes;
     }
+
+
+    // good for performance
+    private static final DiffUtil.ItemCallback<Recipe> DIFF_CALLBACK = new DiffUtil.ItemCallback<Recipe>() {
+        @Override
+        public boolean areItemsTheSame(@NonNull Recipe oldItem, @NonNull Recipe newItem) {
+            return oldItem.getId() == newItem.getId();
+        }
+
+        @Override
+        public boolean areContentsTheSame(@NonNull Recipe oldItem, @NonNull Recipe newItem) {
+            return oldItem.getName().equals(newItem.getName()) &&
+                   oldItem.getDescription().equals(newItem.getDescription()) &&
+                   oldItem.getIngredients().equals(newItem.getIngredients());
+        }
+    };
 
     @NonNull
     @Override
@@ -43,77 +69,135 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
 
     @Override
     public void onBindViewHolder(@NonNull RecipeViewHolder holder, int position) {
-        Recipe recipe = recipes.get(position);
+        Recipe recipe = getItem(position);
         holder.recipeName.setText(recipe.getName());
         holder.recipeDescription.setText(recipe.getDescription());
         holder.recipeIngredients.setText(recipe.getIngredients());
 
         if (recipe.getImageResId() != 0) {
             holder.recipeImage.setImageResource(recipe.getImageResId());
+        } else {
+            holder.recipeImage.setImageResource(R.drawable.chicken); // default image TODO: have a better default
         }
 
-        boolean isExpanded = recipe.isExpanded();
+        holder.createdAt.setText(formatDate(recipe.getCreatedAt()));
+        holder.lastModified.setText(formatDate(recipe.getLastModified()));
+
+        // init styling
+        boolean isExpanded = expandedRecipeIds.contains(recipe.getId());
         holder.expandableLayout.setVisibility(isExpanded ? View.VISIBLE : View.GONE);
-        holder.expandButton.setRotation(isExpanded ? 180f : 0f);
+        holder.expandButton.setRotation(isExpanded ? 0f : 180f);
 
         MaterialCardView cardView = (MaterialCardView) holder.itemView;
-        // init styling
+
         if (isExpanded) {
             cardView.setStrokeColor(ContextCompat.getColor(context, R.color.primary));
+            holder.recipeDescription.setMaxLines(Integer.MAX_VALUE);
+            holder.recipeDescription.setEllipsize(null);
 
         } else {
             cardView.setStrokeColor(ContextCompat.getColor(context, R.color.purple_dim));
+            holder.recipeDescription.setMaxLines(2);
+            holder.recipeDescription.setEllipsize(TextUtils.TruncateAt.END);
 
         }
-        
-        cardView.setOnClickListener(v -> handleExpandClick(holder, recipe, cardView));
-        holder.expandButton.setOnClickListener(v -> handleExpandClick(holder, recipe, cardView));
 
-        holder.editButton.setOnClickListener(v -> {
-            Toast.makeText(context, "Edit button clicked for " + recipe.getName(), Toast.LENGTH_SHORT).show();
+        View.OnClickListener expandClickListener = v -> handleExpandClick(holder, recipe, cardView);
+        cardView.setOnClickListener(expandClickListener);
+        holder.expandButton.setOnClickListener(expandClickListener);
+
+        holder.openBtn.setOnClickListener(v -> openRecipe(v, recipe));
+
+        // so you can scroll the rating (it didnt work because of the scrolling of the list...)
+        holder.ratingsScrollView.setOnTouchListener((v, event) -> {
+            v.getParent().requestDisallowInterceptTouchEvent(true);
+            return false;
         });
     }
 
-    private void handleExpandClick(@NonNull RecipeViewHolder holder, Recipe recipe, MaterialCardView cardView) {
-        boolean wasExpanded = recipe.isExpanded();
-        recipe.setExpanded(!wasExpanded);
+    private void openRecipe(View v, Recipe recipe) {
+        Bundle bundle = new Bundle();
+        bundle.putInt("recipeId", recipe.getId());
+        Navigation.findNavController(v).navigate(R.id.action_RecipesListFragment_to_recipeDetailsFragment, bundle);
+    }
 
-        // updating styling
-        if (recipe.isExpanded()) {
+    private void handleExpandClick(@NonNull RecipeViewHolder holder, Recipe recipe, MaterialCardView cardView) {
+        boolean isExpanded = expandedRecipeIds.contains(recipe.getId());
+        if (isExpanded) {
+            expandedRecipeIds.remove(recipe.getId());
+        } else {
+            expandedRecipeIds.add(recipe.getId());
+        }
+        boolean nowExpanded = !isExpanded;
+
+
+        // updating styling TODO: this doesnt work reliably (some times its not ellipsized even tho its collapsed)
+        if (nowExpanded) {
             cardView.setStrokeColor(ContextCompat.getColor(context, R.color.primary));
+            holder.recipeDescription.setMaxLines(Integer.MAX_VALUE);
+            holder.recipeDescription.setEllipsize(null);
         } else {
             cardView.setStrokeColor(ContextCompat.getColor(context, R.color.purple_dim));
+            holder.recipeDescription.setMaxLines(2);
+            holder.recipeDescription.setEllipsize(TextUtils.TruncateAt.END);
         }
 
 
         // Animate the button rotation
         holder.expandButton.animate()
-                .rotation(wasExpanded ? 0f : 180f)
+                .rotation(nowExpanded ? 0f : 180f)
                 .setInterpolator(new BounceInterpolator())
-                .setDuration(800)
+                .setDuration(500)
                 .start();
 
         // Animate the layout changes
-        AutoTransition transition = new AutoTransition();
-        transition.setDuration(150);
-        transition.setInterpolator(new AccelerateDecelerateInterpolator());
-        TransitionManager.beginDelayedTransition((ViewGroup) holder.itemView.getParent(), transition);
-
-        holder.expandableLayout.setVisibility(recipe.isExpanded() ? View.VISIBLE : View.GONE);
+        if (nowExpanded) {
+            expandView(holder.expandableLayout);
+        } else {
+            collapseView(holder.expandableLayout);
+        }
     }
 
+    private void expandView(final View view) {
+        view.measure(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        final int targetHeight = view.getMeasuredHeight();
 
-    @Override
-    public int getItemCount() {
-        return recipes.size();
+        view.getLayoutParams().height = 0;
+        view.setVisibility(View.VISIBLE);
+        ValueAnimator va = ValueAnimator.ofInt(0, targetHeight);
+        va.addUpdateListener(animation -> {
+            view.getLayoutParams().height = (Integer) animation.getAnimatedValue();
+            view.requestLayout();
+        });
+        va.setInterpolator(new AccelerateDecelerateInterpolator());
+        va.setDuration(500);
+        va.start();
+    }
+
+    private void collapseView(final View view) {
+        final int initialHeight = view.getMeasuredHeight();
+
+        ValueAnimator va = ValueAnimator.ofInt(initialHeight, 0);
+        va.addUpdateListener(animation -> {
+            view.getLayoutParams().height = (Integer) animation.getAnimatedValue();
+            view.requestLayout();
+            if ((Integer) animation.getAnimatedValue() == 0) {
+                view.setVisibility(View.GONE);
+            }
+        });
+        va.setInterpolator(new AccelerateDecelerateInterpolator());
+        va.setDuration(500);
+        va.start();
     }
 
     public class RecipeViewHolder extends RecyclerView.ViewHolder {
 
-        TextView recipeName, recipeDescription, recipeIngredients;
+        TextView recipeName, recipeDescription, recipeIngredients, createdAt, lastModified;
         ImageView recipeImage;
         LinearLayout expandableLayout;
-        ImageButton expandButton, editButton;
+        ImageButton expandButton;
+        Button openBtn;
+        NestedScrollView ratingsScrollView;
 
         public RecipeViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -123,7 +207,10 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
             recipeImage = itemView.findViewById(R.id.image_view_recipe_image);
             expandableLayout = itemView.findViewById(R.id.expandable_layout);
             expandButton = itemView.findViewById(R.id.button_expand);
-            editButton = itemView.findViewById(R.id.button_edit);
+            openBtn = itemView.findViewById(R.id.open_btn);
+            createdAt = itemView.findViewById(R.id.tv_created_at);
+            lastModified = itemView.findViewById(R.id.tv_last_modified);
+            ratingsScrollView = itemView.findViewById(R.id.ratings_scroll_view);
         }
     }
 }

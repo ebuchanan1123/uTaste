@@ -14,7 +14,7 @@ import androidx.room.TypeConverters;
  * <a href="https://developer.android.com/training/data-storage/room">reference</a>
  *
  */
-@Database(entities = {User.class}, version = 1)
+@Database(entities = {User.class, Recipe.class}, version = 1)
 @TypeConverters({Converters.class}) // For date and role
 public abstract class AppDatabase extends RoomDatabase {
 
@@ -22,6 +22,7 @@ public abstract class AppDatabase extends RoomDatabase {
 
     // DAOs
     public abstract UserDao userDao();
+    public abstract RecipeDao recipeDao();
     public static final java.util.concurrent.ExecutorService databaseWriteExecutor =
             java.util.concurrent.Executors.newSingleThreadExecutor();
 
@@ -55,4 +56,3 @@ public abstract class AppDatabase extends RoomDatabase {
         INSTANCE = null;
     }
 }
-
