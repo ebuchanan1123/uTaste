@@ -41,12 +41,13 @@
                     android:orientation="horizontal"
                     android:paddingVertical="6dp">
 
-<!--                    <View-->
-<!--                        android:id="@+id/divider3"-->
-<!--                        android:layout_width="4dp"-->
-<!--                        android:layout_marginStart="0dp"-->
-<!--                        android:layout_height="match_parent"-->
-<!--                        android:background="@color/secondary" />-->
+                    <!-- TODO im not sure about this one (waiting on feedback)-->
+<!--                <View-->
+<!--                    android:id="@+id/divider3"-->
+<!--                    android:layout_width="4dp"-->
+<!--                    android:layout_marginStart="0dp"-->
+<!--                    android:layout_height="match_parent"-->
+<!--                    android:background="@color/secondary" />-->
 
                     <TextView
                         android:id="@+id/text_view_recipe_description"
@@ -108,9 +109,7 @@
             android:id="@+id/expandable_layout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-
-            >
+            android:orientation="vertical">
 
             <TextView
                 android:id="@+id/text_view_recipe_ingredients"

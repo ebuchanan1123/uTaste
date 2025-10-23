@@ -17,6 +17,9 @@ public class RecipeViewModel extends AndroidViewModel {
 
     private final RecipeRepository recipeRepository;
     private final LiveData<List<Recipe>> allRecipes;
+
+    /*doCreateNewRecipeAction is used to run the proper logic to navigate
+     to the recipe details fragment when creating a recipe form the home page.*/
     private final MutableLiveData<Boolean> doCreateNewRecipeAction = new MutableLiveData<>(false);
 
     public RecipeViewModel(@NonNull Application application) {

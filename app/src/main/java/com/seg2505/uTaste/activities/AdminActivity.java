@@ -33,7 +33,6 @@ public class AdminActivity extends LoggedInActivity<ActivityAdminBinding> {
     @Override
     protected void onDebug() {
 
-        // Inflate custom dialog view
         View dialogView = LayoutInflater.from(this).inflate(
                 com.seg2505.uTaste.R.layout.dialog_generate_waiters, null);
 
@@ -42,49 +41,51 @@ public class AdminActivity extends LoggedInActivity<ActivityAdminBinding> {
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("Generate Waiters")
                 .setView(dialogView)
-                .setPositiveButton("Go", (d, which) -> {
-                    String txt = etCount.getText() == null ? "" : etCount.getText().toString().trim();
-                    int count = 0;
-                    try {
-                        count = Integer.parseInt(txt);
-                    } catch (NumberFormatException e) {
-                        // ignore
-                    }
-
-                    if (count <= 0) {
-                        Toast.makeText(this, "Please enter a positive number", Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-
-                    generateAndInsertWaiters(count);
-
-                })
+                .setPositiveButton("Go", null) // do it later since we want to keep it open
                 .setNegativeButton("Cancel", (d, which) -> d.dismiss())
                 .create();
 
         dialog.show();
+
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String txt = etCount.getText() == null ? "" : etCount.getText().toString().trim();
+
+            int count;
+            try {
+                count = Integer.parseInt(txt);
+                if (count <= 0) throw new NumberFormatException();
+            } catch (NumberFormatException e) {
+                etCount.setError("Please enter a positive number");
+                return;
+            }
+
+            generateAndInsertWaiters(count);
+            dialog.dismiss();
+        });
+
 
     }
 
     private void generateAndInsertWaiters(int count) {
         UserRepository repo = new UserRepository(getApplication());
 
-    String[] funnyFirst = new String[]{
-        "Mario","Luigi","Peach","Toad","Yoshi","Bowser","Wario","Waluigi","Daisy","Rosalina",
-        "Donkey","Diddy","Toadette","Birdo","Kamek","BowserJr","DryBones","ShyGuy","Koopa","Goomba"
-    };
+        // hard coded since it's only for testing
+        String[] funnyFirst = new String[]{
+            "Mario","Luigi","Peach","Toad","Yoshi","Bowser","Wario","Waluigi","Daisy","Rosalina",
+            "Donkey","Diddy","Toadette","Birdo","Kamek","BowserJr","DryBones","ShyGuy","Koopa","Goomba"
+        };
 
-    String[] funnyLast = new String[]{
-        "Mushroom","Kart","Kingdom","Coin","Shell","Star","Galaxy","Kong","Castle","Track",
-        "Island","Fort","Springs","Ruins","Field","Valley","Cave","Town","Village","Cruiser"
-    };
+        String[] funnyLast = new String[]{
+            "Mushroom","Kart","Kingdom","Coin","Shell","Star","Galaxy","Kong","Castle","Track",
+            "Island","Fort","Springs","Ruins","Field","Valley","Cave","Town","Village","Cruiser"
+        };
 
         for (int i = 0; i < count; i++) {
             String first = funnyFirst[(int) (Math.random() * funnyFirst.length)];
             String last = funnyLast[(int) (Math.random() * funnyLast.length)];
-            // Build email using up to first 4 characters of first and last names (no filtering)
-            String f4 = first == null ? "" : first.trim();
-            String l4 = last == null ? "" : last.trim();
+
+            String f4 = first.trim();
+            String l4 = last.trim();
             f4 = f4.length() <= 4 ? f4 : f4.substring(0,4);
             l4 = l4.length() <= 4 ? l4 : l4.substring(0,4);
             String localPart = (f4 + "." + l4 + (int) (Math.random() * 1000)).toLowerCase();

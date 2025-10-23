@@ -27,7 +27,13 @@ public class RecipeRepository {
     public LiveData<Recipe> getRecipeById(int recipeId) {
         return recipeDao.getRecipeById(recipeId);
     }
-    //https://developer.android.com/reference/java/util/concurrent/Future
+
+    /**
+     * Used to retrieve the generated ID from the database, which operates asynchronously.
+     * This allows navigation to the recipe details fragment after creating a recipe.
+     * <a href="https://developer.android.com/reference/java/util/concurrent/Future">
+     *      java.util.concurrent.Future</a>
+     */
     public Future<Long> insert(Recipe recipe) {
         Callable<Long> insertCallable = () -> recipeDao.insertRecipe(recipe);
         return databaseWriteExecutor.submit(insertCallable);

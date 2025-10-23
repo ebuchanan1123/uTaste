@@ -37,11 +37,8 @@ public class ShakeDetector implements SensorEventListener {
         return this.shake_ignore_time_ms;
     }
 
-
     @Override
-    public void onAccuracyChanged(Sensor sensor, int accuracy) {
-        // ignore
-    }
+    public void onAccuracyChanged(Sensor sensor, int accuracy) {}
 
     @Override
     public void onSensorChanged(SensorEvent event) {

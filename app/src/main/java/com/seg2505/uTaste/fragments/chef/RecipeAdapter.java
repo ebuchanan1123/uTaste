@@ -139,14 +139,14 @@ public class RecipeAdapter extends ListAdapter<Recipe, RecipeAdapter.RecipeViewH
         }
 
 
-        // Animate the button rotation
+        // Animate
+
         holder.expandButton.animate()
                 .rotation(nowExpanded ? 0f : 180f)
                 .setInterpolator(new BounceInterpolator())
                 .setDuration(500)
                 .start();
 
-        // Animate the layout changes
         if (nowExpanded) {
             expandView(holder.expandableLayout);
         } else {
@@ -154,6 +154,9 @@ public class RecipeAdapter extends ListAdapter<Recipe, RecipeAdapter.RecipeViewH
         }
     }
 
+    /*
+    * Animates the expandable layout (OPEN)
+    * */
     private void expandView(final View view) {
         view.measure(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         final int targetHeight = view.getMeasuredHeight();
@@ -170,6 +173,9 @@ public class RecipeAdapter extends ListAdapter<Recipe, RecipeAdapter.RecipeViewH
         va.start();
     }
 
+    /*
+     * Animates the expandable layout (CLOSE)
+     * */
     private void collapseView(final View view) {
         final int initialHeight = view.getMeasuredHeight();
 

@@ -66,7 +66,7 @@ public class WaiterAdapter extends RecyclerView.Adapter<WaiterAdapter.WaiterVH> 
 
         h.name.setText(u.getFullName());
         h.email.setText(u.getEmail());
-        int resId = u.getPfpResIdSafe() != 0 ? u.getPfpResIdSafe() : R.drawable.profile_circle; // fallback optional
+        int resId = u.getPfpResIdSafe();
         h.pfp.setImageResource(resId); // or h.pfp.setImageResource(resId);
         h.itemView.setOnClickListener(v -> listener.onEdit(u));
         h.btnEdit.setOnClickListener(v -> listener.onEdit(u));

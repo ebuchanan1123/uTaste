@@ -97,15 +97,6 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
 
     }
 
-    protected void setupNavigation(){
-        navHostFragment = (NavHostFragment)
-                getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
-        if (navHostFragment != null) {
-            navController = navHostFragment.getNavController();
-        }else Log.e("BaseActivity_TAG", "setupNavigation: navHostFragment is null");
-
-    }
-
 
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
@@ -146,7 +137,7 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
             appBarConfiguration = new AppBarConfiguration.Builder(startDestId).build();
             NavigationUI.setupActionBarWithNavController(this, navController, appBarConfiguration);
 
-
+            // Only show the profile button in the home fragments
             navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
                 Set<Integer> homeFragments = new HashSet<>(Arrays.asList(
                         R.id.adminFragment,
@@ -171,14 +162,14 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
     /**
      * Sets up navController.
      * */
-//    protected void setupNavigation(){
-//        navHostFragment = (NavHostFragment)
-//                getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
-//        if (navHostFragment != null) {
-//            navController = navHostFragment.getNavController();
-//        }else Log.e("LoggedInActivity_TAG", "setupNavigation: navHostFragment is null");
-//
-//    }
+    protected void setupNavigation(){
+        navHostFragment = (NavHostFragment)
+                getSupportFragmentManager().findFragmentById(R.id.nav_host_fragment);
+        if (navHostFragment != null) {
+            navController = navHostFragment.getNavController();
+        }else Log.e("BaseActivity_TAG", "setupNavigation: navHostFragment is null");
+
+    }
 
     /**
      * Shows a confirmation dialog before logging out the user.
