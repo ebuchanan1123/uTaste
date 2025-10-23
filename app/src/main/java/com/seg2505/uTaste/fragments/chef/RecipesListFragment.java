@@ -79,7 +79,7 @@ public class RecipesListFragment extends Fragment {
     }
 
     private void createNewRecipe(){
-        Recipe r = new Recipe("Dummy Recipe", "A tasty dummy recipe with a long description to see what happens since it might break!", "Some dummy ingredients", R.drawable.chicken);
+        Recipe r = new Recipe("Recipe Name", "Recipe Description",  "");
         ExecutorService executor = Executors.newSingleThreadExecutor();
         Handler handler = new Handler(Looper.getMainLooper());
         // TODO: not sure about this (is this the proper way)
@@ -97,9 +97,9 @@ public class RecipesListFragment extends Fragment {
         });
     }
 
-    private void addTestRecipes() {
-        recipeViewModel.insert(new Recipe("Spaghetti Bolognese", "A classic Italian dish.", "Ingredients: ...", R.drawable.chicken));
-        recipeViewModel.insert(new Recipe("Chicken Curry", "A flavorful and spicy curry.", "Ingredients: ...", R.drawable.chicken));
-        recipeViewModel.insert(new Recipe("Chocolate Cake", "A decadent dessert.", "Ingredients: ...", R.drawable.chicken));
+    private void addTestRecipes() { // TODO this is just for testing.
+        recipeViewModel.insert(new Recipe("Famous Pancake Stack", "A towering stack of fluffy, golden pancakes drizzled with maple syrup and a hint of vanilla, perfect for a comforting breakfast.",  "file:///android_asset/RecipeLocalImages/sam-moghadam-yxZSAjyToP4-unsplash.jpg"));
+        recipeViewModel.insert(new Recipe("Potato & Herbs", "Crispy roasted potatoes tossed with fresh herbs, garlic, and olive oil for a simple yet flavorful side dish.",  "file:///android_asset/RecipeLocalImages/Chicken-Sweet-Potato-Meal-Prep-Bowls-Recipe.jpg"));
+        recipeViewModel.insert(new Recipe("Chocolate Cake", "Rich, moist chocolate cake layered with creamy chocolate frosting, a chocolate lover’s ultimate indulgence.", "file:///android_asset/RecipeLocalImages/jacob-thomas-6jHpcBPw7i8-unsplash.jpg"));
     }
 }

@@ -3,7 +3,6 @@ package com.seg2505.uTaste.fragments.chef;
 import static com.seg2505.uTaste.utils.MiscUtils.formatDate;
 
 import android.animation.ValueAnimator;
-import android.annotation.SuppressLint;
 import android.content.Context;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -18,21 +17,21 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RatingBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
-import androidx.core.widget.NestedScrollView;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
 import com.google.android.material.card.MaterialCardView;
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.data.Recipe;
 
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 
 public class RecipeAdapter extends ListAdapter<Recipe, RecipeAdapter.RecipeViewHolder> {
@@ -57,7 +56,7 @@ public class RecipeAdapter extends ListAdapter<Recipe, RecipeAdapter.RecipeViewH
         public boolean areContentsTheSame(@NonNull Recipe oldItem, @NonNull Recipe newItem) {
             return oldItem.getName().equals(newItem.getName()) &&
                    oldItem.getDescription().equals(newItem.getDescription()) &&
-                   oldItem.getIngredients().equals(newItem.getIngredients());
+                   Objects.equals(oldItem.getImagePath(), newItem.getImagePath());
         }
     };
 
@@ -73,14 +72,13 @@ public class RecipeAdapter extends ListAdapter<Recipe, RecipeAdapter.RecipeViewH
         Recipe recipe = getItem(position);
         holder.recipeName.setText(recipe.getName());
         holder.recipeDescription.setText(recipe.getDescription());
-        holder.recipeIngredients.setText(recipe.getIngredients());
+        holder.recipeIngredients.setText("Some random text to represent a list of ingredient"); // TODO implement this
         holder.ratingBar.setRating(recipe.getRatingAverage5Stars());
 
-
-        if (recipe.getImageResId() != 0) {
-            holder.recipeImage.setImageResource(recipe.getImageResId());
-        } else {
-            holder.recipeImage.setImageResource(R.drawable.chicken); // default image TODO: have a better default
+        if (recipe.getImagePath() != null && !recipe.getImagePath().isEmpty()) {
+            Glide.with(context)
+                    .load(recipe.getImagePath())
+                    .into(holder.recipeImage);
         }
 
         holder.createdAt.setText(formatDate(recipe.getCreatedAt()));

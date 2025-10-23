@@ -5,7 +5,6 @@ import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
 import java.util.Date;
-import java.util.Random;
 
 @Entity(tableName = "recipe")
 public class Recipe {
@@ -19,11 +18,9 @@ public class Recipe {
     @ColumnInfo(name = "description")
     private String description;
 
-    @ColumnInfo(name = "ingredients")
-    private String ingredients;
 
-    @ColumnInfo(name = "image_res_id")
-    private int imageResId;
+    @ColumnInfo(name = "image_path")
+    private String imagePath;
 
     @ColumnInfo(name = "created_at")
     private Date createdAt;
@@ -31,11 +28,10 @@ public class Recipe {
     @ColumnInfo(name = "last_modified")
     private Date lastModified;
 
-    public Recipe(String name, String description, String ingredients, int imageResId) {
+    public Recipe(String name, String description, String imagePath) {
         this.name = name;
         this.description = description;
-        this.ingredients = ingredients;
-        this.imageResId = imageResId;
+        this.imagePath = imagePath;
         this.createdAt = new Date();
         this.lastModified = new Date();
     }
@@ -65,20 +61,12 @@ public class Recipe {
         this.description = description;
     }
 
-    public String getIngredients() {
-        return ingredients;
+    public String getImagePath() {
+        return imagePath;
     }
 
-    public void setIngredients(String ingredients) {
-        this.ingredients = ingredients;
-    }
-
-    public int getImageResId() {
-        return imageResId;
-    }
-
-    public void setImageResId(int imageResId) {
-        this.imageResId = imageResId;
+    public void setImagePath(String imagePath) {
+        this.imagePath = imagePath;
     }
 
     public Date getCreatedAt() {
