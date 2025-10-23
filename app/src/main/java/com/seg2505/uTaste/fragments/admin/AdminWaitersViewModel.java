@@ -80,17 +80,8 @@ public class AdminWaitersViewModel extends AndroidViewModel {
         if (allEmails.getValue() == null) {
             return new ArrayList<>();
         }
-        // to lower all
         allEmails.getValue().replaceAll(String::toLowerCase);
         return new ArrayList<>(allEmails.getValue()) {
         };
-
     }
-
-    public void resetWaiterPassword(@NonNull User waiter) {
-        // Use the repository helper that resets a specific user's password to the default
-        repo.resetPasswordToDefault(waiter, /*cb*/ null);
-    }
-
-
 }

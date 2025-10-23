@@ -57,15 +57,11 @@ public interface UserDao {
     @Query("SELECT email FROM user")
     List<String> getAllEmailsSync();
 
-
     @Query("SELECT * FROM user WHERE role = :role")
     List<User> getByRole(Role role);
 
     @Query("SELECT * FROM `user` WHERE role = :role LIMIT 1")
     User loadOneByRole(Role role);
-    @Query("UPDATE `user` SET password_hash = :hash, salt = :salt, last_modified = :lastModified WHERE uid = :uid")
-    void updatePasswordAndSalt(int uid, String hash, String salt, long lastModified);
-
 
 }
 

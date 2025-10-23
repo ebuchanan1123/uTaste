@@ -1,17 +1,17 @@
 package com.seg2505.uTaste.data;
 
 import android.app.Application;
-import android.os.Handler;                 // 👈 changed (moved to top, used below)
-import android.os.Looper;                  // 👈
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 
-import androidx.annotation.NonNull;       // 👈
-import androidx.annotation.Nullable;      // 👈
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 
 import com.seg2505.uTaste.Role;
-import com.seg2505.uTaste.utils.Security;  // 👈
-import com.seg2505.uTaste.utils.UserHelpers; // 👈
+import com.seg2505.uTaste.utils.Security;
+import com.seg2505.uTaste.utils.UserHelpers;
 
 import java.util.Date;
 import java.util.List;
@@ -25,31 +25,23 @@ import java.util.concurrent.Executors;
 public class UserRepository {
     private final UserDao userDao;
     private final ExecutorService databaseWriteExecutor;
-    private final Handler mainHandler;     // 👈 changed (new: to post results to main)
+    private final Handler mainHandler;
 
     public UserRepository(Application application) {
         AppDatabase db = AppDatabase.getDatabase(application);
         userDao = db.userDao();
         databaseWriteExecutor = Executors.newSingleThreadExecutor();
-        mainHandler = new Handler(Looper.getMainLooper()); // 👈 changed
+        mainHandler = new Handler(Looper.getMainLooper());
     }
 
-    /** Returns a LiveData User from the database by id. */
     public LiveData<User> getUserById(int uid) {
         return userDao.loadLiveDataById(uid);
     }
 
-    /** Returns a LiveData list of all users. */
-    public LiveData<List<User>> getAllUsers() {
-        return userDao.getAll();
-    }
-
-    /** Return all emails as a List of Strings. */
     public List<String> getAllEmailsSync() {
         return userDao.getAllEmailsSync();
     }
 
-    /** Adds a new user to the DB. */
     public void insert(User user) {
         databaseWriteExecutor.execute(() -> {
             userDao.insert(user);
@@ -68,7 +60,6 @@ public class UserRepository {
 
     /** Returns a LiveData list of users by role. */
     public LiveData<List<User>> loadUsersByRole(Role role) {
-        // Your DAO takes String for role (based on earlier code)
         return userDao.loadLiveDataByRole(role.name());
     }
 
@@ -81,50 +72,38 @@ public class UserRepository {
         return userDao.getByRole(Role.ADMIN).get(0);
     }
 
-    // ---------- Callbacks ----------
     public interface VoidCallback { void onComplete(boolean success); }
     public interface UserCallback { void onResult(@Nullable User user); }
 
-    /**
-     * Reset a specific user's password to the default for their role.
-     * No need for User setters; we update via DAO with a targeted UPDATE.
-     */
-    public void resetPasswordToDefault(@NonNull User u, @Nullable VoidCallback cb) { // 👈 changed
-        databaseWriteExecutor.execute(() -> {                                        // 👈 changed (use databaseWriteExecutor)
+    public void resetPasswordToDefault(@NonNull User u, @Nullable VoidCallback cb) {
+        databaseWriteExecutor.execute(() -> {
             boolean ok;
             try {
-                String defaultPwd = UserHelpers.getDefaultPassword(u.getRole());
-                String salt = Security.generateSalt();
-                String hash = Security.hashPassword(defaultPwd, salt);
-
-                long now = System.currentTimeMillis();
-                userDao.updatePasswordAndSalt(u.getUid(), hash, salt, now);          // 👈 changed (DAO UPDATE)
+                u.resetPwd();
+                userDao.update(u);
                 ok = true;
             } catch (Exception e) {
-                Log.e("UserRepository", "resetPasswordToDefault failed", e);
                 ok = false;
             }
 
             if (cb != null) {
                 final boolean result = ok;
-                mainHandler.post(() -> cb.onComplete(result));                       // 👈 changed
+                mainHandler.post(() -> cb.onComplete(result));
             }
         });
     }
 
-    /**
-     * Fetch one user by role (Admin/Chef helpers for the fragment).
-     */
-    public void getOneByRole(@NonNull Role role, @NonNull UserCallback cb) {         // 👈 changed
-        databaseWriteExecutor.execute(() -> {                                        // 👈 changed
+
+    public void getOneByRole(@NonNull Role role, @NonNull UserCallback cb) {
+        databaseWriteExecutor.execute(() -> {
             User user = null;
             try {
-                user = userDao.loadOneByRole(role); // your DAO uses Role parameter
+                user = userDao.loadOneByRole(role);
             } catch (Exception e) {
                 Log.e("UserRepository", "getOneByRole failed", e);
             }
             final User finalUser = user;
-            mainHandler.post(() -> cb.onResult(finalUser));                           // 👈 changed
+            mainHandler.post(() -> cb.onResult(finalUser));
         });
     }
 }

@@ -34,10 +34,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 
 
-/**
- * A fragment representing the Admin home screen.
- * Currently only has the option to delete the database.
- * */
+
 public class AdminFragment extends Fragment {
     private UserRepository repo;
 
@@ -117,7 +114,6 @@ public class AdminFragment extends Fragment {
         });
     }
 
-    //Warning before deleting database
     public void showDeleteDatabaseAlert(Runnable onConfirm) {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext(), R.style.AppTheme_Dialog_Rounded);
         LayoutInflater inflater = this.getLayoutInflater();
@@ -146,7 +142,6 @@ public class AdminFragment extends Fragment {
                 .setMessage(message)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton("Reset", (d, w) -> {
-                    // 1) look up the user by role
                     repo.getOneByRole(role, user -> {
                         String who = (role == Role.ADMIN) ? "Admin" : "Chef";
                         if (user == null) {
@@ -155,7 +150,6 @@ public class AdminFragment extends Fragment {
                                     Toast.LENGTH_SHORT).show();
                             return;
                         }
-                        // 2) reset with the single generic method
                         repo.resetPasswordToDefault(user, success -> {
                             Toast.makeText(requireContext(),
                                     success ? (who + " password reset to default.")
