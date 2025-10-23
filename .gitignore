@@ -188,3 +188,11 @@ fabric.properties
 !/gradle/wrapper/gradle-wrapper.jar
 
 # End of https://www.toptal.com/developers/gitignore/api/android,androidstudio,gradle
+
+# macOS
+**/.DS_Store
+# Android
+/app/build/
+/.gradle/
+/.idea/
+*.iml

@@ -87,4 +87,10 @@ public class AdminWaitersViewModel extends AndroidViewModel {
 
     }
 
+    public void resetWaiterPassword(@NonNull User waiter) {
+        // Use the repository helper that resets a specific user's password to the default
+        repo.resetPasswordToDefault(waiter, /*cb*/ null);
+    }
+
+
 }
