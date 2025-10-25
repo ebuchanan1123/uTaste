@@ -7,15 +7,10 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import com.seg2505.uTaste.data.UserRepository;
-
-import java.net.HttpCookie;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Objects;
-import java.util.HashSet;
-import java.util.Set;
+
 /**
  * ViewModel for managing profile data and tracking changes.
  * It holds the user's profile information and tracks if any field has been modified.

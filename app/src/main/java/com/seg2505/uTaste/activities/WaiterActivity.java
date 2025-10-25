@@ -15,4 +15,8 @@ public class WaiterActivity extends LoggedInActivity<ActivityWaiterBinding> {
         return ActivityWaiterBinding.inflate(inflater); // provide the correct layout
     }
 
+    @Override
+    protected void onDebug() {
+
+    }
 }

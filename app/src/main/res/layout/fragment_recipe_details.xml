@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:layout_margin="10dp"
+        android:orientation="vertical">
+
+        <EditText
+            android:id="@+id/recipe_name_text_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:hint="Recipe Name"
+            android:background="@null"
+            android:textSize="30sp"
+            android:textStyle="bold"
+            tools:text="Recipe Name"
+            android:layout_marginTop="20dp"/>
+
+        <LinearLayout
+            android:id="@+id/description_and_img"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginHorizontal="20dp"
+            android:orientation="vertical">
+
+
+
+
+
+        <EditText
+            android:id="@+id/recipe_description_edit_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Description"
+            android:inputType="textMultiLine"
+            android:minLines="3"
+            android:gravity="top"
+            android:background="@drawable/rounded_corners_bg_outline"
+            android:layout_marginVertical="10dp"
+            android:elevation="30dp"
+            android:padding="8dp"
+            tools:text="This is a long description describing an amazing recipe made by an amazing chef as a way to describe a recipe."
+            />
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="wrap_content"
+                android:layout_height="200dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="4dp"
+                app:strokeWidth="0dp"
+                android:layout_marginVertical="10dp"
+                android:layout_gravity="center_horizontal"
+                app:cardBackgroundColor="@android:color/transparent">
+
+                <ImageView
+                    android:id="@+id/recipe_image_view"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:adjustViewBounds="true"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/page_not_found_svgrepo_com" />
+
+            </com.google.android.material.card.MaterialCardView>
+
+
+
+        </LinearLayout>
+        <View
+            android:id="@+id/divider3"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="20dp"
+            android:background="?android:attr/listDivider" />
+
+        <include layout="@layout/ingredients_layout"/>  <!-- TODO i dont think there should be nested scrolling?? im not sure-->
+
+        <View
+            android:id="@+id/divider4"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="20dp"
+            android:background="?android:attr/listDivider" />
+
+        <include layout="@layout/nutrition_facts_layout" />
+        <View
+            android:id="@+id/divider5"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="20dp"
+            android:background="?android:attr/listDivider" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_delete"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="DELETE"
+            android:textStyle="bold"
+            android:textColor="@color/white"
+            android:backgroundTint="@color/design_default_color_error"
+            app:cornerRadius="6dp"
+            app:icon="@drawable/danger"
+            app:iconTint="@null"
+            app:iconGravity="textStart"
+            app:strokeWidth="0dp"
+            android:layout_marginBottom="50dp" />
+
+
+
+    </LinearLayout>
+</ScrollView>

@@ -24,6 +24,9 @@ public interface UserDao {
     @Query("SELECT * FROM User")
     LiveData<List<User>> getAll();
 
+    @Query("SELECT * FROM user")
+    List<User> getAllUsers();
+
     @Query("SELECT * FROM user WHERE uid LIKE :userId LIMIT 1")
     User loadById(int userId);
 
@@ -61,5 +64,3 @@ public interface UserDao {
     @Query("SELECT * FROM user WHERE role = :role")
     List<User> getByRole(Role role);
 }
-
-

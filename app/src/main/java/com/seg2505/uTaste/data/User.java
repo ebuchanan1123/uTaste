@@ -7,7 +7,6 @@ import androidx.room.Ignore;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
-import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.Role;
 import com.seg2505.uTaste.utils.Security;
 import com.seg2505.uTaste.utils.UserHelpers;
@@ -50,7 +49,7 @@ public class User {
     private Date lastModified;
 
     @ColumnInfo(name = "pfp_res_id")
-    private int pfpResId;
+    private int pfpResId = -1;
 
 
     @Ignore
@@ -120,6 +119,13 @@ public class User {
     public String getSalt(){return salt;}
     public int getPfpResId(){return pfpResId;}
     public void setPfpResId(int pfpResId){this.pfpResId = pfpResId;}
+
+    public int getPfpResIdSafe(){
+        if (pfpResId == -1) {
+            return UserHelpers.getDefaultPfp(role);
+        }
+        return pfpResId;
+    }
 
     /**
      * Change user password with validation
