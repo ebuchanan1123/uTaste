@@ -130,7 +130,8 @@ partition "4. APPLICATION USAGE" #FFFFFF {
         menu options;
         split
           -> Admin;
-          :Manage waiters
+          :Manage waiters, reset admin 
+          or chef account passwords
           or reset database;
         split again
           -> Chef;
