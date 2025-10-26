@@ -58,5 +58,6 @@ dependencies {
     implementation(libs.room.runtime)
     annotationProcessor(libs.room.compiler)
     implementation(libs.glide)
+    implementation("com.android.volley:volley:1.2.1")
 
 }
