@@ -10,6 +10,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -23,8 +24,10 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.data.Ingredient;
+import com.seg2505.uTaste.data.IngredientViewModel;
 import com.seg2505.uTaste.data.Recipe;
 import com.seg2505.uTaste.data.RecipeIngredient;
+import com.seg2505.uTaste.data.RecipeIngredientWithIngredient;
 import com.seg2505.uTaste.fragments.chef.adapters.ImageAdapter;
 import com.seg2505.uTaste.fragments.chef.adapters.RecipeIngredientsAdapter;
 
@@ -34,15 +37,18 @@ import java.util.List;
 public class RecipeDetailsFragment extends Fragment {
 
     private RecipeViewModel recipeViewModel;
+    private IngredientViewModel ingredientViewModel;
     private Recipe currentRecipe;
     private ImageView recipeImageView;
     private EditText recipeDescriptionEditText;
     private RecipeIngredientsAdapter ingredientAdapter;
+    private Button addIngredientButton;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         recipeViewModel = new ViewModelProvider(this).get(RecipeViewModel.class);
+        ingredientViewModel = new ViewModelProvider(requireActivity()).get(IngredientViewModel.class);
     }
 
     @Nullable
@@ -53,6 +59,7 @@ public class RecipeDetailsFragment extends Fragment {
         recipeImageView = view.findViewById(R.id.recipe_image_view);
         recipeDescriptionEditText = view.findViewById(R.id.recipe_description_edit_text);
         Button deleteButton = view.findViewById(R.id.button_delete);
+        addIngredientButton = view.findViewById(R.id.add_ingredient_button);
 
         deleteButton.setOnClickListener(v -> {
             if (currentRecipe != null) {
@@ -90,7 +97,6 @@ public class RecipeDetailsFragment extends Fragment {
 
             dialog.show();
         });
-
         if (getArguments() != null) {
             int recipeId = getArguments().getInt("recipeId");
             recipeViewModel.getRecipeById(recipeId).observe(getViewLifecycleOwner(), recipe -> {
@@ -107,16 +113,13 @@ public class RecipeDetailsFragment extends Fragment {
                                 .load(recipe.getImagePath())
                                 .into(recipeImageView);
                     }
+                }
+            });
 
-                    //TODO this is just dummy data for testing
-                    List<RecipeIngredient> dummyIngredients = new ArrayList<>();
-                    for (int i = 1; i <= 5; i++) {
-                        Ingredient ingredient = new Ingredient("Dummy Ingredient " + i);
-                        RecipeIngredient recipeIngredient = new RecipeIngredient(recipe.getId(), i, String.valueOf(i * 10)); // e.g., 10, 20, 30...
-                        recipeIngredient.setIngredient(ingredient);
-                        dummyIngredients.add(recipeIngredient);
-                    }
-                    ingredientAdapter.setRecipeIngredients(dummyIngredients);
+            // Observe ingredients for this recipe
+            ingredientViewModel.getIngredientsForRecipe(recipeId).observe(getViewLifecycleOwner(), recipeIngredientsWithIngredient -> {
+                if (recipeIngredientsWithIngredient != null) {
+                    ingredientAdapter.setRecipeIngredientsWithIngredient(recipeIngredientsWithIngredient);
                 }
             });
         }
@@ -153,10 +156,111 @@ public class RecipeDetailsFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-
         RecyclerView ingredientsRecyclerView = view.findViewById(R.id.ingredients_recycler_view);
         ingredientsRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         ingredientAdapter = new RecipeIngredientsAdapter();
         ingredientsRecyclerView.setAdapter(ingredientAdapter);
+
+
+        ingredientAdapter.setOnIngredientQuantityChangeListener((recipeIngredient, newQuantity) -> {
+            // Update quantity in database
+            ingredientViewModel.updateRecipeIngredient(recipeIngredient);
+            Toast.makeText(requireContext(), "Quantity updated", Toast.LENGTH_SHORT).show();
+        });
+
+        ingredientAdapter.setOnIngredientDeleteListener((recipeIngredient, position) -> {
+            // Delete ingredient from recipe with confirmation
+            new AlertDialog.Builder(requireContext())
+                    .setTitle("Remove Ingredient")
+                    .setMessage("Remove this ingredient from the recipe?")
+                    .setPositiveButton("REMOVE", (dialog, which) -> {
+                        ingredientViewModel.removeIngredientFromRecipe(recipeIngredient);
+                        Toast.makeText(requireContext(), "Ingredient removed", Toast.LENGTH_SHORT).show();
+                    })
+                    .setNegativeButton("CANCEL", null)
+                    .show();
+        });
+
+        addIngredientButton.setOnClickListener(v -> {
+            if (currentRecipe != null) {
+                showAddIngredientDialog();
+            }
+        });
+    }
+
+
+    private void showAddIngredientDialog() {
+
+        ingredientViewModel.getAllIngredients().observe(getViewLifecycleOwner(), allIngredients -> {
+            if (allIngredients == null || allIngredients.isEmpty()) {
+                Toast.makeText(requireContext(),
+                        "No ingredients available. Please add ingredients first.",
+                        Toast.LENGTH_LONG).show();
+                return;
+            }
+
+            String[] ingredientNames = new String[allIngredients.size()];
+            for (int i = 0; i < allIngredients.size(); i++) {
+                ingredientNames[i] = allIngredients.get(i).getName();
+            }
+
+
+            new AlertDialog.Builder(requireContext())
+                    .setTitle("Select Ingredient")
+                    .setItems(ingredientNames, (dialog, which) -> {
+                        Ingredient selectedIngredient = allIngredients.get(which);
+                        showQuantityInputDialog(selectedIngredient);
+                    })
+                    .setNegativeButton("Cancel", null)
+                    .show();
+        });
+    }
+
+    private void showQuantityInputDialog(Ingredient ingredient) {
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_add_ingredient, null);
+        EditText etQuantity = dialogView.findViewById(R.id.et_ingredient_name);
+        etQuantity.setHint("Quantity (%)");
+
+        dialogView.findViewById(R.id.et_qr_code).setVisibility(View.GONE);
+
+        AlertDialog dialog = new AlertDialog.Builder(requireContext())
+                .setTitle("Add " + ingredient.getName())
+                .setView(dialogView)
+                .setPositiveButton("Add", null)
+                .setNegativeButton("Cancel", (d, which) -> d.dismiss())
+                .create();
+
+        dialog.show();
+
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String quantityStr = etQuantity.getText().toString().trim();
+
+            if (quantityStr.isEmpty()) {
+                etQuantity.setError("Quantity is required");
+                return;
+            }
+
+            try {
+                int quantity = Integer.parseInt(quantityStr);
+                if (quantity < 0 || quantity > 100) {
+                    etQuantity.setError("Quantity must be between 0 and 100");
+                    return;
+                }
+
+                // Add ingredient to recipe
+                RecipeIngredient recipeIngredient = new RecipeIngredient(
+                        currentRecipe.getId(),
+                        ingredient.getId(),
+                        quantityStr
+                );
+
+                ingredientViewModel.addIngredientToRecipe(recipeIngredient);
+                Toast.makeText(requireContext(), "Ingredient added!", Toast.LENGTH_SHORT).show();
+                dialog.dismiss();
+
+            } catch (NumberFormatException e) {
+                etQuantity.setError("Please enter a valid number");
+            }
+        });
     }
 }
