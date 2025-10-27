@@ -21,7 +21,8 @@ import com.seg2505.uTaste.data.UserViewModel;
 
 /**
  * A fragment representing the Chef home screen.
- * */
+ * Updated to include navigation to IngredientsListFragment.
+ */
 public class ChefFragment extends Fragment {
 
     private UserViewModel userViewModel;
@@ -63,13 +64,12 @@ public class ChefFragment extends Fragment {
 
         // Ingredients
         binding.cardIngredients.setOnClickListener(v ->
-                Toast.makeText(requireContext(), "Ingredients - Not Implemented Yet!", Toast.LENGTH_SHORT).show()
+                NavHostFragment.findNavController(this).navigate(R.id.action_chefFragment_to_ingredientsListFragment)
         );
 
         // Nutrition
         binding.cardNutrition.setOnClickListener(v ->
                 Toast.makeText(requireContext(), "Nutrition - Not Implemented Yet!", Toast.LENGTH_SHORT).show()
         );
-
     }
 }
