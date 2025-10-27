@@ -80,11 +80,8 @@ public class AdminWaitersViewModel extends AndroidViewModel {
         if (allEmails.getValue() == null) {
             return new ArrayList<>();
         }
-        // to lower all
         allEmails.getValue().replaceAll(String::toLowerCase);
         return new ArrayList<>(allEmails.getValue()) {
         };
-
     }
-
 }

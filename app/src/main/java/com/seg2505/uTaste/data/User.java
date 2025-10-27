@@ -152,7 +152,6 @@ public class User {
             throw new IllegalArgumentException("New password must be different from current password");
         }
 
-        // Generate new salt and hash
         this.salt = Security.generateSalt();
         this.passwordHash = Security.hashPassword(newPassword, this.salt);
     }
@@ -178,6 +177,6 @@ public class User {
     public void resetPwd() {
         this.salt = Security.generateSalt();
         this.passwordHash = Security.hashPassword(UserHelpers.getDefaultPassword(role), salt);
-
+        this.lastModified = new java.util.Date();
     }
 }
