@@ -2,8 +2,10 @@ package com.seg2505.uTaste.activities;
 
 import android.content.Context;
 import android.graphics.Rect;
+import android.hardware.Sensor;
+import android.hardware.SensorManager;
 import android.os.Bundle;
-import android.os.PersistableBundle;
+import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
@@ -13,6 +15,9 @@ import androidx.activity.EdgeToEdge;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.seg2505.uTaste.R;
+import com.seg2505.uTaste.utils.ShakeDetector;
+
 /**
  * This is the base activity for all activities in the app.
  * It contains the common code for all activities.
@@ -21,12 +26,44 @@ import androidx.appcompat.app.AppCompatActivity;
  * */
 public abstract class BaseActivity extends AppCompatActivity {
 
+    private static final int DEBUG_SHAKE_COUNT = 2;
+    private ShakeDetector mShakeDetector;
+    private SensorManager mSensorManager;
+    private Sensor mAccelerometer;
+
+
+
     @Override
-    public void onCreate(@Nullable Bundle savedInstanceState, @Nullable PersistableBundle persistentState) {
-        super.onCreate(savedInstanceState, persistentState);
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
 
         EdgeToEdge.enable(this); // allows to draw behind the system bars
 
+
+        mSensorManager = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
+        mAccelerometer = mSensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+
+        mShakeDetector = new ShakeDetector();
+        mShakeDetector.setOnShakeListener(count -> {
+            if(count==DEBUG_SHAKE_COUNT){
+                //TODO make sure this isnt shipped in the release
+                // use env var?
+                onDebug();
+            }
+        });
+    }
+    protected abstract void onDebug();
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        mSensorManager.registerListener(mShakeDetector, mAccelerometer, SensorManager.SENSOR_DELAY_UI);
+    }
+
+    @Override
+    protected void onPause() {
+        mSensorManager.unregisterListener(mShakeDetector);
+        super.onPause();
     }
 
     /**

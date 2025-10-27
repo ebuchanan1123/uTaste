@@ -42,6 +42,10 @@ public class UserRepository {
         return userDao.getAllEmailsSync();
     }
 
+    /**
+     * Adds a new user to othe db.
+     * @param user The user to add.
+     * */
     public void insert(User user) {
         databaseWriteExecutor.execute(() -> {
             userDao.insert(user);
@@ -49,7 +53,10 @@ public class UserRepository {
         });
     }
 
-    /** Updates a user in the DB. */
+    /**
+     * Updates a user in the db.
+     * @param user The user to update.
+     * */
     public void update(User user) {
         databaseWriteExecutor.execute(() -> {
             user.setLastModified(new Date());
@@ -58,12 +65,20 @@ public class UserRepository {
         });
     }
 
-    /** Returns a LiveData list of users by role. */
+
+    /**
+     * Returns a LiveData list of users by role.
+     * @param role The role to filter by.
+     * @return LiveData list of users
+    * */
     public LiveData<List<User>> loadUsersByRole(Role role) {
         return userDao.loadLiveDataByRole(role.name());
     }
 
-    /** Deletes a user from the DB. */
+    /**
+     * Deletes a user from the db.
+     * @param u The user to delete.
+     * */
     public void deleteUser(User u) {
         databaseWriteExecutor.execute(() -> userDao.delete(u));
     }

@@ -8,6 +8,7 @@ import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.fragment.NavHostFragment;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -23,15 +24,15 @@ import com.seg2505.uTaste.data.UserViewModel;
  * */
 public class ChefFragment extends Fragment {
 
-//    private AdminViewModel mViewModel; // TODO this might be needed later
     private UserViewModel userViewModel;
+    private RecipeViewModel recipeViewModel;
     private FragmentChefHomeBinding binding;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-//        mViewModel = new ViewModelProvider(this).get(AdminViewModel.class); // TODO this might be needed later
         userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
+        recipeViewModel = new ViewModelProvider(requireActivity()).get(RecipeViewModel.class);
     }
 
     @Nullable
@@ -51,13 +52,14 @@ public class ChefFragment extends Fragment {
 
         // My Recipes
         binding.cardRecipes.setOnClickListener(v ->
-                Toast.makeText(requireContext(), "My Recipes - Not Implemented Yet!", Toast.LENGTH_SHORT).show()
+                NavHostFragment.findNavController(this).navigate(R.id.action_chefFragment_to_RecipesListFragment)
         );
 
         // Add Recipe
-        binding.cardAddRecipe.setOnClickListener(v ->
-                Toast.makeText(requireContext(), "Add Recipe - Not Implemented Yet!", Toast.LENGTH_SHORT).show()
-        );
+        binding.cardAddRecipe.setOnClickListener(v -> {
+            recipeViewModel.fireDoCreateNewRecipeAction(); // trigger the creation with the view model
+            NavHostFragment.findNavController(this).navigate(R.id.action_chefFragment_to_RecipesListFragment);
+        });
 
         // Ingredients
         binding.cardIngredients.setOnClickListener(v ->
@@ -71,7 +73,3 @@ public class ChefFragment extends Fragment {
 
     }
 }
-
-
-
-

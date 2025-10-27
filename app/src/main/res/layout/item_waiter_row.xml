@@ -81,7 +81,7 @@
             android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/action_edit"
-            app:srcCompat="@drawable/baseline_edit_24"
+            app:srcCompat="@drawable/edit"
             app:tint="@color/text_contrast_inverted" />
 
         <ImageButton

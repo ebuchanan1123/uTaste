@@ -14,4 +14,8 @@ public class ChefActivity extends LoggedInActivity<ActivityChefBinding> {
         return ActivityChefBinding.inflate(inflater); // provide the correct layout
     }
 
+    @Override
+    protected void onDebug() {
+
+    }
 }

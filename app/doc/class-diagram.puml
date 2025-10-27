@@ -21,10 +21,16 @@ abstract class User {
 
 ' Specialized roles
 class Administrator {
-  + createWaiter(email : String, pwd : String)
-  + resetPassword(user : User)
-  + resetDatabase()
-  + updateProfile(user : User)
+  + createWaiter(firstName : String, lastName : String, email : String) : Waiter
+  + editWaiter(waiter : Waiter, firstName : String, lastName : String, email : String) : void
+  + deleteWaiter(waiter : Waiter) : void
+  + resetWaiterPassword(waiter : Waiter) : void
+  + resetAdminPasswordToDefault() : void
+  + resetChefPasswordToDefault() : void
+  + resetDatabase() : void
+  + updateProfile(user : User) : void
+  + validateEmail(email : String) : boolean
+  + emailExists(email : String) : boolean
 }
 class Chef {
 + createRecipe(name : String, description : String) : Recipe
