@@ -44,6 +44,10 @@
         <argument
             android:name="recipeId"
             app:argType="integer" />
+
+        <action
+            android:id="@+id/action_recipeDetailsFragment_to_qrScannerFragment"
+            app:destination="@id/qrScannerFragment" />
     </fragment>
 
     <fragment

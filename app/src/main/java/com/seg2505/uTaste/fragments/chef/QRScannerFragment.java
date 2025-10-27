@@ -94,11 +94,11 @@ public class QRScannerFragment extends Fragment {
     private void showManualEntryDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
         builder.setTitle("Manual QR Entry");
-        builder.setMessage("Enter a QR code for testing:\n(e.g., TOMATO123, CARROT456)");
+        builder.setMessage("Enter a QR code for testing:");
 
         // Create EditText for input
         final EditText input = new EditText(requireContext());
-        input.setHint("QR Code (e.g., TOMATO123)");
+        input.setHint("QR Code");
         input.setPadding(50, 30, 50, 30);
         builder.setView(input);
 
@@ -125,34 +125,10 @@ public class QRScannerFragment extends Fragment {
 
         builder.setNegativeButton("Cancel", (dialog, which) -> dialog.cancel());
 
-        // Show suggestions
-        builder.setNeutralButton("Examples", (dialog, which) -> {
-            showExamplesDialog();
-        });
-
         AlertDialog dialog = builder.create();
         dialog.show();
     }
 
-    /**
-     * Show examples of QR codes for testing
-     */
-    private void showExamplesDialog() {
-        String examples = "Try these example QR codes:\n\n" +
-                "• TOMATO123\n" +
-                "• CARROT456\n" +
-                "• ONION789\n" +
-                "• GARLIC012\n" +
-                "• POTATO345\n" +
-                "• LETTUCE678\n\n" +
-                "Or enter any text followed by numbers!";
-
-        new AlertDialog.Builder(requireContext())
-                .setTitle("QR Code Examples")
-                .setMessage(examples)
-                .setPositiveButton("OK", (dialog, which) -> showManualEntryDialog())
-                .show();
-    }
 
     /**
      * Start the barcode scanning
@@ -174,7 +150,7 @@ public class QRScannerFragment extends Fragment {
     }
 
     /**
-     * Handle the scanned QR code (works for both real scan and manual entry)
+     * Handle the scanned QR code
      * @param qrCode The scanned QR code text
      */
     private void handleScannedCode(String qrCode) {
