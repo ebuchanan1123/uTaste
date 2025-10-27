@@ -1,0 +1,96 @@
+@startuml uTaste_Activity_Diagram_Livrable2_Condensed
+
+title uTaste - Activity Diagram: Livrable 2 New Features
+
+skinparam partitionBorderThickness 2
+skinparam partitionBorderColor #C2185B
+skinparam activityBackgroundColor #FFFFFF
+skinparam swimlaneWidth 500
+skinparam defaultFontSize 13
+skinparam ArrowThickness 2
+
+|#F0F0F0|System|
+
+start
+
+note right
+  <b>Continuation from Livrable 1</b>
+  User authenticated and on home screen
+end note
+
+:Display role-specific menu;
+
+split
+  -> <b>Admin</b>;
+  
+  partition "ADMIN - NEW FEATURES" #E6F3FF {
+    
+    :Manage Waiters (SQLite)|
+    
+    :<b>Actions:</b>
+    • Create waiter (email + password)
+    • Edit waiter profile
+    • Reset waiter password;
+    
+    
+    :Reset Database|
+    
+    :<b>Actions:</b>
+    • Confirm deletion warning
+    • Clear all SQLite tables
+    • Recreate default users;
+    
+  }
+  
+split again
+  -> <b>Chef</b>;
+  
+  partition "CHEF - NEW FEATURES" #FFE6F0 {
+    
+    :Manage Recipes (SQLite)|
+    
+    :<b>CRUD Operations:</b>
+    • Create (name, description, image)
+    • Read (view all recipes)
+    • Update (edit recipe fields)
+    • Delete (with cascade to ingredients);
+    
+    
+    :Manage Recipe Ingredients|
+    
+    :<b>Actions:</b>
+    • Add ingredient via QR scan
+    • Update quantity (1-100%)
+    • Remove ingredient from recipe;
+    
+    
+    :Manage All Ingredients (SQLite)|
+    
+    :<b>CRUD Operations:</b>
+    • Add via QR scan (unique check)
+    • Update ingredient name
+    • Delete (if not used in recipes);
+    
+  }
+  
+split again
+  -> <b>Waiter</b>;
+  
+  partition "WAITER - NO CHANGES" #F5F5F5 {
+    
+    :Existing Features Only|
+    
+    note right
+      No new features
+      in Livrable 2
+    end note
+    
+  }
+  
+end split
+
+:Return to home screen;
+
+stop
+
+@enduml
