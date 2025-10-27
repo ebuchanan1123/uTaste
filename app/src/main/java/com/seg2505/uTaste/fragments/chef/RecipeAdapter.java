@@ -1,5 +1,6 @@
 package com.seg2505.uTaste.fragments.chef;
 
+import static android.view.View.GONE;
 import static com.seg2505.uTaste.utils.MiscUtils.formatDate;
 
 import android.animation.ValueAnimator;
@@ -72,7 +73,7 @@ public class RecipeAdapter extends ListAdapter<Recipe, RecipeAdapter.RecipeViewH
         Recipe recipe = getItem(position);
         holder.recipeName.setText(recipe.getName());
         holder.recipeDescription.setText(recipe.getDescription());
-        holder.recipeIngredients.setText("Some random text to represent a list of ingredient"); // TODO implement this
+        holder.recipeIngredients.setVisibility(GONE); // TODO implement this
         holder.ratingBar.setRating(recipe.getRatingAverage5Stars());
 
         if (recipe.getImagePath() != null && !recipe.getImagePath().isEmpty()) {
@@ -86,7 +87,7 @@ public class RecipeAdapter extends ListAdapter<Recipe, RecipeAdapter.RecipeViewH
 
         // init styling
         boolean isExpanded = expandedRecipeIds.contains(recipe.getId());
-        holder.expandableLayout.setVisibility(isExpanded ? View.VISIBLE : View.GONE);
+        holder.expandableLayout.setVisibility(isExpanded ? View.VISIBLE : GONE);
         holder.expandButton.setRotation(isExpanded ? 0f : 180f);
 
         MaterialCardView cardView = (MaterialCardView) holder.itemView;
@@ -184,7 +185,7 @@ public class RecipeAdapter extends ListAdapter<Recipe, RecipeAdapter.RecipeViewH
             view.getLayoutParams().height = (Integer) animation.getAnimatedValue();
             view.requestLayout();
             if ((Integer) animation.getAnimatedValue() == 0) {
-                view.setVisibility(View.GONE);
+                view.setVisibility(GONE);
             }
         });
         va.setInterpolator(new AccelerateDecelerateInterpolator());

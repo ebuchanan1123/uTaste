@@ -200,7 +200,7 @@ public class AdminWaitersFragment extends Fragment implements WaiterAdapter.List
      * On confirmation, deletes the Waiter and updates the ViewModel.
      * @param u The User (Waiter) to be deleted.
      */
-    private void confirmDelete(User u) { //Confirmation window added when deleting Waiter profile
+    private void confirmDelete(User u) {
         new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.delete_waiter_title)
                 .setMessage(R.string.delete_waiter_message)
@@ -209,7 +209,6 @@ public class AdminWaitersFragment extends Fragment implements WaiterAdapter.List
                 .show();
     }
     
-    // implementing WaiterAdapter.Listener
     @Override public void onEdit(User u) { showEditDialog(u); }
     @Override public void onDelete(User u) { confirmDelete(u); }
 

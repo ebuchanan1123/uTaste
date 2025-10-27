@@ -10,44 +10,42 @@ import androidx.room.TypeConverters;
 /**
  * The main database class for the application, using Room.
  * Defines the database configuration and serves as the app's main access point to the persisted data.
- * Currently only contains the User entity and UserDao.
- * <a href="https://developer.android.com/training/data-storage/room">reference</a>
- *
  */
-@Database(entities = {User.class, Recipe.class}, version = 1)
+@Database(entities = {User.class, Recipe.class, Ingredient.class, RecipeIngredient.class}, version = 2, exportSchema = false)
 @TypeConverters({Converters.class}) // For date and role
 public abstract class AppDatabase extends RoomDatabase {
 
-    public static final String DATABASE_NAME = "uTaste.db";
+    public static final String DATABASE_NAME = "uTastev2.db";
 
     // DAOs
     public abstract UserDao userDao();
     public abstract RecipeDao recipeDao();
+    public abstract IngredientDao ingredientDao();
+    public abstract RecipeIngredientDao recipeIngredientDao();
+
     public static final java.util.concurrent.ExecutorService databaseWriteExecutor =
             java.util.concurrent.Executors.newSingleThreadExecutor();
 
     private static volatile AppDatabase INSTANCE;
-
-    /**
-     * Gets the singleton instance of AppDatabase.
-     * @param context The application context.
-     * @return The singleton instance of AppDatabase.
-     */
     public static AppDatabase getDatabase(Context context) {
-
         synchronized (AppDatabase.class) {
             if (INSTANCE == null) {
-                INSTANCE = Room.databaseBuilder(context.getApplicationContext(),
-                        AppDatabase.class, DATABASE_NAME).build();
+                INSTANCE = Room.databaseBuilder(
+                                context.getApplicationContext(),
+                                AppDatabase.class,
+                                DATABASE_NAME
+                        )
+                        .fallbackToDestructiveMigration()
+                        // In development: Allow destructive recreation
+                        // This will delete and recreate the DB if schema changes
+                        .build();
             }
             return INSTANCE;
-        
         }
-        
     }
 
     /**
-     * Closes the database instance and sets it to null.
+     * Closes the database instance and sets it to null
      */
     public static void destroyInstance() {
         if (INSTANCE != null && INSTANCE.isOpen()) {

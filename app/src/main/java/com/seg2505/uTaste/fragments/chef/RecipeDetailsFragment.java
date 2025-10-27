@@ -21,6 +21,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.SimpleItemAnimator;
 
 import com.android.volley.AuthFailureError;
 import com.android.volley.Request;
@@ -30,11 +31,16 @@ import com.android.volley.toolbox.Volley;
 import com.bumptech.glide.Glide;
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.data.Ingredient;
+import com.seg2505.uTaste.data.IngredientViewModel;
 import com.seg2505.uTaste.data.Recipe;
 import com.seg2505.uTaste.data.RecipeIngredient;
+import com.seg2505.uTaste.data.RecipeIngredientWithIngredient;
 import com.seg2505.uTaste.fragments.chef.adapters.ImageAdapter;
 import com.seg2505.uTaste.fragments.chef.adapters.OnlineImageAdapter;
 import com.seg2505.uTaste.fragments.chef.adapters.RecipeIngredientsAdapter;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -48,10 +54,13 @@ import java.util.Map;
 public class RecipeDetailsFragment extends Fragment {
 
     private RecipeViewModel recipeViewModel;
+    private IngredientViewModel ingredientViewModel;
     private Recipe currentRecipe;
     private ImageView recipeImageView;
     private EditText recipeDescriptionEditText;
     private RecipeIngredientsAdapter ingredientAdapter;
+    private Button addIngredientButton;
+    private boolean waitingForQRScan = false;
     private static final String PEXELS_API_URL = "https://api.pexels.com/v1/search";
     private static final String PEXELS_API_KEY = "j4SkVZUtpRzR1xNUXf6yNgr8VhFsmzsEGtxOy8a2BJ6M8W0d8nkOsQj8";
     private String nextPageUrl; // for "infinite" scrolling
@@ -61,6 +70,7 @@ public class RecipeDetailsFragment extends Fragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         recipeViewModel = new ViewModelProvider(this).get(RecipeViewModel.class);
+        ingredientViewModel = new ViewModelProvider(requireActivity()).get(IngredientViewModel.class);
     }
 
     @Nullable
@@ -71,6 +81,7 @@ public class RecipeDetailsFragment extends Fragment {
         recipeImageView = view.findViewById(R.id.recipe_image_view);
         recipeDescriptionEditText = view.findViewById(R.id.recipe_description_edit_text);
         Button deleteButton = view.findViewById(R.id.button_delete);
+        addIngredientButton = view.findViewById(R.id.add_ingredient_button);
 
         deleteButton.setOnClickListener(v -> deleteRecipe());
 
@@ -78,9 +89,34 @@ public class RecipeDetailsFragment extends Fragment {
 
         if (getArguments() != null) {
             int recipeId = getArguments().getInt("recipeId");
-            recipeViewModel.getRecipeById(recipeId).observe(getViewLifecycleOwner(), this::updateUiWithRecipe);
+
+            // Observe recipe
+            recipeViewModel.getRecipeById(recipeId).observe(getViewLifecycleOwner(), recipe -> {
+                if (recipe != null) {
+                    currentRecipe = recipe;
+                    if (!recipeNameEditText.getText().toString().equals(recipe.getName())) {
+                        recipeNameEditText.setText(recipe.getName());
+                    }
+                    if (!recipeDescriptionEditText.getText().toString().equals(recipe.getDescription())) {
+                        recipeDescriptionEditText.setText(recipe.getDescription());
+                    }
+                    if (recipe.getImagePath() != null && !recipe.getImagePath().isEmpty()) {
+                        Glide.with(requireContext())
+                                .load(recipe.getImagePath())
+                                .into(recipeImageView);
+                    }
+                }
+            });
+
+            // Observe ingredients for this recipe
+            ingredientViewModel.getIngredientsForRecipe(recipeId).observe(getViewLifecycleOwner(), recipeIngredientsWithIngredient -> {
+                if (recipeIngredientsWithIngredient != null) {
+                    ingredientAdapter.setRecipeIngredientsWithIngredient(recipeIngredientsWithIngredient);
+                }
+            });
         }
 
+        // Text change listeners
         recipeNameEditText.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
@@ -108,60 +144,6 @@ public class RecipeDetailsFragment extends Fragment {
         });
 
         return view;
-    }
-
-    private void updateUiWithRecipe(Recipe recipe) {
-        if (recipe == null) return;
-        currentRecipe = recipe;
-        EditText recipeNameEditText = requireView().findViewById(R.id.recipe_name_text_view);
-        if (!recipeNameEditText.getText().toString().equals(recipe.getName())) {
-            recipeNameEditText.setText(recipe.getName());
-        }
-        if (!recipeDescriptionEditText.getText().toString().equals(recipe.getDescription())) {
-            recipeDescriptionEditText.setText(recipe.getDescription());
-        }
-        if (recipe.getImagePath() != null && !recipe.getImagePath().isEmpty()) {
-            Glide.with(requireContext())
-                    .load(recipe.getImagePath())
-                    .into(recipeImageView);
-        }
-
-        //TODO this is just dummy data for testing
-        List<RecipeIngredient> dummyIngredients = new ArrayList<>();
-        for (int i = 1; i <= 5; i++) {
-            Ingredient ingredient = new Ingredient("Dummy Ingredient " + i);
-            RecipeIngredient recipeIngredient = new RecipeIngredient(recipe.getId(), i, String.valueOf(i * 10)); // e.g., 10, 20, 30...
-            recipeIngredient.setIngredient(ingredient);
-            dummyIngredients.add(recipeIngredient);
-        }
-        ingredientAdapter.setRecipeIngredients(dummyIngredients);
-    }
-
-    private void deleteRecipe() {
-        if (currentRecipe != null) {
-            new AlertDialog.Builder(getContext())
-                    .setTitle("Delete Recipe")
-                    .setMessage("Are you sure you want to delete this recipe?")
-                    .setPositiveButton("DELETE", (dialog, which) -> {
-                        recipeViewModel.delete(currentRecipe);
-                        NavHostFragment.findNavController(this).popBackStack();
-                    })
-                    .setNegativeButton("CANCEL", null)
-                    .show();
-        }
-    }
-
-    private void showImageSourceDialog() {
-        new AlertDialog.Builder(getContext())
-                .setTitle("Choose Image Source")
-                .setItems(new CharSequence[]{"Local Images", "Online Images"}, (dialog, which) -> {
-                    if (which == 0) {
-                        localImagePicker();
-                    } else {
-                        onlineImagePicker();
-                    }
-                })
-                .show();
     }
 
     private void onImageSelected(String imageUri, AlertDialog dialog) {
@@ -271,13 +253,282 @@ public class RecipeDetailsFragment extends Fragment {
         dialog.show();
     }
 
+    private void deleteRecipe() {
+        if (currentRecipe != null) {
+            new AlertDialog.Builder(getContext())
+                    .setTitle("Delete Recipe")
+                    .setMessage("Are you sure you want to delete this recipe?")
+                    .setPositiveButton("DELETE", (dialog, which) -> {
+                        recipeViewModel.delete(currentRecipe);
+                        NavHostFragment.findNavController(this).popBackStack();
+                    })
+                    .setNegativeButton("CANCEL", null)
+                    .show();
+        }
+    }
+
+    private void showImageSourceDialog() {
+        new AlertDialog.Builder(getContext())
+                .setTitle("Choose Image Source")
+                .setItems(new CharSequence[]{"Local Images", "Online Images"}, (dialog, which) -> {
+                    if (which == 0) {
+                        localImagePicker();
+                    } else {
+                        onlineImagePicker();
+                    }
+                })
+                .show();
+    }
+
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        // Setup ingredients RecyclerView
         RecyclerView ingredientsRecyclerView = view.findViewById(R.id.ingredients_recycler_view);
         ingredientsRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         ingredientAdapter = new RecipeIngredientsAdapter();
         ingredientsRecyclerView.setAdapter(ingredientAdapter);
+
+        ingredientsRecyclerView.setItemAnimator(null);
+
+        // Set up adapter listeners
+        ingredientAdapter.setOnIngredientQuantityChangeListener((recipeIngredient, newQuantity) -> {
+            // Update quantity in database
+            ingredientViewModel.updateRecipeIngredient(recipeIngredient);
+        });
+
+        ingredientAdapter.setOnIngredientDeleteListener((recipeIngredient, position) -> {
+            new AlertDialog.Builder(requireContext())
+                    .setTitle("Delete Ingredient")
+                    .setMessage("Remove " + recipeIngredient.getIngredient().getName() + " from recipe?")
+                    .setPositiveButton("DELETE", (dialog, which) -> {
+                        ingredientViewModel.removeIngredientFromRecipe(recipeIngredient);
+
+                        Toast.makeText(requireContext(), "Ingredient removed", Toast.LENGTH_SHORT).show();
+                    })
+                    .setNegativeButton("CANCEL", null)
+                    .show();
+        });
+
+        // Add ingredient button
+        addIngredientButton.setOnClickListener(v -> {
+            new AlertDialog.Builder(requireContext())
+                    .setTitle("Add Ingredient")
+                    .setMessage("Choose how to add ingredient:")
+                    .setPositiveButton("Scan QR Code", (dialog, which) -> {
+                        waitingForQRScan = true;
+                        NavHostFragment.findNavController(this)
+                                .navigate(R.id.action_recipeDetailsFragment_to_qrScannerFragment);
+                    })
+                    .setNegativeButton("Select from List", (dialog, which) -> {
+                        showSelectIngredientDialog();
+                    })
+                    .setNeutralButton("Cancel", null)
+                    .show();
+        });
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+
+        // Check if returning from QR scanner
+        if (waitingForQRScan) {
+            waitingForQRScan = false;
+
+            // Get scanned QR code
+            String qrCode = ingredientViewModel.getScannedQrCode().getValue();
+
+            if (qrCode != null && !qrCode.isEmpty()) {
+                handleScannedQRCode(qrCode);
+                ingredientViewModel.clearScannedQrCode();
+            }
+        }
+    }
+
+    /**
+     * Handle scanned QR code
+     */
+    private void handleScannedQRCode(String qrCode) {
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        executor.execute(() -> {
+            try {
+                Ingredient ingredient = ingredientViewModel.getIngredientByQrCode(qrCode).get();
+
+                requireActivity().runOnUiThread(() -> {
+                    if (ingredient != null) {
+                        // Ingredient exists
+                        showQuantityDialogAndAdd(ingredient);
+                    } else {
+                        // Ingredient doesn't exist
+                        showCreateIngredientDialog(qrCode);
+                    }
+                });
+            } catch (Exception e) {
+                requireActivity().runOnUiThread(() ->
+                        Toast.makeText(requireContext(),
+                                "Error checking ingredient: " + e.getMessage(),
+                                Toast.LENGTH_SHORT).show()
+                );
+            }
+        });
+    }
+
+    /**
+     * Show dialog to create new ingredient from scanned QR
+     */
+    private void showCreateIngredientDialog(String qrCode) {
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_add_ingredient, null);
+        EditText etName = dialogView.findViewById(R.id.et_ingredient_name);
+        EditText etQrCode = dialogView.findViewById(R.id.et_qr_code);
+
+        // Pre-fill QR code
+        etQrCode.setText(qrCode);
+        etQrCode.setEnabled(false);
+
+        AlertDialog dialog = new AlertDialog.Builder(requireContext())
+                .setTitle("New Ingredient Scanned")
+                .setMessage("This ingredient doesn't exist. Create it?")
+                .setView(dialogView)
+                .setPositiveButton("Create & Add", null)
+                .setNegativeButton("Cancel", (d, which) -> d.dismiss())
+                .create();
+
+        dialog.show();
+
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String name = etName.getText().toString().trim();
+
+            if (name.isEmpty()) {
+                etName.setError("Name is required");
+                return;
+            }
+
+            // Create ingredient
+            Ingredient newIngredient = new Ingredient(qrCode, name);
+
+            ExecutorService executor = Executors.newSingleThreadExecutor();
+            executor.execute(() -> {
+                try {
+                    Long ingredientId = ingredientViewModel.insertIngredient(newIngredient).get();
+                    newIngredient.setId(ingredientId.intValue());
+
+                    requireActivity().runOnUiThread(() -> {
+                        dialog.dismiss();
+                        Toast.makeText(requireContext(), "Ingredient created!", Toast.LENGTH_SHORT).show();
+                        showQuantityDialogAndAdd(newIngredient);
+                    });
+                } catch (Exception e) {
+                    requireActivity().runOnUiThread(() ->
+                            Toast.makeText(requireContext(),
+                                    "Error creating ingredient: " + e.getMessage(),
+                                    Toast.LENGTH_SHORT).show()
+                    );
+                }
+            });
+        });
+    }
+
+    /**
+     * Show dialog to select ingredient from existing list
+     */
+    private void showSelectIngredientDialog() {
+        ingredientViewModel.getAllIngredients().observe(getViewLifecycleOwner(), allIngredients -> {
+            if (allIngredients == null || allIngredients.isEmpty()) {
+                Toast.makeText(requireContext(),
+                        "No ingredients available. Scan QR code to add new ingredients.",
+                        Toast.LENGTH_LONG).show();
+                return;
+            }
+
+            String[] ingredientNames = new String[allIngredients.size()];
+            for (int i = 0; i < allIngredients.size(); i++) {
+                ingredientNames[i] = allIngredients.get(i).getName();
+            }
+
+            new AlertDialog.Builder(requireContext())
+                    .setTitle("Select Ingredient")
+                    .setItems(ingredientNames, (dialog, which) -> {
+                        Ingredient selectedIngredient = allIngredients.get(which);
+                        showQuantityDialogAndAdd(selectedIngredient);
+                    })
+                    .setNegativeButton("Cancel", null)
+                    .show();
+        });
+    }
+
+    private void showQuantityDialogAndAdd(Ingredient ingredient) {
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_add_ingredient_to_recipe, null);
+        EditText etQuantity = dialogView.findViewById(R.id.et_quantity);
+        dialogView.findViewById(R.id.tv_ingredient_info).setVisibility(View.VISIBLE);
+        ((android.widget.TextView)dialogView.findViewById(R.id.tv_ingredient_info))
+                .setText("Adding: " + ingredient.getName());
+
+        AlertDialog dialog = new AlertDialog.Builder(requireContext())
+                .setTitle("Set Quantity")
+                .setView(dialogView)
+                .setPositiveButton("Add", null)
+                .setNegativeButton("Cancel", (d, which) -> d.dismiss())
+                .create();
+
+        dialog.show();
+
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String quantityStr = etQuantity.getText().toString().trim();
+
+            if (quantityStr.isEmpty()) {
+                etQuantity.setError("Quantity is required");
+                return;
+            }
+
+            try {
+                int quantity = Integer.parseInt(quantityStr);
+                if (quantity < 1 || quantity > 100) {
+                    etQuantity.setError("Quantity must be between 1 and 100");
+                    return;
+                }
+
+                // Check if already in recipe
+                ExecutorService executor = Executors.newSingleThreadExecutor();
+                executor.execute(() -> {
+                    try {
+                        Boolean exists = ingredientViewModel.isIngredientInRecipe(
+                                currentRecipe.getId(),
+                                ingredient.getId()
+                        ).get();
+
+                        requireActivity().runOnUiThread(() -> {
+                            if (Boolean.TRUE.equals(exists)) {
+                                Toast.makeText(requireContext(),
+                                        "Ingredient already in recipe!",
+                                        Toast.LENGTH_SHORT).show();
+                                dialog.dismiss();
+                            } else {
+                                // Add to recipe
+                                RecipeIngredient recipeIngredient = new RecipeIngredient(
+                                        currentRecipe.getId(),
+                                        ingredient.getId(),
+                                        quantity
+                                );
+
+                                ingredientViewModel.addIngredientToRecipe(recipeIngredient);
+                                Toast.makeText(requireContext(), "Ingredient added!", Toast.LENGTH_SHORT).show();
+                                dialog.dismiss();
+                            }
+                        });
+                    } catch (Exception e) {
+                        requireActivity().runOnUiThread(() ->
+                                Toast.makeText(requireContext(),
+                                        "Error: " + e.getMessage(),
+                                        Toast.LENGTH_SHORT).show()
+                        );
+                    }
+                });
+
+            } catch (NumberFormatException e) {
+                etQuantity.setError("Please enter a valid number");
+            }
+        });
     }
 }
