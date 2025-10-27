@@ -23,10 +23,12 @@ import androidx.navigation.ui.NavigationUI;
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.data.UserViewModel;
 import com.seg2505.uTaste.databinding.ActivityLoggedInBaseBinding;
+import com.seg2505.uTaste.utils.KeyboardDismisser;
 import com.seg2505.uTaste.utils.UserLaunchNavigationHelper;
 
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 
@@ -45,6 +47,7 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
 
     protected NavController navController;
     protected NavHostFragment navHostFragment;
+    protected Toolbar toolbar;
     /**
      * The subclasses will provide their binding inflater (their layout)
      * */
@@ -94,6 +97,7 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
             }
         });
 
+        new KeyboardDismisser(this, List.of(toolbar));
 
     }
 
@@ -115,7 +119,7 @@ public abstract class LoggedInActivity<VB extends ViewDataBinding> extends BaseA
      * Sets up the toolbar with navigation and profile button.
      */
     protected void setupToolbar() {
-        Toolbar toolbar = baseBinding.baseToolbar;
+        toolbar = baseBinding.baseToolbar;
         setSupportActionBar(toolbar);
 
         ViewCompat.setOnApplyWindowInsetsListener(toolbar, (v, insets) -> {

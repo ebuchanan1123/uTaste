@@ -10,7 +10,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -34,13 +33,11 @@ import com.seg2505.uTaste.data.Ingredient;
 import com.seg2505.uTaste.data.IngredientViewModel;
 import com.seg2505.uTaste.data.Recipe;
 import com.seg2505.uTaste.data.RecipeIngredient;
-import com.seg2505.uTaste.data.RecipeIngredientWithIngredient;
+import com.seg2505.uTaste.databinding.FragmentRecipeDetailsBinding;
 import com.seg2505.uTaste.fragments.chef.adapters.ImageAdapter;
 import com.seg2505.uTaste.fragments.chef.adapters.OnlineImageAdapter;
 import com.seg2505.uTaste.fragments.chef.adapters.RecipeIngredientsAdapter;
-
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import com.seg2505.uTaste.utils.KeyboardDismisser;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -50,16 +47,16 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class RecipeDetailsFragment extends Fragment {
 
+    private FragmentRecipeDetailsBinding binding;
     private RecipeViewModel recipeViewModel;
     private IngredientViewModel ingredientViewModel;
     private Recipe currentRecipe;
-    private ImageView recipeImageView;
-    private EditText recipeDescriptionEditText;
     private RecipeIngredientsAdapter ingredientAdapter;
-    private Button addIngredientButton;
     private boolean waitingForQRScan = false;
     private static final String PEXELS_API_URL = "https://api.pexels.com/v1/search";
     private static final String PEXELS_API_KEY = "j4SkVZUtpRzR1xNUXf6yNgr8VhFsmzsEGtxOy8a2BJ6M8W0d8nkOsQj8";
@@ -76,16 +73,14 @@ public class RecipeDetailsFragment extends Fragment {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_recipe_details, container, false);
-        EditText recipeNameEditText = view.findViewById(R.id.recipe_name_text_view);
-        recipeImageView = view.findViewById(R.id.recipe_image_view);
-        recipeDescriptionEditText = view.findViewById(R.id.recipe_description_edit_text);
-        Button deleteButton = view.findViewById(R.id.button_delete);
-        addIngredientButton = view.findViewById(R.id.add_ingredient_button);
+        binding = FragmentRecipeDetailsBinding.inflate(inflater, container, false);
+        View view = binding.getRoot();
 
-        deleteButton.setOnClickListener(v -> deleteRecipe());
+        new KeyboardDismisser(requireActivity(), List.of(binding.recipeDetailsContainer));
 
-        recipeImageView.setOnClickListener(v -> showImageSourceDialog());
+        binding.buttonDelete.setOnClickListener(v -> deleteRecipe());
+
+        binding.recipeImageView.setOnClickListener(v -> showImageSourceDialog());
 
         if (getArguments() != null) {
             int recipeId = getArguments().getInt("recipeId");
@@ -94,16 +89,16 @@ public class RecipeDetailsFragment extends Fragment {
             recipeViewModel.getRecipeById(recipeId).observe(getViewLifecycleOwner(), recipe -> {
                 if (recipe != null) {
                     currentRecipe = recipe;
-                    if (!recipeNameEditText.getText().toString().equals(recipe.getName())) {
-                        recipeNameEditText.setText(recipe.getName());
+                    if (!binding.recipeNameTextView.getText().toString().equals(recipe.getName())) {
+                        binding.recipeNameTextView.setText(recipe.getName());
                     }
-                    if (!recipeDescriptionEditText.getText().toString().equals(recipe.getDescription())) {
-                        recipeDescriptionEditText.setText(recipe.getDescription());
+                    if (!binding.recipeDescriptionEditText.getText().toString().equals(recipe.getDescription())) {
+                        binding.recipeDescriptionEditText.setText(recipe.getDescription());
                     }
                     if (recipe.getImagePath() != null && !recipe.getImagePath().isEmpty()) {
                         Glide.with(requireContext())
                                 .load(recipe.getImagePath())
-                                .into(recipeImageView);
+                                .into(binding.recipeImageView);
                     }
                 }
             });
@@ -117,7 +112,7 @@ public class RecipeDetailsFragment extends Fragment {
         }
 
         // Text change listeners
-        recipeNameEditText.addTextChangedListener(new TextWatcher() {
+        binding.recipeNameTextView.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
 
@@ -130,7 +125,7 @@ public class RecipeDetailsFragment extends Fragment {
             }
         });
 
-        recipeDescriptionEditText.addTextChangedListener(new TextWatcher() {
+        binding.recipeDescriptionEditText.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
 
@@ -146,12 +141,18 @@ public class RecipeDetailsFragment extends Fragment {
         return view;
     }
 
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+
     private void onImageSelected(String imageUri, AlertDialog dialog) {
         if (currentRecipe != null) {
             currentRecipe.setImagePath(imageUri);
             recipeViewModel.update(currentRecipe);
         }
-        Glide.with(requireContext()).load(imageUri).into(recipeImageView);
+        Glide.with(requireContext()).load(imageUri).into(binding.recipeImageView);
         dialog.dismiss();
     }
 
@@ -285,12 +286,11 @@ public class RecipeDetailsFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         // Setup ingredients RecyclerView
-        RecyclerView ingredientsRecyclerView = view.findViewById(R.id.ingredients_recycler_view);
-        ingredientsRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        binding.ingredientsLayout.ingredientsRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         ingredientAdapter = new RecipeIngredientsAdapter();
-        ingredientsRecyclerView.setAdapter(ingredientAdapter);
+        binding.ingredientsLayout.ingredientsRecyclerView.setAdapter(ingredientAdapter);
 
-        ingredientsRecyclerView.setItemAnimator(null);
+        ((SimpleItemAnimator) binding.ingredientsLayout.ingredientsRecyclerView.getItemAnimator()).setSupportsChangeAnimations(false);
 
         // Set up adapter listeners
         ingredientAdapter.setOnIngredientQuantityChangeListener((recipeIngredient, newQuantity) -> {
@@ -312,7 +312,7 @@ public class RecipeDetailsFragment extends Fragment {
         });
 
         // Add ingredient button
-        addIngredientButton.setOnClickListener(v -> {
+        binding.ingredientsLayout.addIngredientButton.setOnClickListener(v -> {
             new AlertDialog.Builder(requireContext())
                     .setTitle("Add Ingredient")
                     .setMessage("Choose how to add ingredient:")
@@ -389,7 +389,7 @@ public class RecipeDetailsFragment extends Fragment {
 
         AlertDialog dialog = new AlertDialog.Builder(requireContext())
                 .setTitle("New Ingredient Scanned")
-                .setMessage("This ingredient doesn't exist. Create it?")
+                .setMessage("This ingredient doesn\'t exist. Create it?")
                 .setView(dialogView)
                 .setPositiveButton("Create & Add", null)
                 .setNegativeButton("Cancel", (d, which) -> d.dismiss())

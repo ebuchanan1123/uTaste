@@ -36,10 +36,12 @@ import com.seg2505.uTaste.data.User;
 import com.seg2505.uTaste.data.UserRepository;
 import com.seg2505.uTaste.data.UserViewModel;
 import com.seg2505.uTaste.databinding.FragmentProfileBinding;
+import com.seg2505.uTaste.utils.KeyboardDismisser;
 import com.seg2505.uTaste.utils.UserHelpers;
 import com.seg2505.uTaste.utils.UserLaunchNavigationHelper;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.Executors;
 import java.util.function.Function;
@@ -77,6 +79,8 @@ public class ProfileFragment extends Fragment {
         binding.setLifecycleOwner(getViewLifecycleOwner());
         binding.setProfileVm(profileViewModel);
         binding.setUserVm(userViewModel);
+
+        new KeyboardDismisser(requireActivity(), List.of(binding.profileContainer, binding.btnApplyLayoutContainer));
 
         return binding.getRoot();
     }

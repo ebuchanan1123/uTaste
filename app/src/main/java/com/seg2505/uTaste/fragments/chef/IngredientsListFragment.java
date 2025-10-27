@@ -24,7 +24,9 @@ import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.data.Ingredient;
 import com.seg2505.uTaste.data.IngredientViewModel;
 import com.seg2505.uTaste.fragments.chef.adapters.IngredientAdapter;
+import com.seg2505.uTaste.utils.KeyboardDismisser;
 
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -52,6 +54,8 @@ public class IngredientsListFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_ingredients_list, container, false);
+
+        new KeyboardDismisser(requireActivity(), List.of(view));
 
         recyclerView = view.findViewById(R.id.recycler_view_ingredients);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));

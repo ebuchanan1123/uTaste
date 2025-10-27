@@ -19,6 +19,7 @@ import com.seg2505.uTaste.data.UserRepository;
 import com.seg2505.uTaste.databinding.ActivityAuthenticationBinding;
 import com.seg2505.uTaste.data.AppDatabase;
 import com.seg2505.uTaste.data.User;
+import com.seg2505.uTaste.utils.KeyboardDismisser;
 import com.seg2505.uTaste.utils.Security;
 
 import java.util.List;
@@ -55,6 +56,7 @@ public class AuthenticationActivity extends BaseActivity {
                 }
         );
 
+        new KeyboardDismisser(this, List.of(authBinding.container));
 
     }
 

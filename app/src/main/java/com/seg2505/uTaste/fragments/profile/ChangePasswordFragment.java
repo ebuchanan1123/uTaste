@@ -22,6 +22,8 @@ import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.data.User;
 import com.seg2505.uTaste.data.UserViewModel;
 import com.seg2505.uTaste.databinding.FragmentChangePasswordBinding;
+import com.seg2505.uTaste.utils.KeyboardDismisser;
+import java.util.List;
 
 /**
  * Fragment for changing user password
@@ -39,6 +41,7 @@ public class ChangePasswordFragment extends Fragment {
                              @Nullable Bundle savedInstanceState) {
         binding = DataBindingUtil.inflate(inflater, R.layout.fragment_change_password, container, false);
 
+        new KeyboardDismisser(requireActivity(), List.of(binding.changePasswordContainer));
         // Get UserViewModel from Activity scope
         userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
         binding.setLifecycleOwner(getViewLifecycleOwner());
