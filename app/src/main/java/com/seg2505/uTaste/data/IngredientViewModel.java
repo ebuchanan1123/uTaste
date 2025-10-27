@@ -6,6 +6,7 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Transformations;
 
 import java.util.List;
 import java.util.concurrent.Future;
@@ -14,6 +15,8 @@ public class IngredientViewModel extends AndroidViewModel {
 
     private final IngredientRepository ingredientRepository;
     private final LiveData<List<Ingredient>> allIngredients;
+    private final MutableLiveData<String> searchQuery = new MutableLiveData<>("");
+    private final LiveData<List<Ingredient>> filteredIngredients;
 
     // Action flags for navigation and UI events
     private final MutableLiveData<Boolean> doNavigateToScanner = new MutableLiveData<>(false);
@@ -23,19 +26,38 @@ public class IngredientViewModel extends AndroidViewModel {
         super(application);
         ingredientRepository = new IngredientRepository(application);
         allIngredients = ingredientRepository.getAllIngredients();
+
+        //properly sets the filtered list with the latest searchQuery
+        filteredIngredients = Transformations.switchMap(searchQuery, query -> {
+            if (query == null || query.trim().isEmpty()) {
+                return allIngredients;
+            } else {
+                String searchQueryWithWildcards = "%" + query + "%";
+                return ingredientRepository.searchIngredients(searchQueryWithWildcards);
+            }
+        });
+    }
+
+    /**
+     * The Fragment will observe this LiveData to get the filtered list of ingredients.
+     */
+    public LiveData<List<Ingredient>> getFilteredIngredients() {
+        return filteredIngredients;
     }
 
     public LiveData<List<Ingredient>> getAllIngredients() {
         return allIngredients;
     }
 
-    public LiveData<Ingredient> getIngredientById(int id) {
-        return ingredientRepository.getIngredientById(id);
+    /**
+     * The Fragment will call this method to update the search query.
+     */
+    public void setFilter(String query) {
+        searchQuery.setValue(query);
     }
 
-    public LiveData<List<Ingredient>> searchIngredients(String query) {
-        String searchQuery = "%" + query + "%";
-        return ingredientRepository.searchIngredients(searchQuery);
+    public LiveData<Ingredient> getIngredientById(int id) {
+        return ingredientRepository.getIngredientById(id);
     }
 
     public Future<Boolean> ingredientExistsWithQrCode(String qrCodeId) {

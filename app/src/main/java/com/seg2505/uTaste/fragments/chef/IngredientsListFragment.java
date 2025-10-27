@@ -2,8 +2,7 @@ package com.seg2505.uTaste.fragments.chef;
 
 import android.app.AlertDialog;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -26,6 +25,7 @@ import com.seg2505.uTaste.data.IngredientViewModel;
 import com.seg2505.uTaste.fragments.chef.adapters.IngredientAdapter;
 import com.seg2505.uTaste.utils.KeyboardDismisser;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -75,7 +75,9 @@ public class IngredientsListFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        ingredientViewModel.getAllIngredients().observe(getViewLifecycleOwner(), ingredients -> {
+        // This single observer will now handle updates from the search query
+        ingredientViewModel.getFilteredIngredients().observe(getViewLifecycleOwner(), ingredients -> {
+            Log.d("IngredientsListFragment", "Received new list of ingredients: " + ingredients);
             if (ingredients != null) {
                 ingredientAdapter.submitList(ingredients);
             }
@@ -84,55 +86,30 @@ public class IngredientsListFragment extends Fragment {
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
             public boolean onQueryTextSubmit(String query) {
-                return false;
+                return false; // No action on submit
             }
 
             @Override
             public boolean onQueryTextChange(String newText) {
-                if (newText == null || newText.trim().isEmpty()) {
-                    // Show all ingredients
-                    ingredientViewModel.getAllIngredients().observe(getViewLifecycleOwner(), ingredients -> {
-                        if (ingredients != null) {
-                            ingredientAdapter.submitList(ingredients);
-                        }
-                    });
-                } else {
-                    // Search ingredients
-                    ingredientViewModel.searchIngredients(newText).observe(getViewLifecycleOwner(), ingredients -> {
-                        if (ingredients != null) {
-                            ingredientAdapter.submitList(ingredients);
-                        }
-                    });
-                }
+                // Simply update the filter in the ViewModel. The LiveData observer will handle the rest.
+                ingredientViewModel.setFilter(newText);
                 return true;
             }
         });
 
 
-        ingredientAdapter.setOnIngredientClickListener(ingredient -> {
-            // Show ingredient details
-            showIngredientDetailsDialog(ingredient);
-        });
+        // Show ingredient details
+        ingredientAdapter.setOnIngredientClickListener(this::showIngredientDetailsDialog);
 
-        ingredientAdapter.setOnIngredientEditListener(ingredient -> {
-            // Edit ingredient
-            showEditIngredientDialog(ingredient);
-        });
+        ingredientAdapter.setOnIngredientEditListener(this::showEditIngredientDialog);
 
-        ingredientAdapter.setOnIngredientDeleteListener(ingredient -> {
-            // Delete ingredient with confirmation
-            showDeleteConfirmationDialog(ingredient);
-        });
+        ingredientAdapter.setOnIngredientDeleteListener(this::showDeleteConfirmationDialog);
 
         // Add ingredient manually
-        fabAddIngredient.setOnClickListener(v -> {
-            showAddIngredientDialog();
-        });
+        fabAddIngredient.setOnClickListener(v -> showAddIngredientDialog());
 
         // Scan QR Code
-        fabScanQR.setOnClickListener(v -> {
-            navigateToQRScanner();
-        });
+        fabScanQR.setOnClickListener(v -> navigateToQRScanner());
 
         ingredientViewModel.getScannedQrCode().observe(getViewLifecycleOwner(), qrCode -> {
             if (qrCode != null && !qrCode.isEmpty()) {
@@ -278,9 +255,12 @@ public class IngredientsListFragment extends Fragment {
                 return;
             }
 
-            ingredient.setName(name);
-            ingredient.setQrCodeId(qrCode.isEmpty() ? null : qrCode);
-            ingredientViewModel.updateIngredient(ingredient);
+        Ingredient updated = new Ingredient(qrCode.isEmpty() ? null : qrCode, // TODO why dont i need to do this for recipe?
+            name,
+            ingredient.getCreatedAt(),
+            new java.util.Date());
+        updated.setId(ingredient.getId());
+        ingredientViewModel.updateIngredient(updated);
             Toast.makeText(requireContext(), "Ingredient updated!", Toast.LENGTH_SHORT).show();
             dialog.dismiss();
         });
