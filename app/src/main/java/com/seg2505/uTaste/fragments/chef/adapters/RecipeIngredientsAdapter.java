@@ -18,6 +18,7 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.data.RecipeIngredient;
 import com.seg2505.uTaste.data.RecipeIngredientWithIngredient;
+import com.seg2505.uTaste.utils.MiscUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -217,8 +218,13 @@ public class RecipeIngredientsAdapter extends RecyclerView.Adapter<RecipeIngredi
     private void showIngredientInfoDialog(View view, RecipeIngredient recipeIngredient) {
         String ingredientName = recipeIngredient.getIngredient().getName();
         String qrCode = recipeIngredient.getIngredient().getQrCodeId();
+        String createdAt = MiscUtils.formatDate(recipeIngredient.getIngredient().getCreatedAt());
+        String lastModified = MiscUtils.formatDate(recipeIngredient.getIngredient().getLastModified());
+
         String message = "QR Code: " + (qrCode != null ? qrCode : "N/A") + "\n" +
-                "Quantity: " + recipeIngredient.getQuantity() + "%";
+                "Quantity: " + recipeIngredient.getQuantity() + "%\n" +
+                "Created: " + createdAt + "\n" +
+                "Last Modified: " + lastModified;
 
         new AlertDialog.Builder(view.getContext())
                 .setTitle(ingredientName)

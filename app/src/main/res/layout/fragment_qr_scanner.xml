@@ -52,6 +52,7 @@
         android:layout_gravity="bottom|center_horizontal"
         android:textColor="@android:color/white"
         android:backgroundTint="@color/gray1"
-        style="?attr/materialButtonOutlinedStyle" />
+        style="?attr/materialButtonOutlinedStyle"
+        android:layout_marginBottom="32dp"/>
 
 </LinearLayout>
