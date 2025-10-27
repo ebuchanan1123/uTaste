@@ -60,7 +60,12 @@ public interface UserDao {
     @Query("SELECT email FROM user")
     List<String> getAllEmailsSync();
 
-
     @Query("SELECT * FROM user WHERE role = :role")
     List<User> getByRole(Role role);
+
+    @Query("SELECT * FROM `user` WHERE role = :role LIMIT 1")
+    User loadOneByRole(Role role);
+
 }
+
+

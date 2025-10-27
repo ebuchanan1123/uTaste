@@ -27,12 +27,16 @@ import com.seg2505.uTaste.data.UserViewModel;
 import com.seg2505.uTaste.databinding.FragmentAdminHomeBinding;
 import com.seg2505.uTaste.utils.UserHelpers;
 import com.seg2505.uTaste.utils.UserLaunchNavigationHelper;
+import com.seg2505.uTaste.data.UserRepository;
 
-/**
- * A fragment representing the Admin home screen.
- * Currently only has the option to delete the database.
- * */
+import android.widget.Toast;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+
+
+
 public class AdminFragment extends Fragment {
+    private UserRepository repo;
 
     private FragmentAdminHomeBinding binding;
     private UserViewModel userVm;
@@ -41,6 +45,8 @@ public class AdminFragment extends Fragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         userVm = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
+        if (repo == null) repo = new UserRepository(requireActivity().getApplication());
+
     }
 
     @Nullable
@@ -63,9 +69,27 @@ public class AdminFragment extends Fragment {
             nav.navigate(R.id.action_adminFragment_to_adminWaitersFragment);
         });
 
+
         binding.cardDeleteDB.setOnClickListener(v -> {
             onDeleteDBClicked();
         });
+
+        View btnResetAdmin = view.findViewById(R.id.btn_reset_admin_pwd);
+        View btnResetChef  = view.findViewById(R.id.btn_reset_chef_pwd);
+
+        if (btnResetAdmin != null) {
+            btnResetAdmin.setOnClickListener(v ->
+                    showResetConfirm(Role.ADMIN,
+                            "You are about to reset the admin account password. Are you sure whatever you are doing is worth it?")
+            );
+        }
+        if (btnResetChef != null) {
+            btnResetChef.setOnClickListener(v ->
+                    showResetConfirm(Role.CHEF,
+                            "You are about to reset the chef account password. Are you sure whatever you are doing is worth it?")
+            );
+        }
+
     }
 
     private void onDeleteDBClicked() {
@@ -90,7 +114,6 @@ public class AdminFragment extends Fragment {
         });
     }
 
-    //Warning before deleting database
     public void showDeleteDatabaseAlert(Runnable onConfirm) {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext(), R.style.AppTheme_Dialog_Rounded);
         LayoutInflater inflater = this.getLayoutInflater();
@@ -112,4 +135,30 @@ public class AdminFragment extends Fragment {
 
         helpDialog.show();
     }
+
+    private void showResetConfirm(Role role, String message) {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Reset password to default")
+                .setMessage(message)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton("Reset", (d, w) -> {
+                    repo.getOneByRole(role, user -> {
+                        String who = (role == Role.ADMIN) ? "Admin" : "Chef";
+                        if (user == null) {
+                            Toast.makeText(requireContext(),
+                                    "Could not find " + who + " user.",
+                                    Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        repo.resetPasswordToDefault(user, success -> {
+                            Toast.makeText(requireContext(),
+                                    success ? (who + " password reset to default.")
+                                            : ("Could not reset " + who + " password."),
+                                    Toast.LENGTH_SHORT).show();
+                        });
+                    });
+                })
+                .show();
+    }
+
 }

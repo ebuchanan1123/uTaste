@@ -42,6 +42,12 @@
     <string name="action_confirm">Done!</string>
     <string name="error_invalid_email">Email invalid, please use another</string>
     <string name="pfp">Profile picture</string>
+    <string name="admin_pwd_reset">Reset Admin Password</string>
+    <string name="admin_pwd_reset_message">Resets admin password to default</string>
+    <string name="chef_pwd_reset">Reset Chef Password</string>
+    <string name="chef_pwd_reset_message">Resets chef password to default</string>
+
+
 
 
 
