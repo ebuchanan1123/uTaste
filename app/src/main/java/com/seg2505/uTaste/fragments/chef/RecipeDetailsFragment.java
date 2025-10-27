@@ -20,6 +20,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.SimpleItemAnimator;
 
 import com.bumptech.glide.Glide;
 import com.seg2505.uTaste.R;
@@ -31,8 +32,9 @@ import com.seg2505.uTaste.data.RecipeIngredientWithIngredient;
 import com.seg2505.uTaste.fragments.chef.adapters.ImageAdapter;
 import com.seg2505.uTaste.fragments.chef.adapters.RecipeIngredientsAdapter;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 
 public class RecipeDetailsFragment extends Fragment {
 
@@ -43,6 +45,7 @@ public class RecipeDetailsFragment extends Fragment {
     private EditText recipeDescriptionEditText;
     private RecipeIngredientsAdapter ingredientAdapter;
     private Button addIngredientButton;
+    private boolean waitingForQRScan = false;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -74,7 +77,8 @@ public class RecipeDetailsFragment extends Fragment {
                         .show();
             }
         });
-        //TODO maybe i can refactor this?
+
+        // Image selection dialog
         recipeImageView.setOnClickListener(v -> {
             AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
             View dialogView = getLayoutInflater().inflate(R.layout.dialog_image_grid, null);
@@ -97,8 +101,12 @@ public class RecipeDetailsFragment extends Fragment {
 
             dialog.show();
         });
+
+        // Load recipe data
         if (getArguments() != null) {
             int recipeId = getArguments().getInt("recipeId");
+
+            // Observe recipe
             recipeViewModel.getRecipeById(recipeId).observe(getViewLifecycleOwner(), recipe -> {
                 if (recipe != null) {
                     currentRecipe = recipe;
@@ -124,6 +132,7 @@ public class RecipeDetailsFragment extends Fragment {
             });
         }
 
+        // Text change listeners
         recipeNameEditText.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
@@ -156,45 +165,161 @@ public class RecipeDetailsFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+
+        // Setup ingredients RecyclerView
         RecyclerView ingredientsRecyclerView = view.findViewById(R.id.ingredients_recycler_view);
         ingredientsRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         ingredientAdapter = new RecipeIngredientsAdapter();
         ingredientsRecyclerView.setAdapter(ingredientAdapter);
 
+        ingredientsRecyclerView.setItemAnimator(null);
 
+        // Set up adapter listeners
         ingredientAdapter.setOnIngredientQuantityChangeListener((recipeIngredient, newQuantity) -> {
             // Update quantity in database
             ingredientViewModel.updateRecipeIngredient(recipeIngredient);
-            Toast.makeText(requireContext(), "Quantity updated", Toast.LENGTH_SHORT).show();
         });
 
         ingredientAdapter.setOnIngredientDeleteListener((recipeIngredient, position) -> {
-            // Delete ingredient from recipe with confirmation
             new AlertDialog.Builder(requireContext())
-                    .setTitle("Remove Ingredient")
-                    .setMessage("Remove this ingredient from the recipe?")
-                    .setPositiveButton("REMOVE", (dialog, which) -> {
+                    .setTitle("Delete Ingredient")
+                    .setMessage("Remove " + recipeIngredient.getIngredient().getName() + " from recipe?")
+                    .setPositiveButton("DELETE", (dialog, which) -> {
                         ingredientViewModel.removeIngredientFromRecipe(recipeIngredient);
+
                         Toast.makeText(requireContext(), "Ingredient removed", Toast.LENGTH_SHORT).show();
                     })
                     .setNegativeButton("CANCEL", null)
                     .show();
         });
 
+        // Add ingredient button
         addIngredientButton.setOnClickListener(v -> {
-            if (currentRecipe != null) {
-                showAddIngredientDialog();
+            new AlertDialog.Builder(requireContext())
+                    .setTitle("Add Ingredient")
+                    .setMessage("Choose how to add ingredient:")
+                    .setPositiveButton("Scan QR Code", (dialog, which) -> {
+                        waitingForQRScan = true;
+                        NavHostFragment.findNavController(this)
+                                .navigate(R.id.action_recipeDetailsFragment_to_qrScannerFragment);
+                    })
+                    .setNegativeButton("Select from List", (dialog, which) -> {
+                        showSelectIngredientDialog();
+                    })
+                    .setNeutralButton("Cancel", null)
+                    .show();
+        });
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+
+        // Check if returning from QR scanner
+        if (waitingForQRScan) {
+            waitingForQRScan = false;
+
+            // Get scanned QR code
+            String qrCode = ingredientViewModel.getScannedQrCode().getValue();
+
+            if (qrCode != null && !qrCode.isEmpty()) {
+                handleScannedQRCode(qrCode);
+                ingredientViewModel.clearScannedQrCode();
+            }
+        }
+    }
+
+    /**
+     * Handle scanned QR code
+     */
+    private void handleScannedQRCode(String qrCode) {
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        executor.execute(() -> {
+            try {
+                Ingredient ingredient = ingredientViewModel.getIngredientByQrCode(qrCode).get();
+
+                requireActivity().runOnUiThread(() -> {
+                    if (ingredient != null) {
+                        // Ingredient exists
+                        showQuantityDialogAndAdd(ingredient);
+                    } else {
+                        // Ingredient doesn't exist
+                        showCreateIngredientDialog(qrCode);
+                    }
+                });
+            } catch (Exception e) {
+                requireActivity().runOnUiThread(() ->
+                        Toast.makeText(requireContext(),
+                                "Error checking ingredient: " + e.getMessage(),
+                                Toast.LENGTH_SHORT).show()
+                );
             }
         });
     }
 
+    /**
+     * Show dialog to create new ingredient from scanned QR
+     */
+    private void showCreateIngredientDialog(String qrCode) {
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_add_ingredient, null);
+        EditText etName = dialogView.findViewById(R.id.et_ingredient_name);
+        EditText etQrCode = dialogView.findViewById(R.id.et_qr_code);
 
-    private void showAddIngredientDialog() {
+        // Pre-fill QR code
+        etQrCode.setText(qrCode);
+        etQrCode.setEnabled(false);
 
+        AlertDialog dialog = new AlertDialog.Builder(requireContext())
+                .setTitle("New Ingredient Scanned")
+                .setMessage("This ingredient doesn't exist. Create it?")
+                .setView(dialogView)
+                .setPositiveButton("Create & Add", null)
+                .setNegativeButton("Cancel", (d, which) -> d.dismiss())
+                .create();
+
+        dialog.show();
+
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String name = etName.getText().toString().trim();
+
+            if (name.isEmpty()) {
+                etName.setError("Name is required");
+                return;
+            }
+
+            // Create ingredient
+            Ingredient newIngredient = new Ingredient(qrCode, name);
+
+            ExecutorService executor = Executors.newSingleThreadExecutor();
+            executor.execute(() -> {
+                try {
+                    Long ingredientId = ingredientViewModel.insertIngredient(newIngredient).get();
+                    newIngredient.setId(ingredientId.intValue());
+
+                    requireActivity().runOnUiThread(() -> {
+                        dialog.dismiss();
+                        Toast.makeText(requireContext(), "Ingredient created!", Toast.LENGTH_SHORT).show();
+                        showQuantityDialogAndAdd(newIngredient);
+                    });
+                } catch (Exception e) {
+                    requireActivity().runOnUiThread(() ->
+                            Toast.makeText(requireContext(),
+                                    "Error creating ingredient: " + e.getMessage(),
+                                    Toast.LENGTH_SHORT).show()
+                    );
+                }
+            });
+        });
+    }
+
+    /**
+     * Show dialog to select ingredient from existing list
+     */
+    private void showSelectIngredientDialog() {
         ingredientViewModel.getAllIngredients().observe(getViewLifecycleOwner(), allIngredients -> {
             if (allIngredients == null || allIngredients.isEmpty()) {
                 Toast.makeText(requireContext(),
-                        "No ingredients available. Please add ingredients first.",
+                        "No ingredients available. Scan QR code to add new ingredients.",
                         Toast.LENGTH_LONG).show();
                 return;
             }
@@ -204,27 +329,26 @@ public class RecipeDetailsFragment extends Fragment {
                 ingredientNames[i] = allIngredients.get(i).getName();
             }
 
-
             new AlertDialog.Builder(requireContext())
                     .setTitle("Select Ingredient")
                     .setItems(ingredientNames, (dialog, which) -> {
                         Ingredient selectedIngredient = allIngredients.get(which);
-                        showQuantityInputDialog(selectedIngredient);
+                        showQuantityDialogAndAdd(selectedIngredient);
                     })
                     .setNegativeButton("Cancel", null)
                     .show();
         });
     }
 
-    private void showQuantityInputDialog(Ingredient ingredient) {
-        View dialogView = getLayoutInflater().inflate(R.layout.dialog_add_ingredient, null);
-        EditText etQuantity = dialogView.findViewById(R.id.et_ingredient_name);
-        etQuantity.setHint("Quantity (%)");
-
-        dialogView.findViewById(R.id.et_qr_code).setVisibility(View.GONE);
+    private void showQuantityDialogAndAdd(Ingredient ingredient) {
+        View dialogView = getLayoutInflater().inflate(R.layout.dialog_add_ingredient_to_recipe, null);
+        EditText etQuantity = dialogView.findViewById(R.id.et_quantity);
+        dialogView.findViewById(R.id.tv_ingredient_info).setVisibility(View.VISIBLE);
+        ((android.widget.TextView)dialogView.findViewById(R.id.tv_ingredient_info))
+                .setText("Adding: " + ingredient.getName());
 
         AlertDialog dialog = new AlertDialog.Builder(requireContext())
-                .setTitle("Add " + ingredient.getName())
+                .setTitle("Set Quantity")
                 .setView(dialogView)
                 .setPositiveButton("Add", null)
                 .setNegativeButton("Cancel", (d, which) -> d.dismiss())
@@ -242,21 +366,47 @@ public class RecipeDetailsFragment extends Fragment {
 
             try {
                 int quantity = Integer.parseInt(quantityStr);
-                if (quantity < 0 || quantity > 100) {
-                    etQuantity.setError("Quantity must be between 0 and 100");
+                if (quantity < 1 || quantity > 100) {
+                    etQuantity.setError("Quantity must be between 1 and 100");
                     return;
                 }
 
-                // Add ingredient to recipe
-                RecipeIngredient recipeIngredient = new RecipeIngredient(
-                        currentRecipe.getId(),
-                        ingredient.getId(),
-                        quantityStr
-                );
+                // Check if already in recipe
+                ExecutorService executor = Executors.newSingleThreadExecutor();
+                executor.execute(() -> {
+                    try {
+                        Boolean exists = ingredientViewModel.isIngredientInRecipe(
+                                currentRecipe.getId(),
+                                ingredient.getId()
+                        ).get();
 
-                ingredientViewModel.addIngredientToRecipe(recipeIngredient);
-                Toast.makeText(requireContext(), "Ingredient added!", Toast.LENGTH_SHORT).show();
-                dialog.dismiss();
+                        requireActivity().runOnUiThread(() -> {
+                            if (Boolean.TRUE.equals(exists)) {
+                                Toast.makeText(requireContext(),
+                                        "Ingredient already in recipe!",
+                                        Toast.LENGTH_SHORT).show();
+                                dialog.dismiss();
+                            } else {
+                                // Add to recipe
+                                RecipeIngredient recipeIngredient = new RecipeIngredient(
+                                        currentRecipe.getId(),
+                                        ingredient.getId(),
+                                        quantity
+                                );
+
+                                ingredientViewModel.addIngredientToRecipe(recipeIngredient);
+                                Toast.makeText(requireContext(), "Ingredient added!", Toast.LENGTH_SHORT).show();
+                                dialog.dismiss();
+                            }
+                        });
+                    } catch (Exception e) {
+                        requireActivity().runOnUiThread(() ->
+                                Toast.makeText(requireContext(),
+                                        "Error: " + e.getMessage(),
+                                        Toast.LENGTH_SHORT).show()
+                        );
+                    }
+                });
 
             } catch (NumberFormatException e) {
                 etQuantity.setError("Please enter a valid number");

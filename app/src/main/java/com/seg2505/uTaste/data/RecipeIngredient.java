@@ -39,7 +39,7 @@ public class RecipeIngredient {
     private int ingredientId;
 
     @ColumnInfo(name = "quantity")
-    private String quantity; // e.g., "2 cups", "100g", "1 tbsp"
+    private int quantity;
 
     @Ignore
     private Ingredient ingredient;
@@ -47,7 +47,7 @@ public class RecipeIngredient {
     /**
      * Constructor for Room
      */
-    public RecipeIngredient(int recipeId, int ingredientId, String quantity) {
+    public RecipeIngredient(int recipeId, int ingredientId, int quantity) {
         this.recipeId = recipeId;
         this.ingredientId = ingredientId;
         this.quantity = quantity;
@@ -57,7 +57,7 @@ public class RecipeIngredient {
      * Convenience constructor with ingredient object
      */
     @Ignore
-    public RecipeIngredient(int recipeId, Ingredient ingredient, String quantity) {
+    public RecipeIngredient(int recipeId, Ingredient ingredient, int quantity) {
         this.recipeId = recipeId;
         this.ingredientId = ingredient.getId();
         this.ingredient = ingredient;
@@ -89,11 +89,11 @@ public class RecipeIngredient {
         this.ingredientId = ingredientId;
     }
 
-    public String getQuantity() {
+    public int getQuantity() {
         return quantity;
     }
 
-    public void setQuantity(String quantity) {
+    public void setQuantity(int quantity) {
         this.quantity = quantity;
     }
 
