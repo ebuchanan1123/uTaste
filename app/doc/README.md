@@ -9,9 +9,9 @@ uTaste is an Android app (Java) for a gastronomic restaurant. Multiple users sha
 
 ## Build Instructions Steps
 
-1. Download source code from tag "delivrable-1"  
+1. Download source code from tag "delivrable-2"  
 2. Unzip the downloaded source code  
-3. Open the second folder "Groupe-18-repo-delivrable-1/Groupe-18-repo-delivrable-1" in Android Studio  
+3. Open the second folder "Groupe-18-repo-delivrable-2/Groupe-18-repo-delivrable-2" in Android Studio  
 4. Sync Gradle  
 5. Run on emulator/device
 
