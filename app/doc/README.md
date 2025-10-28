@@ -1,7 +1,7 @@
 # uTaste : Developer README
 **Project:** SEG2505  
 **Team:** 18  
-**Deliverable:** 1  
+**Deliverable:** 2  
 **Authors(GitHub ID):** Amelie Jehanne Lanto(jehanne-lanto); Evan Buchanan(ebuchanan1123); Mathys Bertin(MrFlamesJr Voxel); Nassim Belkhir(CatMan2727)
 
 This document gives a concise overview of the app's code, the main design decisions, where to find things in the repository, and practical steps for adding features or making changes.  
