@@ -46,13 +46,13 @@ uTaste is an Android app (Java) for a gastronomic restaurant. Multiple users sha
 
 ### Test 4: Admin/Chef Password Reset (Admin Home)
 1. Login as admin  
-2. On Admin Home, tap “Reset Admin Password” → confirm dialog → success toast  
-3. Tap “Reset Chef Password” → confirm dialog → success toast  
+2. On Admin Home, tap “Reset Admin Password”, confirm dialog, success toast  
+3. Tap “Reset Chef Password”, confirm dialog, success toast  
 4. Verify both accounts accept their default passwords after reset
 
 ### Test 5: Delete Database (Admin Home)
 1. Login as admin  
-2. Tap “Delete Database” → confirmation dialog → confirm  
+2. Tap “Delete Database”, confirmation dialog, confirm  
 3. App logs out and restarts with a fresh database
 
 ## Known Limitations
@@ -80,33 +80,82 @@ uTaste is an Android app (Java) for a gastronomic restaurant. Multiple users sha
 This section explains how the pieces of the uTaste app are tied together. It describes the packages, the main Activities and Fragments, the Room database and DAOs, ViewModels / Repositories, navigation graphs, layouts, and custom components. The goal is to help devs understand where to change things and how data and UI flow through the app.
 
 ### com.seg2505.uTaste.activities
-- **BaseActivity.java** : Lowest level `AppCompatActivity` subclass. Implements common behavior used by all activities (currently: edge-to-edge support, global touch dispatch that hides the keyboard when clicking outside `EditTexts`).
-- **AuthenticationActivity.java** : login screen. Reads credentials, verifies password using Security utils, and routes successful logins via `UserLaunchNavigationHelper`. Uses DataBinding and the authentication layout.
-- **LauncherActivity.java** : headless app entry point. Ensures default users exist (admin/chef and waiter for testing), checks SharedPreferences for an already-logged user, and routes to the appropriate role based activity.
-- **LoggedInActivity** : abstract base for all role activities. Inflates a shared 'logged-in' base layout that contains the the toolbar and a content frame, wires a `NavHostFragment`, provides a `UserViewModel` scoped to the `Activity`, and sets up the toolbar/profile UI. Concrete activities extend this and only provide their content binding.
-- **AdminActivity/ChefActivity/WaiterActivity** : small concrete subclasses of `LoggedInActivity` that provide their Activity Binding (layouts each host their role-specific navigation graph with a `NavHostFragment`). Currently mainly used for organization.
+- **ChefActivity.java** : role container for Chef; extends `LoggedInActivity`, inflates Chef layout, hosts the Chef navigation graph, and reuses the shared toolbar/profile wiring.
+- **LauncherActivity.java** : app entry point; ensures default users exist, checks saved session, loads user, and routes to the proper role activity or to authentication via `UserLaunchNavigationHelper`.
+- **AuthenticationActivity.java** : login controller; reads credentials, verifies with `Security.verifyPassword`, saves session on success, and launches the role-based activity.
+- **LoggedInActivity.java** : abstract base for role activities; inflates the shared shell (toolbar + content frame), provides activity-scoped `UserViewModel`, attaches the role `NavHostFragment`, and wires profile button navigation.
+- **BaseActivity.java** : common `AppCompatActivity` base; sets edge-to-edge, centralizes keyboard-dismiss on outside taps, and holds shared activity utilities.
+- **AdminActivity.java** : Admin role container; extends `LoggedInActivity`, hosts the Admin navigation graph (Admin Home, Waiter management, etc.), and reuses the shared toolbar/profile UI.
+- **WaiterActivity.java** : Waiter role container; extends `LoggedInActivity`, hosts the Waiter navigation graph, and reuses the shared toolbar/profile UI.
 
 ### com.seg2505.uTaste.fragments
-- **profile** (`ProfileFragment` + `ProfileViewModel`) : editable user profile. Uses a `ProfileViewModel` to track temporary edits and which fields have changed, exposes apply/revert behavior, and commits changes via the `UserViewModel`.
-- **admin** : `AdminFragment` (Admin Home) with cards to manage waiters, reset Admin/Chef passwords (confirmation dialogs), and delete the database (confirmation dialog).  
-  **waiters**: `AdminWaitersFragment` lists waiters (sorted by last name, then first name), supports create/edit/delete and “reset waiter password to default”.
-- **chef, waiter** : simple Home fragments and placeholder ViewModel classes. These fragments obtain the shared Activity-scoped `UserViewModel` (`requireActivity()`) and bind to simple role-specific home layouts.
+**profile** 
+
+- **ProfileFragment.java** : profile screen for viewing/editing user info; binds to activity-scoped `UserViewModel`, tracks field edits, shows apply/cancel actions, persists updates via repository, and supports logout or navigation to change-password.
+- **ChangePasswordFragment.java** : password change flow; collects old/new/confirm inputs, validates length/match and verifies old password via `Security`, updates salt+hash, and reports errors/success inline.
+- **ProfileViewModel.java** : ViewModel for profile editing; mirrors editable fields, tracks per-field changes, exposes `LiveData` flags (e.g., `hasChanges`), and produces the merged `User` on apply.
+
+
+**admin** 
+
+- **AdminFragment.java** : admin home screen controller; handles navigation to Manage Waiters, shows “Delete Database” confirmation, and provides “Reset Admin Password” / “Reset Chef Password” dialogs that call repository reset-to-default helpers.
+- **AdminWaitersViewModel.java** : activity-scoped ViewModel for Admin waiter management; exposes `LiveData<List<User>>` (sorted by last name), create/edit/delete operations, duplicate-email check, and a `resetWaiterPassword(User)` that sets the waiter’s password back to default.
+- **AdminViewModel.java** : lightweight, role-scoped ViewModel reserved for future admin features; central place to interface with `UserRepository` from admin UI components.
+- **AdminWaitersFragment.java** : UI for managing waiters; hosts the RecyclerView, opens the create/edit dialog with email format + duplicate checks, inserts with default password, and wires row actions (edit/delete) to the ViewModel.
+- **WaiterAdapter.java** : RecyclerView adapter for waiter rows; binds name/email and row actions (edit/delete), and sets the profile image via `holder.pfp.setImageResource(user.getPfpResId())`.
+
+**chef**
+
+***chef/adapters***
+- **RecipeIngredientsAdapter.java** : RecyclerView adapter for a recipe’s ingredient rows; binds ingredient name and percentage, and exposes callbacks for edit (quantity) and remove actions.
+- **OnlineImageAdapter.java** : RecyclerView adapter that renders images from URLs (via image loader) as selectable thumbnails and reports item clicks to the caller.
+- **IngredientAdapter.java** : RecyclerView adapter for the ingredient catalog; binds ingredient name/metadata, supports filtering, and emits add/remove/select events.
+- **ImageAdapter.java** : Lightweight adapter for displaying a local image gallery (URIs/drawables) with single-selection highlighting and click callbacks.
+
+
+- **ChefFragment.java** : Chef home screen; presents entry points to recipes, ingredients, and scanning, delegating to the chef navigation graph.
+- **ChefViewModel.java** : ViewModel for chef features; coordinates `LiveData` for recipes/ingredients and mediates repository calls.
+- **IngredientsListFragment.java** : Fragment showing the ingredient catalog; supports add/edit/delete and integrates with QR scanning when available.
+- **QRScannerFragment.java** : Camera/QR code scanner UI; captures a code and returns it to the requester via navigation result callbacks.
+- **RecipeAdapter.java** : Adapter for recipe list items; binds title/description/thumbnail and routes item taps to details.
+- **RecipeDetailsFragment.java** : Detailed recipe screen; displays fields plus a nested list of ingredients via `RecipeIngredientsAdapter`, with edit/remove actions.
+- **RecipesListFragment.java** : Recipe index screen; shows all recipes, supports search/filter and “add new recipe” navigation.
+- **RecipeViewModel.java** : ViewModel for recipe data; exposes `LiveData` lists, load-by-id, and CRUD methods used by recipe screens.
+
+
+**waiter**
+
+- **WaiterFragment.java** : Waiter home fragment; binds to the activity-scoped `WaiterViewModel`, renders the waiter dashboard UI, and wires navigation/actions for waiter features.
+- **WaiterViewModel.java** : Activity-scoped ViewModel for the waiter area; exposes `LiveData` for the current waiter and provides helper methods to drive waiter-facing UI logic and data updates.
+
 
 ### com.seg2505.uTaste.data
-- **AppDatabase.java** : RoomDatabase singleton. Declares the database name, the entities (currently just `User`) and TypeConverters (`Converters`, which are used to automatically convert types that aren't compatible with SQL). `getDatabase(context)` returns the singleton instance; `destroyInstance()` closes + clears it (used by `AdminFragment` when deleting DB).
-- **User.java** : Room `@Entity` representing a user. Fields: `uid` (PK), `firstName`, `lastName`, `email` (unique index), `passwordHash`, `salt`, `role` (`Role` enum), `createdAt`, `lastModified`, `pfpResId`. Multiple constructors are provided (including `@Ignore` convenience constructors) and helper methods for default password / profile image selection. Includes `resetPwd()` to set a new salt and hash the role’s default password.
-- **UserDao.java** : Room `@Dao`. Provides SQL queries (`getAll`, `loadLiveDataByRole`, `loadLiveDataById`, `loadOneByRole`, `loadById`, `findByEmail`, `countUsersWithRoleBlocking`, delete/insert/update).
-- **Converters.java** : Room `TypeConverters` for Date↔Long and Role↔String. These converters allow Room to automatically work with `Role` enums and `Date` objects.
-- **UserRepository.java** : repository layer that exposes `LiveData` and performs writes on a background executor. Adds helpers:
-  - `resetPasswordToDefault(User, cb)` which calls `user.resetPwd()` and persists the change (updates `lastModified`).
-  - `getOneByRole(Role, cb)` to fetch Admin/Chef for reset from Admin Home.
-- **UserViewModel.java** : `AndroidViewModel` that exposes `LiveData<User> userLiveData`. It uses a `MutableLiveData<Integer>` userId and `Transformations.switchMap` to observe the correct `User` when the observed user id changes. Provides `setUserIdToObserve(uid)` and `update()`/`updateUser()` to persist changes.
-- **AdminWaitersViewModel.java** : exposes `LiveData<List<User>>` for waiters, create/update/delete operations, email existence check, and `resetWaiterPassword(User)` which delegates to the repository.
+- **AppDatabase.java** : Room database singleton; declares entities (User, Ingredient, Recipe, RecipeIngredient), type converters, version/schema, and exposes DAOs via `getDatabase(context)` with a single-thread executor.
+- **Converters.java** : Room `TypeConverter`s for `Date <-> Long` and `Role <-> String` so entities can persist non-primitive fields cleanly.
+- **Ingredient.java** : Room `@Entity` for an ingredient (id, name, qrCode, nutrition fields); includes basic getters/setters and validation helpers.
+- **IngredientRepository.java** : Repository layer for ingredients; wraps DAO queries with background executors and exposes `LiveData` reads plus insert/update/delete methods.
+- **IngredientViewModel.java** : `AndroidViewModel` exposing `LiveData<List<Ingredient>>` and simple CRUD calls that delegate to `IngredientRepository`.
+- **Recipe.java** : Room `@Entity` for a recipe (id, name, description, timestamps); utility accessors for related data via repository/DAO.
+- **RecipeIngredient.java** : Join `@Entity` linking recipes to ingredients with a `quantityPercent` field and composite key semantics.
+- **RecipeIngredientWithIngredient.java** : POJO for Room relation result combining a `RecipeIngredient` row with its `Ingredient` details for UI/display.
+- **RecipeRepository.java** : Repository for recipes and their relations; provides `LiveData` queries, creation/update flows, and helpers to load ingredients per recipe.
+- **User.java** : Room `@Entity` for users (uid, first/last name, email, role, password_hash, salt, pfpResId, createdAt, lastModified); includes `resetPwd()` to set salt/hash to the role’s default password and convenience constructors.
+- **IngredientDao.java** : Room DAO for `Ingredient`; provides CRUD operations and queries (e.g., getAll, getById/getByName) used by Chef features and recipe composition.
+- **RecipeDao.java** : Room DAO for `Recipe`; CRUD + LiveData queries (list, byId), optional name search, and loaders to support details screens.
+- **RecipeIngredientDao.java** : DAO for the `RecipeIngredient` join; insert/update/delete links and queries to fetch ingredients per recipe (and/or recipes per ingredient).
+- **UserDao.java** : Room DAO for `User`; LiveData/synchronous queries by id/role/email, uniqueness checks, and standard insert/update/delete methods.
+- **UserRepository.java** : Repository layer over DAOs; exposes LiveData reads and background writes (Executor), role-based loaders, duplicate-email checks, and “reset password to default” using `Security`/`UserHelpers`.
+- **UserViewModel.java** : `AndroidViewModel` exposing activity-scoped `LiveData<User>`; sets observed user id, forwards updates to the repository, and provides convenience user operations for UI layers.
+
+  
 
 ### com.seg2505.uTaste.utils
 - **Security.java** : password utilities: salt generation, SHA-256 hashing + Base64 encoding, and verification. Used by `AuthenticationActivity` and `User` entity logic.
 - **UserHelpers.java** : helpers for profile pictures and turning `Role` into profile image arrays; provides default passwords per role.
 - **UserLaunchNavigationHelper.java** : centralizes `SharedPreferences` storage of logged-in user id and provides navigation helpers to launch the correct `Activity` for a `Role` (`AdminActivity`, `ChefActivity`, `WaiterActivity`). Also contains logout logic (clears prefs and launches `LauncherActivity` with `FLAG_ACTIVITY_CLEAR_TASK`).
+- **MiscUtils.java** : small static helpers (e.g., show/hide keyboard, dp↔px, safe text checks, quick toasts, and common UI utilities) used across activities/fragments.
+- **ShakeDetector.java** : accelerometer-based shake listener utility that registers/unregisters a sensor, applies threshold/debounce logic, and invokes a callback when a shake gesture is detected.
+
 
 ### UI, layouts, and navigation
 #### Layouts:
