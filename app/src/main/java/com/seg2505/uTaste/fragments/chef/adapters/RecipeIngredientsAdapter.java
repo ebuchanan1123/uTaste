@@ -84,7 +84,7 @@ public class RecipeIngredientsAdapter extends RecyclerView.Adapter<RecipeIngredi
                 if (!newQuantityStr.isEmpty()) {
                     try {
                         int quantity = Integer.parseInt(newQuantityStr);
-                        if (quantity >= 0 && quantity <= 100) {
+                        if (quantity >= 0) {
                             // Only update if changed
                             if (ingredient.getQuantity() != quantity) {
                                 ingredient.setQuantity(quantity);
@@ -94,7 +94,7 @@ public class RecipeIngredientsAdapter extends RecyclerView.Adapter<RecipeIngredi
                             }
                         } else {
                             // Invalid range - show error but don't reset (let user finish typing)
-                            holder.ingredientQuantity.setError("Must be 0-100");
+                            holder.ingredientQuantity.setError("Minimum 0");
                         }
                     } catch (NumberFormatException e) {
                         // Invalid number - will be handled when user finishes typing
@@ -217,11 +217,11 @@ public class RecipeIngredientsAdapter extends RecyclerView.Adapter<RecipeIngredi
      */
     private void showIngredientInfoDialog(View view, RecipeIngredient recipeIngredient) {
         String ingredientName = recipeIngredient.getIngredient().getName();
-        String qrCode = recipeIngredient.getIngredient().getQrCodeId();
+        String barcode = recipeIngredient.getIngredient().getBarcodeId();
         String createdAt = MiscUtils.formatDate(recipeIngredient.getIngredient().getCreatedAt());
         String lastModified = MiscUtils.formatDate(recipeIngredient.getIngredient().getLastModified());
 
-        String message = "QR Code: " + (qrCode != null ? qrCode : "N/A") + "\n" +
+        String message = "Bar Code: " + (barcode != null ? barcode : "N/A") + "\n" +
                 "Quantity: " + recipeIngredient.getQuantity() + "%\n" +
                 "Created: " + createdAt + "\n" +
                 "Last Modified: " + lastModified;

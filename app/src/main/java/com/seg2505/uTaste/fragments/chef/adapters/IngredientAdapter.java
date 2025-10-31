@@ -94,7 +94,7 @@ public class IngredientAdapter extends ListAdapter<Ingredient, IngredientAdapter
         public boolean areContentsTheSame(@NonNull Ingredient oldItem, @NonNull Ingredient newItem) {
             Log.d("IngredientAdapter", "areContentsTheSame: \n\toldItem=" + oldItem + "\n\tnewItem=" + newItem);
             return Objects.equals(oldItem.getName(), newItem.getName()) &&
-                   Objects.equals(oldItem.getQrCodeId(), newItem.getQrCodeId()) &&
+                   Objects.equals(oldItem.getBarcodeId(), newItem.getBarcodeId()) &&
                    Objects.equals(oldItem.getLastModified(), newItem.getLastModified());
         }
     };
@@ -111,8 +111,8 @@ public class IngredientAdapter extends ListAdapter<Ingredient, IngredientAdapter
         Ingredient ingredient = getItem(position);
 
         holder.ingredientName.setText(ingredient.getName());
-        holder.qrCodeId.setText(ingredient.getQrCodeId() != null ?
-                "QR: " + ingredient.getQrCodeId() : "No QR Code");
+        holder.barcodeId.setText(ingredient.getBarcodeId() != null ?
+                "Bar: " + ingredient.getBarcodeId() : "No Bar Code");
         holder.createdAt.setText("Added: " + formatDate(ingredient.getCreatedAt()));
         holder.lastModified.setText("Modified: " + formatDate(ingredient.getLastModified()));
 
@@ -153,7 +153,7 @@ public class IngredientAdapter extends ListAdapter<Ingredient, IngredientAdapter
     public static class IngredientViewHolder extends RecyclerView.ViewHolder {
         MaterialCardView cardView;
         TextView ingredientName;
-        TextView qrCodeId;
+        TextView barcodeId;
         TextView createdAt;
         TextView lastModified;
         ImageButton editButton;
@@ -163,7 +163,7 @@ public class IngredientAdapter extends ListAdapter<Ingredient, IngredientAdapter
             super(itemView);
             cardView = (MaterialCardView) itemView;
             ingredientName = itemView.findViewById(R.id.ingredient_name);
-            qrCodeId = itemView.findViewById(R.id.qr_code_id);
+            barcodeId = itemView.findViewById(R.id.bar_code_id);
             createdAt = itemView.findViewById(R.id.tv_created_at);
             lastModified = itemView.findViewById(R.id.tv_last_modified);
             editButton = itemView.findViewById(R.id.button_edit);

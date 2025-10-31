@@ -60,12 +60,12 @@ public class IngredientViewModel extends AndroidViewModel {
         return ingredientRepository.getIngredientById(id);
     }
 
-    public Future<Boolean> ingredientExistsWithQrCode(String qrCodeId) {
-        return ingredientRepository.ingredientExistsWithQrCode(qrCodeId);
+    public Future<Boolean> ingredientExistsWithQrCode(String barcodeId) {
+        return ingredientRepository.ingredientExistsWithQrCode(barcodeId);
     }
 
-    public Future<Ingredient> getIngredientByQrCode(String qrCodeId) {
-        return ingredientRepository.getIngredientByQrCode(qrCodeId);
+    public Future<Ingredient> getIngredientByQrCode(String barcodeId) {
+        return ingredientRepository.getIngredientByQrCode(barcodeId);
     }
 
     public Future<Long> insertIngredient(Ingredient ingredient) {
@@ -129,8 +129,8 @@ public class IngredientViewModel extends AndroidViewModel {
         return scannedQrCode;
     }
 
-    public void setScannedQrCode(String qrCode) {
-        scannedQrCode.setValue(qrCode);
+    public void setScannedQrCode(String barcode) {
+        scannedQrCode.setValue(barcode);
     }
 
     public void clearScannedQrCode() {

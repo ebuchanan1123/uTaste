@@ -72,7 +72,7 @@ class Recipe {
 class Ingredient {
   - id : int
   - name : String
-  - qrCode : String
+  - barcode : String
   - nutritionInfo : NutritionInfo
 }
 

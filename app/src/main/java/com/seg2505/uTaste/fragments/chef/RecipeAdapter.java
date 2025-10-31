@@ -22,6 +22,9 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.lifecycle.LifecycleOwner;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
@@ -30,9 +33,12 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.google.android.material.card.MaterialCardView;
 import com.seg2505.uTaste.R;
+import com.seg2505.uTaste.data.IngredientViewModel;
 import com.seg2505.uTaste.data.Recipe;
+import com.seg2505.uTaste.data.RecipeIngredientWithIngredient;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -41,9 +47,16 @@ public class RecipeAdapter extends ListAdapter<Recipe, RecipeAdapter.RecipeViewH
     private final Context context;
     private final Set<Integer> expandedRecipeIds = new HashSet<>(); // since i dont care if its not persistent
 
-    public RecipeAdapter(Context context) {
+    private IngredientViewModel ingredientViewModel;
+    private LifecycleOwner lifecycleOwner;
+
+
+
+    public RecipeAdapter(Context context, IngredientViewModel ingredientViewModel, LifecycleOwner lifecycleOwner) {
         super(DIFF_CALLBACK);
         this.context = context;
+        this.ingredientViewModel = ingredientViewModel;
+        this.lifecycleOwner = lifecycleOwner;
     }
 
 
@@ -74,7 +87,6 @@ public class RecipeAdapter extends ListAdapter<Recipe, RecipeAdapter.RecipeViewH
         Recipe recipe = getItem(position);
         holder.recipeName.setText(recipe.getName());
         holder.recipeDescription.setText(recipe.getDescription());
-        holder.recipeIngredients.setVisibility(GONE); // TODO implement this
         holder.ratingBar.setRating(recipe.getRatingAverage5Stars());
 
         if (recipe.getImagePath() != null && !recipe.getImagePath().isEmpty()) {
@@ -111,6 +123,26 @@ public class RecipeAdapter extends ListAdapter<Recipe, RecipeAdapter.RecipeViewH
 
         holder.openBtn.setOnClickListener(v -> openRecipe(v, recipe));
 
+
+        ingredientViewModel.getIngredientsForRecipe(recipe.getId()).observe(lifecycleOwner, recipeIngredientsWithIngredient -> {
+            holder.recipeIngredients.setText(getIngredientsString(recipe.getName() ,recipeIngredientsWithIngredient));
+        });
+
+    }
+
+    private String getIngredientsString(String recipeName, List<RecipeIngredientWithIngredient> recipeIngredientsWithIngredient) {
+        StringBuilder ingredients = new StringBuilder();
+
+        for (int i = 0; i < recipeIngredientsWithIngredient.size(); i++) {
+            RecipeIngredientWithIngredient recipeIngredientWithIngredient = recipeIngredientsWithIngredient.get(i);
+            ingredients.append(recipeIngredientWithIngredient.ingredient.getName());
+            if (i < recipeIngredientsWithIngredient.size() - 1) ingredients.append(" • ");
+
+        }
+
+        Log.d("Ingredients", recipeName+" : "+ingredients);
+
+        return ingredients.toString();
     }
 
     private void openRecipe(View v, Recipe recipe) {

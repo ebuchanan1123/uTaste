@@ -10,17 +10,17 @@ import java.util.Date;
 
 /**
  * Ingredient entity for Room database
- * Represents an ingredient that can be scanned via QR code or added manually
- * Each ingredient has a unique QR code ID for tracking scanned items
+ * Represents an ingredient that can be scanned via barcode or added manually
+ * Each ingredient has a unique Bar code ID for tracking scanned items
  */
-@Entity(tableName = "ingredient", indices = {@Index(value = {"qr_code_id"}, unique = true)})
+@Entity(tableName = "ingredient", indices = {@Index(value = {"bar_code_id"}, unique = true)})
 public class Ingredient {
 
     @PrimaryKey(autoGenerate = true)
     private int id;
 
-    @ColumnInfo(name = "qr_code_id")
-    private String qrCodeId;
+    @ColumnInfo(name = "bar_code_id")
+    private String barcodeId;
 
     @ColumnInfo(name = "name")
     private String name;
@@ -36,8 +36,8 @@ public class Ingredient {
     /**
      * Constructor for Room
      */
-    public Ingredient(String qrCodeId, String name, Date createdAt, Date lastModified) {
-        this.qrCodeId = qrCodeId;
+    public Ingredient(String barcodeId, String name, Date createdAt, Date lastModified) {
+        this.barcodeId = barcodeId;
         this.name = name;
         this.createdAt = createdAt;
         this.lastModified = lastModified;
@@ -48,8 +48,8 @@ public class Ingredient {
      * Automatically sets creation and modification dates
      */
     @Ignore
-    public Ingredient(String qrCodeId, String name) {
-        this.qrCodeId = qrCodeId;
+    public Ingredient(String barcodeId, String name) {
+        this.barcodeId = barcodeId;
         this.name = name;
         this.createdAt = new Date();
         this.lastModified = new Date();
@@ -65,12 +65,12 @@ public class Ingredient {
         this.id = id;
     }
 
-    public String getQrCodeId() {
-        return qrCodeId;
+    public String getBarcodeId() {
+        return barcodeId;
     }
 
-    public void setQrCodeId(String qrCodeId) {
-        this.qrCodeId = qrCodeId;
+    public void setBarcodeId(String barcodeId) {
+        this.barcodeId = barcodeId;
     }
 
     public String getName() {
@@ -101,7 +101,7 @@ public class Ingredient {
     public String toString() {
         return "Ingredient{" +
                 "id=" + id +
-                ", qrCodeId='" + qrCodeId + '\'' +
+                ", barcodeId='" + barcodeId + '\'' +
                 ", name='" + name + '\'' +
                 ", createdAt=" + createdAt +
                 ", lastModified=" + lastModified +

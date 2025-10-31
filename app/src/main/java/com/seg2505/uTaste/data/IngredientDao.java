@@ -25,14 +25,14 @@ public interface IngredientDao {
     @Query("SELECT * FROM ingredient WHERE id = :id")
     Ingredient getIngredientByIdSync(int id);
 
-    @Query("SELECT * FROM ingredient WHERE qr_code_id = :qrCodeId LIMIT 1")
-    Ingredient getIngredientByQrCode(String qrCodeId);
+    @Query("SELECT * FROM ingredient WHERE bar_code_id = :barcodeId LIMIT 1")
+    Ingredient getIngredientByQrCode(String barcodeId);
 
     @Query("SELECT * FROM ingredient WHERE name LIKE :searchQuery ORDER BY name COLLATE NOCASE ASC")
     LiveData<List<Ingredient>> searchIngredients(String searchQuery);
 
-    @Query("SELECT COUNT(*) FROM ingredient WHERE qr_code_id = :qrCodeId")
-    int countIngredientsWithQrCode(String qrCodeId);
+    @Query("SELECT COUNT(*) FROM ingredient WHERE bar_code_id = :barcodeId")
+    int countIngredientsWithQrCode(String barcodeId);
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     long insertIngredient(Ingredient ingredient);

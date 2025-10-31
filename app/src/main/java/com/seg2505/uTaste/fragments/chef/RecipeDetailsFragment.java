@@ -57,7 +57,7 @@ public class RecipeDetailsFragment extends Fragment {
     private IngredientViewModel ingredientViewModel;
     private Recipe currentRecipe;
     private RecipeIngredientsAdapter ingredientAdapter;
-    private boolean waitingForQRScan = false;
+    private boolean waitingForBarcodeScan = false;
     private static final String PEXELS_API_URL = "https://api.pexels.com/v1/search";
     private static final String PEXELS_API_KEY = "j4SkVZUtpRzR1xNUXf6yNgr8VhFsmzsEGtxOy8a2BJ6M8W0d8nkOsQj8";
     private String nextPageUrl; // for "infinite" scrolling
@@ -305,7 +305,6 @@ public class RecipeDetailsFragment extends Fragment {
                     .setPositiveButton("DELETE", (dialog, which) -> {
                         ingredientViewModel.removeIngredientFromRecipe(recipeIngredient);
 
-                        Toast.makeText(requireContext(), "Ingredient removed", Toast.LENGTH_SHORT).show();
                     })
                     .setNegativeButton("CANCEL", null)
                     .show();
@@ -316,10 +315,10 @@ public class RecipeDetailsFragment extends Fragment {
             new AlertDialog.Builder(requireContext())
                     .setTitle("Add Ingredient")
                     .setMessage("Choose how to add ingredient:")
-                    .setPositiveButton("Scan QR Code", (dialog, which) -> {
-                        waitingForQRScan = true;
+                    .setPositiveButton("Scan Bar Code", (dialog, which) -> {
+                        waitingForBarcodeScan = true;
                         NavHostFragment.findNavController(this)
-                                .navigate(R.id.action_recipeDetailsFragment_to_qrScannerFragment);
+                                .navigate(R.id.action_recipeDetailsFragment_to_BarcodeScannerFragment);
                     })
                     .setNegativeButton("Select from List", (dialog, which) -> {
                         showSelectIngredientDialog();
@@ -333,28 +332,28 @@ public class RecipeDetailsFragment extends Fragment {
     public void onResume() {
         super.onResume();
 
-        // Check if returning from QR scanner
-        if (waitingForQRScan) {
-            waitingForQRScan = false;
+        // Check if returning from Bar scanner
+        if (waitingForBarcodeScan) {
+            waitingForBarcodeScan = false;
 
-            // Get scanned QR code
-            String qrCode = ingredientViewModel.getScannedQrCode().getValue();
+            // Get scanned Bar code
+            String barcode = ingredientViewModel.getScannedQrCode().getValue();
 
-            if (qrCode != null && !qrCode.isEmpty()) {
-                handleScannedQRCode(qrCode);
+            if (barcode != null && !barcode.isEmpty()) {
+                handleScannedBarCode(barcode);
                 ingredientViewModel.clearScannedQrCode();
             }
         }
     }
 
     /**
-     * Handle scanned QR code
+     * Handle scanned Bar code
      */
-    private void handleScannedQRCode(String qrCode) {
+    private void handleScannedBarCode(String barcode) {
         ExecutorService executor = Executors.newSingleThreadExecutor();
         executor.execute(() -> {
             try {
-                Ingredient ingredient = ingredientViewModel.getIngredientByQrCode(qrCode).get();
+                Ingredient ingredient = ingredientViewModel.getIngredientByQrCode(barcode).get();
 
                 requireActivity().runOnUiThread(() -> {
                     if (ingredient != null) {
@@ -362,7 +361,7 @@ public class RecipeDetailsFragment extends Fragment {
                         showQuantityDialogAndAdd(ingredient);
                     } else {
                         // Ingredient doesn't exist
-                        showCreateIngredientDialog(qrCode);
+                        showCreateIngredientDialog(barcode);
                     }
                 });
             } catch (Exception e) {
@@ -376,15 +375,15 @@ public class RecipeDetailsFragment extends Fragment {
     }
 
     /**
-     * Show dialog to create new ingredient from scanned QR
+     * Show dialog to create new ingredient from scanned Bar
      */
-    private void showCreateIngredientDialog(String qrCode) {
+    private void showCreateIngredientDialog(String barcode) {
         View dialogView = getLayoutInflater().inflate(R.layout.dialog_add_ingredient, null);
         EditText etName = dialogView.findViewById(R.id.et_ingredient_name);
-        EditText etQrCode = dialogView.findViewById(R.id.et_qr_code);
+        EditText etQrCode = dialogView.findViewById(R.id.et_bar_code);
 
-        // Pre-fill QR code
-        etQrCode.setText(qrCode);
+        // Pre-fill Bar code
+        etQrCode.setText(barcode);
         etQrCode.setEnabled(false);
 
         AlertDialog dialog = new AlertDialog.Builder(requireContext())
@@ -406,7 +405,7 @@ public class RecipeDetailsFragment extends Fragment {
             }
 
             // Create ingredient
-            Ingredient newIngredient = new Ingredient(qrCode, name);
+            Ingredient newIngredient = new Ingredient(barcode, name);
 
             ExecutorService executor = Executors.newSingleThreadExecutor();
             executor.execute(() -> {
@@ -416,7 +415,6 @@ public class RecipeDetailsFragment extends Fragment {
 
                     requireActivity().runOnUiThread(() -> {
                         dialog.dismiss();
-                        Toast.makeText(requireContext(), "Ingredient created!", Toast.LENGTH_SHORT).show();
                         showQuantityDialogAndAdd(newIngredient);
                     });
                 } catch (Exception e) {
@@ -437,7 +435,7 @@ public class RecipeDetailsFragment extends Fragment {
         ingredientViewModel.getAllIngredients().observe(getViewLifecycleOwner(), allIngredients -> {
             if (allIngredients == null || allIngredients.isEmpty()) {
                 Toast.makeText(requireContext(),
-                        "No ingredients available. Scan QR code to add new ingredients.",
+                        "No ingredients available. Scan Bar code to add new ingredients.",
                         Toast.LENGTH_LONG).show();
                 return;
             }
@@ -484,8 +482,8 @@ public class RecipeDetailsFragment extends Fragment {
 
             try {
                 int quantity = Integer.parseInt(quantityStr);
-                if (quantity < 1 || quantity > 100) {
-                    etQuantity.setError("Quantity must be between 1 and 100");
+                if (quantity <= 0) {
+                    etQuantity.setError("Quantity must be greater than 0" );
                     return;
                 }
 
@@ -513,7 +511,6 @@ public class RecipeDetailsFragment extends Fragment {
                                 );
 
                                 ingredientViewModel.addIngredientToRecipe(recipeIngredient);
-                                Toast.makeText(requireContext(), "Ingredient added!", Toast.LENGTH_SHORT).show();
                                 dialog.dismiss();
                             }
                         });

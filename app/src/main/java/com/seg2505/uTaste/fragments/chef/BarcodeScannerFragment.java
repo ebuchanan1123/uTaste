@@ -30,10 +30,10 @@ import com.seg2505.uTaste.data.IngredientViewModel;
 import java.util.List;
 
 /**
- * Fragment for scanning QR codes using ZXing library
+ * Fragment for scanning Bar codes using ZXing library
  * Includes manual entry option for testing on emulator
  */
-public class QRScannerFragment extends Fragment {
+public class BarcodeScannerFragment extends Fragment {
 
     private DecoratedBarcodeView barcodeView;
     private IngredientViewModel ingredientViewModel;
@@ -47,7 +47,7 @@ public class QRScannerFragment extends Fragment {
                     startScanning();
                 } else {
                     Toast.makeText(requireContext(),
-                            "Camera permission is required to scan QR codes",
+                            "Camera permission is required to scan Bar codes",
                             Toast.LENGTH_LONG).show();
                     navigateBack();
                 }
@@ -62,7 +62,7 @@ public class QRScannerFragment extends Fragment {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_qr_scanner, container, false);
+        View view = inflater.inflate(R.layout.fragment_barcode_scanner, container, false);
         barcodeView = view.findViewById(R.id.barcode_scanner);
         btnManualEntry = view.findViewById(R.id.btnManualEntry);
         btnCancel = view.findViewById(R.id.btnCancel);
@@ -89,38 +89,38 @@ public class QRScannerFragment extends Fragment {
     }
 
     /**
-     * Show dialog for manual QR code entry
+     * Show dialog for manual Bar code entry
      */
     private void showManualEntryDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
-        builder.setTitle("Manual QR Entry");
-        builder.setMessage("Enter a QR code for testing:");
+        builder.setTitle("Manual Bar Entry");
+        builder.setMessage("Enter a Bar code for testing:");
 
         // Create EditText for input
         final EditText input = new EditText(requireContext());
-        input.setHint("QR Code");
+        input.setHint("Bar Code");
         input.setPadding(50, 30, 50, 30);
         builder.setView(input);
 
         // Add buttons
         builder.setPositiveButton("Scan", (dialog, which) -> {
-            String qrCode = input.getText().toString().trim().toUpperCase();
+            String barcode = input.getText().toString().trim().toUpperCase();
 
-            if (qrCode.isEmpty()) {
+            if (barcode.isEmpty()) {
                 Toast.makeText(requireContext(),
-                        "Please enter a QR code",
+                        "Please enter a Bar code",
                         Toast.LENGTH_SHORT).show();
                 return;
             }
 
             // If no specific format, add a random number
-            if (!qrCode.matches(".*\\d+.*")) {
-                qrCode = qrCode + System.currentTimeMillis() % 1000;
+            if (!barcode.matches(".*\\d+.*")) {
+                barcode = barcode + System.currentTimeMillis() % 1000;
             }
 
             // Process as if it was scanned
             hasScanned = true;
-            handleScannedCode(qrCode);
+            handleScannedCode(barcode);
         });
 
         builder.setNegativeButton("Cancel", (dialog, which) -> dialog.cancel());
@@ -150,18 +150,18 @@ public class QRScannerFragment extends Fragment {
     }
 
     /**
-     * Handle the scanned QR code
-     * @param qrCode The scanned QR code text
+     * Handle the scanned Bar code
+     * @param barcode The scanned Bar code text
      */
-    private void handleScannedCode(String qrCode) {
+    private void handleScannedCode(String barcode) {
 
         if (barcodeView != null) {
             barcodeView.pause();
         }
 
-        ingredientViewModel.setScannedQrCode(qrCode);
+        ingredientViewModel.setScannedQrCode(barcode);
 
-        Toast.makeText(requireContext(), "Scanned: " + qrCode, Toast.LENGTH_SHORT).show();
+        Toast.makeText(requireContext(), "Scanned: " + barcode, Toast.LENGTH_SHORT).show();
 
         navigateBack();
     }
