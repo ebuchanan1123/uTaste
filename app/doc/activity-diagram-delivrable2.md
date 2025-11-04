@@ -92,15 +92,15 @@ split again
     :Manage Recipe Ingredients|
     
     :<b>Actions:</b>
-    • Add ingredient via QR scan
-    • Update quantity (1-100%)
+    • Add ingredient via barcode scan
+    • Update quantity
     • Remove ingredient from recipe;
     
     
     :Manage All Ingredients (SQLite)|
     
     :<b>CRUD Operations:</b>
-    • Add via QR scan (unique check)
+    • Add via Bar scan (unique check)
     • Update ingredient name
     • Delete (if not used in recipes);
     

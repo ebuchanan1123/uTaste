@@ -9,7 +9,8 @@
     <!-- Text colors for night -->
     <color name="text_primary">#EEEEEE</color>
     <color name="text_secondary">#BDBDBD</color>
-    <color name="muted_text">#9E9E9E</color>
+    <color name="muted_text">#B6EAD0F6</color>
+    <color name="muted_text_2">#BE9DCC</color>
 
     <!-- App palette -->
     <color name="primary">#FFF2C9</color>
@@ -26,6 +27,7 @@
     <color name="purple_dim2">#2E7B43CA</color>
     <color name="light">#707070</color>
     <color name="card_bg">#74584259</color>
+    <color name="card_bg_2">#74300D31</color>
     <color name="card_accent_bg">#FF4081</color>
 
     <color name="pallet2_primary">#FF1FE5</color>

@@ -3,6 +3,7 @@ package com.seg2505.uTaste.fragments.chef.adapters;
 import static com.seg2505.uTaste.utils.MiscUtils.formatDate;
 
 import android.content.Context;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,6 +19,7 @@ import com.google.android.material.card.MaterialCardView;
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.data.Ingredient;
 
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -31,10 +33,54 @@ public class IngredientAdapter extends ListAdapter<Ingredient, IngredientAdapter
     private OnIngredientClickListener clickListener;
     private OnIngredientDeleteListener deleteListener;
     private OnIngredientEditListener editListener;
+    // Keep a reference to the RecyclerView when attached so the adapter can
+    // perform scrolling when the list changes.
+    private RecyclerView recyclerView;
 
     public IngredientAdapter(Context context) {
         super(DIFF_CALLBACK);
         this.context = context;
+    }
+
+    @Override
+    public void onAttachedToRecyclerView(@NonNull RecyclerView recyclerView) {
+        super.onAttachedToRecyclerView(recyclerView);
+        this.recyclerView = recyclerView;
+    }
+
+    @Override
+    public void onDetachedFromRecyclerView(@NonNull RecyclerView recyclerView) {
+        super.onDetachedFromRecyclerView(recyclerView);
+        this.recyclerView = null;
+    }
+
+    @Override
+    public void onCurrentListChanged(@NonNull List<Ingredient> previousList, @NonNull List<Ingredient> currentList) {
+        super.onCurrentListChanged(previousList, currentList);
+
+        // Used to scroll to the most recent item in the list.
+
+        // no idea if theres a more efficient way but it works well
+        int latestIndex = -1;
+        long latestTime = Long.MIN_VALUE;
+        for (int i = 0; i < currentList.size(); i++) {
+            Ingredient it = currentList.get(i);
+            long time = 0L;
+            if (it.getLastModified() != null) {
+                time = it.getLastModified().getTime();
+            } else if (it.getCreatedAt() != null) {
+                time = it.getCreatedAt().getTime();
+            }
+            if (time > latestTime) {
+                latestTime = time;
+                latestIndex = i;
+            }
+        }
+
+        if (latestIndex >= 0 && recyclerView != null) {
+            // Use immediate scroll to avoid UI jump artifacts during diffing.
+            recyclerView.scrollToPosition(latestIndex);
+        }
     }
 
     // DiffUtil for efficient RecyclerView updates
@@ -46,9 +92,10 @@ public class IngredientAdapter extends ListAdapter<Ingredient, IngredientAdapter
 
         @Override
         public boolean areContentsTheSame(@NonNull Ingredient oldItem, @NonNull Ingredient newItem) {
-            return oldItem.getName().equals(newItem.getName()) &&
-                    Objects.equals(oldItem.getQrCodeId(), newItem.getQrCodeId()) &&
-                    Objects.equals(oldItem.getLastModified(), newItem.getLastModified());
+            Log.d("IngredientAdapter", "areContentsTheSame: \n\toldItem=" + oldItem + "\n\tnewItem=" + newItem);
+            return Objects.equals(oldItem.getName(), newItem.getName()) &&
+                   Objects.equals(oldItem.getBarcodeId(), newItem.getBarcodeId()) &&
+                   Objects.equals(oldItem.getLastModified(), newItem.getLastModified());
         }
     };
 
@@ -64,8 +111,8 @@ public class IngredientAdapter extends ListAdapter<Ingredient, IngredientAdapter
         Ingredient ingredient = getItem(position);
 
         holder.ingredientName.setText(ingredient.getName());
-        holder.qrCodeId.setText(ingredient.getQrCodeId() != null ?
-                "QR: " + ingredient.getQrCodeId() : "No QR Code");
+        holder.barcodeId.setText(ingredient.getBarcodeId() != null ?
+                "Bar: " + ingredient.getBarcodeId() : "No Bar Code");
         holder.createdAt.setText("Added: " + formatDate(ingredient.getCreatedAt()));
         holder.lastModified.setText("Modified: " + formatDate(ingredient.getLastModified()));
 
@@ -106,7 +153,7 @@ public class IngredientAdapter extends ListAdapter<Ingredient, IngredientAdapter
     public static class IngredientViewHolder extends RecyclerView.ViewHolder {
         MaterialCardView cardView;
         TextView ingredientName;
-        TextView qrCodeId;
+        TextView barcodeId;
         TextView createdAt;
         TextView lastModified;
         ImageButton editButton;
@@ -116,7 +163,7 @@ public class IngredientAdapter extends ListAdapter<Ingredient, IngredientAdapter
             super(itemView);
             cardView = (MaterialCardView) itemView;
             ingredientName = itemView.findViewById(R.id.ingredient_name);
-            qrCodeId = itemView.findViewById(R.id.qr_code_id);
+            barcodeId = itemView.findViewById(R.id.bar_code_id);
             createdAt = itemView.findViewById(R.id.tv_created_at);
             lastModified = itemView.findViewById(R.id.tv_last_modified);
             editButton = itemView.findViewById(R.id.button_edit);

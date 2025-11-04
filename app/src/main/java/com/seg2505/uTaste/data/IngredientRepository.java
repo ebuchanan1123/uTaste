@@ -37,15 +37,15 @@ public class IngredientRepository {
         return ingredientDao.searchIngredients(query);
     }
 
-    public Future<Boolean> ingredientExistsWithQrCode(String qrCodeId) {
+    public Future<Boolean> ingredientExistsWithQrCode(String barcodeId) {
         Callable<Boolean> callable = () ->
-                ingredientDao.countIngredientsWithQrCode(qrCodeId) > 0;
+                ingredientDao.countIngredientsWithQrCode(barcodeId) > 0;
         return databaseWriteExecutor.submit(callable);
     }
 
-    public Future<Ingredient> getIngredientByQrCode(String qrCodeId) {
+    public Future<Ingredient> getIngredientByQrCode(String barcodeId) {
         Callable<Ingredient> callable = () ->
-                ingredientDao.getIngredientByQrCode(qrCodeId);
+                ingredientDao.getIngredientByQrCode(barcodeId);
         return databaseWriteExecutor.submit(callable);
     }
 

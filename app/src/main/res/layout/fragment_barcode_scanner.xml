@@ -11,7 +11,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:padding="16dp"
-        android:text="Scan QR Code"
+        android:text="Scan Bar Code"
         android:textSize="20sp"
         android:textStyle="bold"
         android:textColor="@color/white"
@@ -22,7 +22,7 @@
         android:layout_height="wrap_content"
         android:paddingHorizontal="16dp"
         android:paddingBottom="16dp"
-        android:text="Point your camera at a QR code to scan it"
+        android:text="Point your camera at a Bar code to scan it"
         android:textSize="14sp"
         android:textColor="@color/white"
         android:gravity="center"/>

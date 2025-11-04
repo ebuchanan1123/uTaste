@@ -46,8 +46,8 @@
             app:argType="integer" />
 
         <action
-            android:id="@+id/action_recipeDetailsFragment_to_qrScannerFragment"
-            app:destination="@id/qrScannerFragment" />
+            android:id="@+id/action_recipeDetailsFragment_to_BarcodeScannerFragment"
+            app:destination="@id/barScannerFragment" />
     </fragment>
 
     <fragment
@@ -55,14 +55,14 @@
         android:name="com.seg2505.uTaste.fragments.chef.IngredientsListFragment"
         android:label="Ingredients">
         <action
-            android:id="@+id/action_ingredientsListFragment_to_qrScannerFragment"
-            app:destination="@id/qrScannerFragment" />
+            android:id="@+id/action_ingredientsListFragment_to_barScannerFragment"
+            app:destination="@id/barScannerFragment" />
     </fragment>
 
     <fragment
-        android:id="@+id/qrScannerFragment"
-        android:name="com.seg2505.uTaste.fragments.chef.QRScannerFragment"
-        android:label="Scan QR Code" />
+        android:id="@+id/barScannerFragment"
+        android:name="com.seg2505.uTaste.fragments.chef.BarcodeScannerFragment"
+        android:label="Scan Bar Code" />
 
     <action
         android:id="@+id/action_global_profileFragment"

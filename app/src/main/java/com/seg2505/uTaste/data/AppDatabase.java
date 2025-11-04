@@ -15,7 +15,7 @@ import androidx.room.TypeConverters;
 @TypeConverters({Converters.class}) // For date and role
 public abstract class AppDatabase extends RoomDatabase {
 
-    public static final String DATABASE_NAME = "uTastev2.db";
+    public static final String DATABASE_NAME = "uTaste.db";
 
     // DAOs
     public abstract UserDao userDao();

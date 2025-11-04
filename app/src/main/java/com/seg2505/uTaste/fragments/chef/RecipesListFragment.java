@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.seg2505.uTaste.R;
+import com.seg2505.uTaste.data.IngredientViewModel;
 import com.seg2505.uTaste.data.Recipe;
 
 import java.util.concurrent.ExecutorService;
@@ -27,6 +28,8 @@ public class RecipesListFragment extends Fragment {
     private RecipeViewModel recipeViewModel;
     private RecipeAdapter recipeAdapter;
     private RecyclerView recyclerView;
+    private IngredientViewModel ingredientViewModel;
+
 
     @Nullable
     @Override
@@ -36,7 +39,9 @@ public class RecipesListFragment extends Fragment {
         recyclerView = view.findViewById(R.id.recycler_view_recipes);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        recipeAdapter = new RecipeAdapter(getContext());
+        ingredientViewModel = new ViewModelProvider(requireActivity()).get(IngredientViewModel.class);
+
+        recipeAdapter = new RecipeAdapter(getContext(), ingredientViewModel, getViewLifecycleOwner());
         recyclerView.setAdapter(recipeAdapter);
 
         return view;

@@ -26,11 +26,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:hint="QR Code"
+        android:hint="Bar Code"
         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
 
         <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/et_qr_code"
+            android:id="@+id/et_bar_code"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:inputType="text"

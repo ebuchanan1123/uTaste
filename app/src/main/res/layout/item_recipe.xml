@@ -172,72 +172,72 @@
 
             </LinearLayout>
 
-
-            <androidx.constraintlayout.widget.ConstraintLayout
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingHorizontal="16dp">
+                android:orientation="horizontal"
+                android:gravity="center"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="8dp">
 
-                <TextView
-                    android:id="@+id/tv_last_modified_label"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="10dp"
-                    android:fontFamily="@font/anuphan_bold"
-                    android:text="Last modified"
-                    android:textSize="11sp"
-                    android:textStyle="bold"
-                    app:layout_constraintEnd_toStartOf="@+id/divider2"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:gravity="end"
+                    android:paddingEnd="10dp">
 
-                <TextView
-                    android:id="@+id/tv_last_modified"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/anuphan"
-                    tools:text="Oct 18, 2025"
-                    android:textSize="13sp"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toEndOf="@+id/tv_last_modified_label"
-                    app:layout_constraintTop_toBottomOf="@+id/tv_last_modified_label" />
+                    <TextView
+                        android:id="@+id/tv_last_modified_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/anuphan_bold"
+                        android:text="Last modified"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_last_modified"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/anuphan"
+                        android:textSize="13sp"
+                        tools:text="Oct 18, 2025" />
+                </LinearLayout>
 
                 <View
-                    android:id="@+id/divider2"
                     android:layout_width="1dp"
-                    android:layout_height="0dp"
-                    android:layout_marginVertical="2dp"
-                    android:background="@color/secondary"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:layout_constraintVertical_bias="1.0" />
+                    android:layout_height="match_parent"
+                    android:background="@color/secondary" />
 
-                <TextView
-                    android:id="@+id/tv_created_at_label"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:fontFamily="@font/anuphan_bold"
-                    android:text="Created"
-                    android:textSize="11sp"
-                    android:textStyle="bold"
-                    app:layout_constraintBottom_toTopOf="@+id/tv_created_at"
-                    app:layout_constraintStart_toEndOf="@+id/divider2"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:gravity="start"
+                    android:paddingStart="10dp">
 
-                <TextView
-                    android:id="@+id/tv_created_at"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/anuphan"
-                    tools:text="Oct 12, 2025"
-                    android:textSize="13sp"
-                    app:layout_constraintStart_toStartOf="@+id/tv_created_at_label"
-                    app:layout_constraintTop_toBottomOf="@+id/tv_created_at_label" />
+                    <TextView
+                        android:id="@+id/tv_created_at_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/anuphan_bold"
+                        android:text="Created"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
 
-            </androidx.constraintlayout.widget.ConstraintLayout>
+                    <TextView
+                        android:id="@+id/tv_created_at"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/anuphan"
+                        android:textSize="13sp"
+                        tools:text="Oct 12, 2025" />
+                </LinearLayout>
 
+            </LinearLayout>
 
         </LinearLayout>
 

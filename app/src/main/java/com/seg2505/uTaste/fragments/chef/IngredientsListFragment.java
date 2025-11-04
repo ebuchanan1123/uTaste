@@ -2,8 +2,7 @@ package com.seg2505.uTaste.fragments.chef;
 
 import android.app.AlertDialog;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -24,7 +23,9 @@ import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.data.Ingredient;
 import com.seg2505.uTaste.data.IngredientViewModel;
 import com.seg2505.uTaste.fragments.chef.adapters.IngredientAdapter;
+import com.seg2505.uTaste.utils.KeyboardDismisser;
 
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -40,7 +41,7 @@ public class IngredientsListFragment extends Fragment {
     private RecyclerView recyclerView;
     private SearchView searchView;
     private FloatingActionButton fabAddIngredient;
-    private FloatingActionButton fabScanQR;
+    private FloatingActionButton fabScan;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -53,6 +54,8 @@ public class IngredientsListFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_ingredients_list, container, false);
 
+        new KeyboardDismisser(requireActivity(), List.of(view));
+
         recyclerView = view.findViewById(R.id.recycler_view_ingredients);
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
@@ -62,7 +65,7 @@ public class IngredientsListFragment extends Fragment {
         searchView = view.findViewById(R.id.search_view_ingredients);
 
         fabAddIngredient = view.findViewById(R.id.fab_add_ingredient_manual);
-        fabScanQR = view.findViewById(R.id.fab_scan_qr);
+        fabScan = view.findViewById(R.id.fab_scan_bar);
 
         return view;
     }
@@ -71,7 +74,9 @@ public class IngredientsListFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        ingredientViewModel.getAllIngredients().observe(getViewLifecycleOwner(), ingredients -> {
+        // This single observer will now handle updates from the search query
+        ingredientViewModel.getFilteredIngredients().observe(getViewLifecycleOwner(), ingredients -> {
+            Log.d("IngredientsListFragment", "Received new list of ingredients: " + ingredients);
             if (ingredients != null) {
                 ingredientAdapter.submitList(ingredients);
             }
@@ -80,94 +85,69 @@ public class IngredientsListFragment extends Fragment {
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
             public boolean onQueryTextSubmit(String query) {
-                return false;
+                return false; // No action on submit
             }
 
             @Override
             public boolean onQueryTextChange(String newText) {
-                if (newText == null || newText.trim().isEmpty()) {
-                    // Show all ingredients
-                    ingredientViewModel.getAllIngredients().observe(getViewLifecycleOwner(), ingredients -> {
-                        if (ingredients != null) {
-                            ingredientAdapter.submitList(ingredients);
-                        }
-                    });
-                } else {
-                    // Search ingredients
-                    ingredientViewModel.searchIngredients(newText).observe(getViewLifecycleOwner(), ingredients -> {
-                        if (ingredients != null) {
-                            ingredientAdapter.submitList(ingredients);
-                        }
-                    });
-                }
+                // Simply update the filter in the ViewModel. The LiveData observer will handle the rest.
+                ingredientViewModel.setFilter(newText);
                 return true;
             }
         });
 
 
-        ingredientAdapter.setOnIngredientClickListener(ingredient -> {
-            // Show ingredient details
-            showIngredientDetailsDialog(ingredient);
-        });
+        // Show ingredient details
+        ingredientAdapter.setOnIngredientClickListener(this::showIngredientDetailsDialog);
 
-        ingredientAdapter.setOnIngredientEditListener(ingredient -> {
-            // Edit ingredient
-            showEditIngredientDialog(ingredient);
-        });
+        ingredientAdapter.setOnIngredientEditListener(this::showEditIngredientDialog);
 
-        ingredientAdapter.setOnIngredientDeleteListener(ingredient -> {
-            // Delete ingredient with confirmation
-            showDeleteConfirmationDialog(ingredient);
-        });
+        ingredientAdapter.setOnIngredientDeleteListener(this::showDeleteConfirmationDialog);
 
         // Add ingredient manually
-        fabAddIngredient.setOnClickListener(v -> {
-            showAddIngredientDialog();
-        });
+        fabAddIngredient.setOnClickListener(v -> showAddIngredientDialog());
 
-        // Scan QR Code
-        fabScanQR.setOnClickListener(v -> {
-            navigateToQRScanner();
-        });
+        // Scan Bar Code
+        fabScan.setOnClickListener(v -> navigateToBarScanner());
 
-        ingredientViewModel.getScannedQrCode().observe(getViewLifecycleOwner(), qrCode -> {
-            if (qrCode != null && !qrCode.isEmpty()) {
-                handleScannedQRCode(qrCode);
+        ingredientViewModel.getScannedQrCode().observe(getViewLifecycleOwner(), barcode -> {
+            if (barcode != null && !barcode.isEmpty()) {
+                handleScannedBarCode(barcode);
                 ingredientViewModel.clearScannedQrCode(); // Consume the event
             }
         });
     }
 
     /**
-     * Navigate to QR Scanner fragment
+     * Navigate to Bar Scanner fragment
      */
-    private void navigateToQRScanner() {
-        NavHostFragment.findNavController(this).navigate(R.id.action_ingredientsListFragment_to_qrScannerFragment);
+    private void navigateToBarScanner() {
+        NavHostFragment.findNavController(this).navigate(R.id.action_ingredientsListFragment_to_barScannerFragment);
     }
 
     /**
-     * Handle scanned QR code - check if exists or create new
+     * Handle scanned Bar code - check if exists or create new
      */
-    private void handleScannedQRCode(String qrCode) {
+    private void handleScannedBarCode(String barcode) {
         ExecutorService executor = Executors.newSingleThreadExecutor();
         executor.execute(() -> {
             try {
-                // Check if ingredient with this QR code already exists
-                Boolean exists = ingredientViewModel.ingredientExistsWithQrCode(qrCode).get();
+                // Check if ingredient with this Bar code already exists
+                Boolean exists = ingredientViewModel.ingredientExistsWithQrCode(barcode).get();
 
                 requireActivity().runOnUiThread(() -> {
                     if (Boolean.TRUE.equals(exists)) {
                         Toast.makeText(requireContext(),
-                                "Ingredient with this QR code already exists!",
+                                "Ingredient with this Bar code already exists!",
                                 Toast.LENGTH_SHORT).show();
                     } else {
-                        showAddIngredientWithQRDialog(qrCode);
+                        showAddIngredientWithBarDialog(barcode);
                     }
                 });
             } catch (Exception e) {
                 requireActivity().runOnUiThread(() ->
                         Toast.makeText(requireContext(),
-                                "Error checking QR code: " + e.getMessage(),
+                                "Error checking Bar code: " + e.getMessage(),
                                 Toast.LENGTH_SHORT).show()
                 );
             }
@@ -175,14 +155,14 @@ public class IngredientsListFragment extends Fragment {
     }
 
     /**
-     * Show dialog to add ingredient with scanned QR code
+     * Show dialog to add ingredient with scanned Bar code
      */
-    private void showAddIngredientWithQRDialog(String qrCode) {
+    private void showAddIngredientWithBarDialog(String barcode) {
         View dialogView = getLayoutInflater().inflate(R.layout.dialog_add_ingredient, null);
         EditText etName = dialogView.findViewById(R.id.et_ingredient_name);
-        EditText etQrCode = dialogView.findViewById(R.id.et_qr_code);
+        EditText etQrCode = dialogView.findViewById(R.id.et_bar_code);
 
-        etQrCode.setText(qrCode);
+        etQrCode.setText(barcode);
         etQrCode.setEnabled(false);
 
         AlertDialog dialog = new AlertDialog.Builder(requireContext())
@@ -202,9 +182,8 @@ public class IngredientsListFragment extends Fragment {
                 return;
             }
 
-            Ingredient newIngredient = new Ingredient(qrCode, name);
+            Ingredient newIngredient = new Ingredient(barcode, name);
             ingredientViewModel.insertIngredient(newIngredient);
-            Toast.makeText(requireContext(), "Ingredient added!", Toast.LENGTH_SHORT).show();
             dialog.dismiss();
         });
     }
@@ -215,7 +194,7 @@ public class IngredientsListFragment extends Fragment {
     private void showAddIngredientDialog() {
         View dialogView = getLayoutInflater().inflate(R.layout.dialog_add_ingredient, null);
         EditText etName = dialogView.findViewById(R.id.et_ingredient_name);
-        EditText etQrCode = dialogView.findViewById(R.id.et_qr_code);
+        EditText etQrCode = dialogView.findViewById(R.id.et_bar_code);
 
         AlertDialog dialog = new AlertDialog.Builder(requireContext())
                 .setTitle("Add Ingredient Manually")
@@ -228,19 +207,18 @@ public class IngredientsListFragment extends Fragment {
 
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String name = etName.getText().toString().trim();
-            String qrCodeInput = etQrCode.getText().toString().trim();
+            String barcodeInput = etQrCode.getText().toString().trim();
 
             if (name.isEmpty()) {
                 etName.setError("Name is required");
                 return;
             }
 
-            String qrCode = qrCodeInput.isEmpty() ?
-                    "MANUAL_" + System.currentTimeMillis() : qrCodeInput;
+            String barcode = barcodeInput.isEmpty() ?
+                    "MANUAL_" + System.currentTimeMillis() : barcodeInput;
 
-            Ingredient newIngredient = new Ingredient(qrCode, name);
+            Ingredient newIngredient = new Ingredient(barcode, name);
             ingredientViewModel.insertIngredient(newIngredient);
-            Toast.makeText(requireContext(), "Ingredient added!", Toast.LENGTH_SHORT).show();
             dialog.dismiss();
         });
     }
@@ -251,10 +229,10 @@ public class IngredientsListFragment extends Fragment {
     private void showEditIngredientDialog(Ingredient ingredient) {
         View dialogView = getLayoutInflater().inflate(R.layout.dialog_add_ingredient, null);
         EditText etName = dialogView.findViewById(R.id.et_ingredient_name);
-        EditText etQrCode = dialogView.findViewById(R.id.et_qr_code);
+        EditText etQrCode = dialogView.findViewById(R.id.et_bar_code);
 
         etName.setText(ingredient.getName());
-        etQrCode.setText(ingredient.getQrCodeId());
+        etQrCode.setText(ingredient.getBarcodeId());
 
         AlertDialog dialog = new AlertDialog.Builder(requireContext())
                 .setTitle("Edit Ingredient")
@@ -267,17 +245,19 @@ public class IngredientsListFragment extends Fragment {
 
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String name = etName.getText().toString().trim();
-            String qrCode = etQrCode.getText().toString().trim();
+            String barcode = etQrCode.getText().toString().trim();
 
             if (name.isEmpty()) {
                 etName.setError("Name is required");
                 return;
             }
 
-            ingredient.setName(name);
-            ingredient.setQrCodeId(qrCode.isEmpty() ? null : qrCode);
-            ingredientViewModel.updateIngredient(ingredient);
-            Toast.makeText(requireContext(), "Ingredient updated!", Toast.LENGTH_SHORT).show();
+        Ingredient updated = new Ingredient(barcode.isEmpty() ? null : barcode, // TODO why dont i need to do this for recipe?
+            name,
+            ingredient.getCreatedAt(),
+            new java.util.Date());
+        updated.setId(ingredient.getId());
+        ingredientViewModel.updateIngredient(updated);
             dialog.dismiss();
         });
     }
@@ -287,7 +267,7 @@ public class IngredientsListFragment extends Fragment {
      */
     private void showIngredientDetailsDialog(Ingredient ingredient) {
         String message = "Name: " + ingredient.getName() + "\n" +
-                "QR Code: " + (ingredient.getQrCodeId() != null ? ingredient.getQrCodeId() : "N/A") + "\n" +
+                "Bar Code: " + (ingredient.getBarcodeId() != null ? ingredient.getBarcodeId() : "N/A") + "\n" +
                 "Created: " + ingredient.getCreatedAt() + "\n" +
                 "Modified: " + ingredient.getLastModified();
 
@@ -304,7 +284,6 @@ public class IngredientsListFragment extends Fragment {
                 .setMessage("Are you sure you want to delete \"" + ingredient.getName() + "\"?")
                 .setPositiveButton("DELETE", (dialog, which) -> {
                     ingredientViewModel.deleteIngredient(ingredient);
-                    Toast.makeText(requireContext(), "Ingredient deleted!", Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton("CANCEL", null)
                 .show();
