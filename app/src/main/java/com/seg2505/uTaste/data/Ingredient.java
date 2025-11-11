@@ -1,5 +1,6 @@
 package com.seg2505.uTaste.data;
 
+import androidx.annotation.NonNull;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.Ignore;
@@ -31,16 +32,38 @@ public class Ingredient {
     @ColumnInfo(name = "last_modified")
     private Date lastModified;
 
-    // TODO: This will later contain nutrition facts
+    @ColumnInfo(name = "carbohydrates")
+    private Double carbohydrates;
+
+    @ColumnInfo(name = "fat")
+    private Double fat;
+
+    @ColumnInfo(name = "fibers")
+    private Double fibers;
+
+    @ColumnInfo(name = "proteins")
+    private Double proteins;
+
+    @ColumnInfo(name = "sugar")
+    private Double sugar;
+
+    @ColumnInfo(name = "exists_open_food_facts")
+    private boolean existsOpenFoodFacts;
 
     /**
      * Constructor for Room
      */
-    public Ingredient(String barcodeId, String name, Date createdAt, Date lastModified) {
+    public Ingredient(String barcodeId, String name, Date createdAt, Date lastModified, Double carbohydrates, Double fat, Double fibers, Double proteins, Double sugar, boolean existsOpenFoodFacts) {
         this.barcodeId = barcodeId;
         this.name = name;
         this.createdAt = createdAt;
         this.lastModified = lastModified;
+        this.carbohydrates = carbohydrates;
+        this.fat = fat;
+        this.fibers = fibers;
+        this.proteins = proteins;
+        this.sugar = sugar;
+        this.existsOpenFoodFacts = existsOpenFoodFacts;
     }
 
     /**
@@ -53,6 +76,24 @@ public class Ingredient {
         this.name = name;
         this.createdAt = new Date();
         this.lastModified = new Date();
+    }
+
+    /**
+     * Copy constructor
+     */
+    @Ignore
+    public Ingredient(Ingredient other) {
+        this.id = other.id;
+        this.barcodeId = other.barcodeId;
+        this.name = other.name;
+        this.createdAt = other.createdAt;
+        this.lastModified = other.lastModified;
+        this.carbohydrates = other.carbohydrates;
+        this.fat = other.fat;
+        this.fibers = other.fibers;
+        this.proteins = other.proteins;
+        this.sugar = other.sugar;
+        this.existsOpenFoodFacts = other.existsOpenFoodFacts;
     }
 
     // Getters and Setters
@@ -97,14 +138,69 @@ public class Ingredient {
         this.lastModified = lastModified;
     }
 
+    public Double getCarbohydrates() {
+        return carbohydrates;
+    }
+
+    public void setCarbohydrates(Double carbohydrates) {
+        this.carbohydrates = carbohydrates;
+    }
+
+    public Double getFat() {
+        return fat;
+    }
+
+    public void setFat(Double fat) {
+        this.fat = fat;
+    }
+
+    public Double getFibers() {
+        return fibers;
+    }
+
+    public void setFibers(Double fibers) {
+        this.fibers = fibers;
+    }
+
+    public Double getProteins() {
+        return proteins;
+    }
+
+    public void setProteins(Double proteins) {
+        this.proteins = proteins;
+    }
+
+    public Double getSugar() {
+        return sugar;
+    }
+
+    public void setSugar(Double sugar) {
+        this.sugar = sugar;
+    }
+
+    public boolean existsOpenFoodFacts() {
+        return existsOpenFoodFacts;
+    }
+
+    public void setExistsOpenFoodFacts(boolean existsOpenFoodFacts) {
+        this.existsOpenFoodFacts = existsOpenFoodFacts;
+    }
+
+    @NonNull
     @Override
     public String toString() {
         return "Ingredient{" +
                 "id=" + id +
-                ", barcodeId='" + barcodeId + '\'' +
-                ", name='" + name + '\'' +
+                ", barcodeId='" + barcodeId + "'" +
+                ", name='" + name + "'" +
                 ", createdAt=" + createdAt +
                 ", lastModified=" + lastModified +
+                ", carbohydrates=" + carbohydrates +
+                ", fat=" + fat +
+                ", fibers=" + fibers +
+                ", proteins=" + proteins +
+                ", sugar=" + sugar +
+                ", existsOpenFoodFacts=" + existsOpenFoodFacts +
                 '}';
     }
 }

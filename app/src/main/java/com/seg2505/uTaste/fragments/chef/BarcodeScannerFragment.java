@@ -161,7 +161,6 @@ public class BarcodeScannerFragment extends Fragment {
 
         ingredientViewModel.setScannedQrCode(barcode);
 
-        Toast.makeText(requireContext(), "Scanned: " + barcode, Toast.LENGTH_SHORT).show();
 
         navigateBack();
     }

@@ -37,6 +37,8 @@ import com.seg2505.uTaste.databinding.FragmentRecipeDetailsBinding;
 import com.seg2505.uTaste.fragments.chef.adapters.ImageAdapter;
 import com.seg2505.uTaste.fragments.chef.adapters.OnlineImageAdapter;
 import com.seg2505.uTaste.fragments.chef.adapters.RecipeIngredientsAdapter;
+import com.seg2505.uTaste.utils.DialogUtils;
+import com.seg2505.uTaste.utils.IngredientAdditionHelper;
 import com.seg2505.uTaste.utils.KeyboardDismisser;
 
 import org.json.JSONArray;
@@ -62,12 +64,14 @@ public class RecipeDetailsFragment extends Fragment {
     private static final String PEXELS_API_KEY = "j4SkVZUtpRzR1xNUXf6yNgr8VhFsmzsEGtxOy8a2BJ6M8W0d8nkOsQj8";
     private String nextPageUrl; // for "infinite" scrolling
     private static final int IMAGE_GRID_COLUMNS = 3;
+    private IngredientAdditionHelper ingredientAdditionHelper;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         recipeViewModel = new ViewModelProvider(this).get(RecipeViewModel.class);
         ingredientViewModel = new ViewModelProvider(requireActivity()).get(IngredientViewModel.class);
+        ingredientAdditionHelper = new IngredientAdditionHelper(requireContext(), ingredientViewModel, getLayoutInflater());
     }
 
     @Nullable
@@ -310,6 +314,8 @@ public class RecipeDetailsFragment extends Fragment {
                     .show();
         });
 
+        ingredientAdapter.setOnInfoIngredientClickListener(ingredient -> DialogUtils.showIngredientDetailsDialog(requireContext(), ingredient.getIngredient()));
+
         // Add ingredient button
         binding.ingredientsLayout.addIngredientButton.setOnClickListener(v -> {
             new AlertDialog.Builder(requireContext())
@@ -353,15 +359,19 @@ public class RecipeDetailsFragment extends Fragment {
         ExecutorService executor = Executors.newSingleThreadExecutor();
         executor.execute(() -> {
             try {
-                Ingredient ingredient = ingredientViewModel.getIngredientByQrCode(barcode).get();
+                Boolean exists = ingredientViewModel.ingredientExistsWithQrCode(barcode).get();
 
                 requireActivity().runOnUiThread(() -> {
-                    if (ingredient != null) {
-                        // Ingredient exists
-                        showQuantityDialogAndAdd(ingredient);
+                    if (Boolean.TRUE.equals(exists)) {
+                        try {
+                            Ingredient ingredient = ingredientViewModel.getIngredientByQrCode(barcode).get();
+                            showQuantityDialogAndAdd(ingredient);
+                        } catch (Exception e) {
+                            throw new RuntimeException(e);
+                        }
+
                     } else {
-                        // Ingredient doesn't exist
-                        showCreateIngredientDialog(barcode);
+                        ingredientAdditionHelper.showAddIngredientWithBarcodeDialog(barcode, this::showQuantityDialogAndAdd);
                     }
                 });
             } catch (Exception e) {
@@ -371,60 +381,6 @@ public class RecipeDetailsFragment extends Fragment {
                                 Toast.LENGTH_SHORT).show()
                 );
             }
-        });
-    }
-
-    /**
-     * Show dialog to create new ingredient from scanned Bar
-     */
-    private void showCreateIngredientDialog(String barcode) {
-        View dialogView = getLayoutInflater().inflate(R.layout.dialog_add_ingredient, null);
-        EditText etName = dialogView.findViewById(R.id.et_ingredient_name);
-        EditText etQrCode = dialogView.findViewById(R.id.et_bar_code);
-
-        // Pre-fill Bar code
-        etQrCode.setText(barcode);
-        etQrCode.setEnabled(false);
-
-        AlertDialog dialog = new AlertDialog.Builder(requireContext())
-                .setTitle("New Ingredient Scanned")
-                .setMessage("This ingredient doesn\'t exist. Create it?")
-                .setView(dialogView)
-                .setPositiveButton("Create & Add", null)
-                .setNegativeButton("Cancel", (d, which) -> d.dismiss())
-                .create();
-
-        dialog.show();
-
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            String name = etName.getText().toString().trim();
-
-            if (name.isEmpty()) {
-                etName.setError("Name is required");
-                return;
-            }
-
-            // Create ingredient
-            Ingredient newIngredient = new Ingredient(barcode, name);
-
-            ExecutorService executor = Executors.newSingleThreadExecutor();
-            executor.execute(() -> {
-                try {
-                    Long ingredientId = ingredientViewModel.insertIngredient(newIngredient).get();
-                    newIngredient.setId(ingredientId.intValue());
-
-                    requireActivity().runOnUiThread(() -> {
-                        dialog.dismiss();
-                        showQuantityDialogAndAdd(newIngredient);
-                    });
-                } catch (Exception e) {
-                    requireActivity().runOnUiThread(() ->
-                            Toast.makeText(requireContext(),
-                                    "Error creating ingredient: " + e.getMessage(),
-                                    Toast.LENGTH_SHORT).show()
-                    );
-                }
-            });
         });
     }
 
