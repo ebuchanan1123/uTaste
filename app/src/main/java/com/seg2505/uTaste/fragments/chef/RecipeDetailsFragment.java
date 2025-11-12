@@ -321,7 +321,7 @@ public class RecipeDetailsFragment extends Fragment {
             new AlertDialog.Builder(requireContext())
                     .setTitle("Add Ingredient")
                     .setMessage("Choose how to add ingredient:")
-                    .setPositiveButton("Scan Bar Code", (dialog, which) -> {
+                    .setPositiveButton("Scan Barcode", (dialog, which) -> {
                         waitingForBarcodeScan = true;
                         NavHostFragment.findNavController(this)
                                 .navigate(R.id.action_recipeDetailsFragment_to_BarcodeScannerFragment);
@@ -342,7 +342,7 @@ public class RecipeDetailsFragment extends Fragment {
         if (waitingForBarcodeScan) {
             waitingForBarcodeScan = false;
 
-            // Get scanned Bar code
+            // Get scanned barcode
             String barcode = ingredientViewModel.getScannedQrCode().getValue();
 
             if (barcode != null && !barcode.isEmpty()) {
@@ -353,7 +353,7 @@ public class RecipeDetailsFragment extends Fragment {
     }
 
     /**
-     * Handle scanned Bar code
+     * Handle scanned barcode
      */
     private void handleScannedBarCode(String barcode) {
         ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -391,7 +391,7 @@ public class RecipeDetailsFragment extends Fragment {
         ingredientViewModel.getAllIngredients().observe(getViewLifecycleOwner(), allIngredients -> {
             if (allIngredients == null || allIngredients.isEmpty()) {
                 Toast.makeText(requireContext(),
-                        "No ingredients available. Scan Bar code to add new ingredients.",
+                        "No ingredients available. Scan barcode to add new ingredients.",
                         Toast.LENGTH_LONG).show();
                 return;
             }

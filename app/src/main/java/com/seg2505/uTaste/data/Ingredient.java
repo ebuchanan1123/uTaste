@@ -12,7 +12,7 @@ import java.util.Date;
 /**
  * Ingredient entity for Room database
  * Represents an ingredient that can be scanned via barcode or added manually
- * Each ingredient has a unique Bar code ID for tracking scanned items
+ * Each ingredient has a unique barcode ID for tracking scanned items
  */
 @Entity(tableName = "ingredient", indices = {@Index(value = {"bar_code_id"}, unique = true)})
 public class Ingredient {

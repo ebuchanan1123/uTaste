@@ -22,6 +22,8 @@ public class IngredientViewModel extends AndroidViewModel {
     private final MutableLiveData<Boolean> doNavigateToScanner = new MutableLiveData<>(false);
     private final MutableLiveData<String> scannedQrCode = new MutableLiveData<>(null);
 
+    private final MutableLiveData<Boolean> doCreateNewIngredientAction = new MutableLiveData<>(false);
+
     public IngredientViewModel(@NonNull Application application) {
         super(application);
         ingredientRepository = new IngredientRepository(application);
@@ -136,4 +138,17 @@ public class IngredientViewModel extends AndroidViewModel {
     public void clearScannedQrCode() {
         scannedQrCode.setValue(null);
     }
+
+    public void fireDoCreateNewIngredientAction() {
+        doCreateNewIngredientAction.setValue(true);
+    }
+
+    public void consumeDoCreateNewIngredientAction() {
+        doCreateNewIngredientAction.setValue(false);
+    }
+
+    public LiveData<Boolean> getDoCreateNewIngredientAction() {
+        return doCreateNewIngredientAction;
+    }
+
 }

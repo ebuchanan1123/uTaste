@@ -35,7 +35,7 @@
             android:layout_height="0dp"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="No ingredients yet.\nScan a Bar code or add manually!"
+            android:text="No ingredients yet.\nScan a barcode or add manually!"
             android:textSize="16sp"
             android:textColor="@color/muted_text"
             android:visibility="gone"/>
@@ -43,24 +43,12 @@
     </LinearLayout>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:id="@+id/fab_add_ingredient_manual"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="16dp"
-        android:layout_marginBottom="80dp"
-        android:contentDescription="Add ingredient manually"
-        android:src="@android:drawable/ic_input_add"
-        app:backgroundTint="@color/accent_pink"
-        app:tint="@color/white"/>
-
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab_scan_bar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_margin="16dp"
-        android:contentDescription="Scan Bar code"
+        android:contentDescription="Scan Barcode"
         android:src="@android:drawable/ic_menu_camera"
         app:backgroundTint="@color/accent_pink_2"
         app:tint="@color/white"/>

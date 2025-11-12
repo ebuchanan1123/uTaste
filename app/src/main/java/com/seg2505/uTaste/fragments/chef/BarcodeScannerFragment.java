@@ -30,7 +30,7 @@ import com.seg2505.uTaste.data.IngredientViewModel;
 import java.util.List;
 
 /**
- * Fragment for scanning Bar codes using ZXing library
+ * Fragment for scanning barcodes using ZXing library
  * Includes manual entry option for testing on emulator
  */
 public class BarcodeScannerFragment extends Fragment {
@@ -47,7 +47,7 @@ public class BarcodeScannerFragment extends Fragment {
                     startScanning();
                 } else {
                     Toast.makeText(requireContext(),
-                            "Camera permission is required to scan Bar codes",
+                            "Camera permission is required to scan barcodes",
                             Toast.LENGTH_LONG).show();
                     navigateBack();
                 }
@@ -89,33 +89,28 @@ public class BarcodeScannerFragment extends Fragment {
     }
 
     /**
-     * Show dialog for manual Bar code entry
+     * Show dialog for manual barcode entry
      */
     private void showManualEntryDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
-        builder.setTitle("Manual Bar Entry");
-        builder.setMessage("Enter a Bar code for testing:");
+        builder.setTitle("Manual Barcode Entry");
+        builder.setMessage("Enter barcode uid:");
 
         // Create EditText for input
         final EditText input = new EditText(requireContext());
-        input.setHint("Bar Code");
+        input.setHint("Barcode");
         input.setPadding(50, 30, 50, 30);
         builder.setView(input);
 
         // Add buttons
-        builder.setPositiveButton("Scan", (dialog, which) -> {
+        builder.setPositiveButton("Go", (dialog, which) -> {
             String barcode = input.getText().toString().trim().toUpperCase();
 
             if (barcode.isEmpty()) {
                 Toast.makeText(requireContext(),
-                        "Please enter a Bar code",
+                        "Please enter a barcode",
                         Toast.LENGTH_SHORT).show();
                 return;
-            }
-
-            // If no specific format, add a random number
-            if (!barcode.matches(".*\\d+.*")) {
-                barcode = barcode + System.currentTimeMillis() % 1000;
             }
 
             // Process as if it was scanned
@@ -150,8 +145,8 @@ public class BarcodeScannerFragment extends Fragment {
     }
 
     /**
-     * Handle the scanned Bar code
-     * @param barcode The scanned Bar code text
+     * Handle the scanned barcode
+     * @param barcode The scanned barcode text
      */
     private void handleScannedCode(String barcode) {
 

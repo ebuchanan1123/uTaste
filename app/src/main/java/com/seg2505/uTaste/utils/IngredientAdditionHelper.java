@@ -44,7 +44,7 @@ public class IngredientAdditionHelper {
         LinearLayout loadingLayout = dialogView.findViewById(R.id.loading_layout);
         LinearLayout contentLayout = dialogView.findViewById(R.id.content_layout);
         EditText etName = dialogView.findViewById(R.id.et_ingredient_name);
-        EditText etQrCode = dialogView.findViewById(R.id.et_bar_code);
+        EditText etQrCode = dialogView.findViewById(R.id.et_barcode);
 
         etQrCode.setText(barcode);
         etQrCode.setEnabled(false);

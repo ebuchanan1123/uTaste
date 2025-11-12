@@ -112,7 +112,7 @@ public class IngredientAdapter extends ListAdapter<Ingredient, IngredientAdapter
 
         holder.ingredientName.setText(ingredient.getName());
         holder.barcodeId.setText(ingredient.getBarcodeId() != null ?
-                "Bar: " + ingredient.getBarcodeId() : "No Bar Code");
+                "Bar: " + ingredient.getBarcodeId() : "No Barcode");
         holder.createdAt.setText("Added: " + formatDate(ingredient.getCreatedAt()));
         holder.lastModified.setText("Modified: " + formatDate(ingredient.getLastModified()));
 
