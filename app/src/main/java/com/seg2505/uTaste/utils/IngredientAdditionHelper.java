@@ -10,6 +10,7 @@ import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import com.google.gson.JsonObject;
+import com.google.gson.JsonElement;
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.data.Ingredient;
 import com.seg2505.uTaste.data.IngredientViewModel;
@@ -145,6 +146,8 @@ public class IngredientAdditionHelper {
                             ingredient.setFibers(getSafeDouble(nutriments, "fiber_100g"));
                             ingredient.setProteins(getSafeDouble(nutriments, "proteins_100g"));
                             ingredient.setSugar(getSafeDouble(nutriments, "sugars_100g"));
+                            ingredient.setEnergy(getSafeDouble(nutriments, "energy-kcal_100g"));
+
                             ingredient.setExistsOpenFoodFacts(true);
                         }
                     }

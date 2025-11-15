@@ -47,13 +47,16 @@ public class Ingredient {
     @ColumnInfo(name = "sugar")
     private Double sugar;
 
+    @ColumnInfo(name = "energy_kcal")
+    private Double energy;
+
     @ColumnInfo(name = "exists_open_food_facts")
     private boolean existsOpenFoodFacts;
 
     /**
      * Constructor for Room
      */
-    public Ingredient(String barcodeId, String name, Date createdAt, Date lastModified, Double carbohydrates, Double fat, Double fibers, Double proteins, Double sugar, boolean existsOpenFoodFacts) {
+    public Ingredient(String barcodeId, String name, Date createdAt, Date lastModified, Double carbohydrates, Double fat, Double fibers, Double proteins, Double sugar, Double energy, boolean existsOpenFoodFacts) {
         this.barcodeId = barcodeId;
         this.name = name;
         this.createdAt = createdAt;
@@ -63,6 +66,7 @@ public class Ingredient {
         this.fibers = fibers;
         this.proteins = proteins;
         this.sugar = sugar;
+        this.energy = energy;
         this.existsOpenFoodFacts = existsOpenFoodFacts;
     }
 
@@ -93,6 +97,7 @@ public class Ingredient {
         this.fibers = other.fibers;
         this.proteins = other.proteins;
         this.sugar = other.sugar;
+        this.energy = other.energy;
         this.existsOpenFoodFacts = other.existsOpenFoodFacts;
     }
 
@@ -178,6 +183,14 @@ public class Ingredient {
         this.sugar = sugar;
     }
 
+    public Double getEnergy() {
+        return energy;
+    }
+
+    public void setEnergy(Double energy) {
+        this.energy = energy;
+    }
+
     public boolean existsOpenFoodFacts() {
         return existsOpenFoodFacts;
     }
@@ -200,6 +213,7 @@ public class Ingredient {
                 ", fibers=" + fibers +
                 ", proteins=" + proteins +
                 ", sugar=" + sugar +
+                ", energy=" + energy +
                 ", existsOpenFoodFacts=" + existsOpenFoodFacts +
                 '}';
     }

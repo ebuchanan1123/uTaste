@@ -32,7 +32,7 @@ public class DebugUtils {
         Call<JsonObject> getProducts(@Query("page") int page);
     }
 
-    public static Call<JsonObject> getBarcodes(Context context, int count, BarcodeCallback callback) {
+    public static Call<JsonObject> fetchIngredients(Context context, int count, BarcodeCallback callback) {
         Retrofit retrofit = new Retrofit.Builder()
                 .baseUrl(API_BASE_URL)
                 .addConverterFactory(GsonConverterFactory.create())
@@ -74,9 +74,12 @@ public class DebugUtils {
 
                                 JsonElement fiberElement = nutriments.get("fiber_100g");
                                 if (fiberElement != null && !fiberElement.isJsonNull()) fiber = fiberElement.getAsDouble();
+
+                                JsonElement energyElement = nutriments.get("energy-kcal_100g");
+                                if (energyElement != null && !energyElement.isJsonNull()) energy = energyElement.getAsDouble();
                             }
 
-                            ingredients.add(new Ingredient(barcode, productName, new Date(), new Date(), carbs, fat, fiber, proteins, sugars, true));
+                            ingredients.add(new Ingredient(barcode, productName, new Date(), new Date(), carbs, fat, fiber, proteins, sugars, energy, true));
                         }
                     }
 

@@ -28,14 +28,14 @@ public class ChefActivity extends LoggedInActivity<ActivityChefBinding> {
     protected void onDebug() {
         new AlertDialog.Builder(this)
                 .setTitle("Debug Actions")
-                .setItems(new CharSequence[]{"Get Barcodes", "Action 2", "Action 3"}, (dialog, which) -> {
+                .setItems(new CharSequence[]{"Generate Ingredients", "Action 2", "Action 3"}, (dialog, which) -> {
                     switch (which) {
                         case 0:
                             final EditText input = new EditText(this);
                             input.setInputType(InputType.TYPE_CLASS_NUMBER);
 
                             new AlertDialog.Builder(this)
-                                    .setTitle("How many barcodes?")
+                                    .setTitle("How many ingredients?")
                                     .setView(input)
                                     .setPositiveButton("OK", (dialogInterface, i) -> {
                                         String countStr = input.getText().toString();
@@ -46,7 +46,7 @@ public class ChefActivity extends LoggedInActivity<ActivityChefBinding> {
                                         int count = Integer.parseInt(countStr);
 
                                         AlertDialog.Builder progressDialogBuilder = new AlertDialog.Builder(this);
-                                        progressDialogBuilder.setTitle("Fetching barcodes...");
+                                        progressDialogBuilder.setTitle("Fetching ingredients...");
                                         ProgressBar progressBar = new ProgressBar(this);
                                         progressDialogBuilder.setView(progressBar);
                                         progressDialogBuilder.setCancelable(true);
@@ -63,7 +63,7 @@ public class ChefActivity extends LoggedInActivity<ActivityChefBinding> {
 
                                         progressDialog.show();
 
-                                        call[0] = DebugUtils.getBarcodes(this, count, new DebugUtils.BarcodeCallback() {
+                                        call[0] = DebugUtils.fetchIngredients(this, count, new DebugUtils.BarcodeCallback() {
                                             @Override
                                             public void onSuccess(List<Ingredient> ingredients) {
                                                 if (progressDialog.isShowing()) {
