@@ -11,7 +11,7 @@ import static org.junit.Assert.*;
 
 /**
  * Unit tests for IngredientRepository logic
- * Total: 12 tests
+ * Total: 11 tests
  */
 public class IngredientRepositoryTest {
 
@@ -156,47 +156,7 @@ public class IngredientRepositoryTest {
     }
 
     /**
-     * TEST 7: Verify total quantity calculation for recipe
-     */
-    @Test
-    public void testTotalQuantityCalculation_ForRecipe() {
-        List<RecipeIngredient> ingredients = new ArrayList<>();
-        ingredients.add(new RecipeIngredient(100, 1, 40));
-        ingredients.add(new RecipeIngredient(100, 2, 35));
-        ingredients.add(new RecipeIngredient(100, 3, 25));
-
-        int total = 0;
-        for (RecipeIngredient ri : ingredients) {
-            if (ri.getRecipeId() == 100) {
-                total += ri.getQuantity();
-            }
-        }
-
-        assertEquals("Total should be 100%", 100, total);
-    }
-
-    /**
-     * TEST 8: Verify validation prevents total quantity exceeding 100%
-     */
-    @Test
-    public void testValidation_TotalQuantityNotExceeding100() {
-        List<RecipeIngredient> ingredients = new ArrayList<>();
-        ingredients.add(new RecipeIngredient(100, 1, 40));
-        ingredients.add(new RecipeIngredient(100, 2, 35));
-
-        int currentTotal = 0;
-        for (RecipeIngredient ri : ingredients) {
-            currentTotal += ri.getQuantity();
-        }
-
-        int newQuantity = 25;
-        int proposedTotal = currentTotal + newQuantity;
-
-        assertTrue("Proposed total should not exceed 100%", proposedTotal <= 100);
-    }
-
-    /**
-     * TEST 9: Verify ingredient search filter logic
+     * TEST 7: Verify ingredient search filter logic
      */
     @Test
     public void testIngredientSearchFilter() {
@@ -219,7 +179,7 @@ public class IngredientRepositoryTest {
     }
 
     /**
-     * TEST 10: Verify empty search returns all ingredients
+     * TEST 8: Verify empty search returns all ingredients
      */
     @Test
     public void testEmptySearch_ReturnsAll() {
@@ -239,7 +199,7 @@ public class IngredientRepositoryTest {
     }
 
     /**
-     * TEST 11: Verify cascade delete removes all recipe ingredients
+     * TEST 9: Verify cascade delete removes all recipe ingredients
      */
     @Test
     public void testCascadeDelete_RemovesAllRecipeIngredients() {
@@ -259,7 +219,7 @@ public class IngredientRepositoryTest {
     }
 
     /**
-     * TEST 12: Verify ingredient count for empty recipe
+     * TEST 10: Verify ingredient count for empty recipe
      */
     @Test
     public void testIngredientCount_EmptyRecipe() {
@@ -278,7 +238,7 @@ public class IngredientRepositoryTest {
     }
 
     /**
-     * TEST 13: Verify recipes using ingredient detection
+     * TEST 11: Verify recipes using ingredient detection
      */
     @Test
     public void testRecipesUsingIngredient_MultipleRecipes() {

@@ -11,7 +11,7 @@ import static org.junit.Assert.*;
 
 /**
  * Unit tests for RecipeIngredient entity
- * Total: 13 tests
+ * Total: 10 tests
  */
 public class RecipeIngredientTest {
 
@@ -66,7 +66,7 @@ public class RecipeIngredientTest {
     }
 
     /**
-     * TEST 3: Verify quantity range - minimum value (0%)
+     * TEST 3: Verify zero quantity is accepted
      */
     @Test
     public void testQuantity_MinimumValue() {
@@ -77,18 +77,20 @@ public class RecipeIngredientTest {
     }
 
     /**
-     * TEST 4: Verify quantity range - maximum value (100%)
+     * TEST 4: Verify large quantity values are accepted
      */
     @Test
-    public void testQuantity_MaximumValue() {
-        RecipeIngredient ri = new RecipeIngredient(100, 1, 100);
-
-        assertTrue("Quantity 100 should be valid", ri.getQuantity() >= 0 && ri.getQuantity() <= 100);
-        assertEquals("Quantity should be 100", 100, ri.getQuantity());
+    public void testQuantity_CanExceed100Percent() {
+        RecipeIngredient ri1 = new RecipeIngredient(100, 1, 150);
+        RecipeIngredient ri2 = new RecipeIngredient(100, 2, 200);
+        RecipeIngredient ri3 = new RecipeIngredient(100, 3, 500);
+        assertEquals("Quantity 150 should be valid", 150, ri1.getQuantity());
+        assertEquals("Quantity 200 should be valid", 200, ri2.getQuantity());
+        assertEquals("Quantity 500 should be valid", 500, ri3.getQuantity());
     }
 
     /**
-     * TEST 5: Verify quantity range
+     * TEST 5: Verify various quantity values
      */
     @Test
     public void testQuantity_MidRangeValues() {
@@ -102,61 +104,20 @@ public class RecipeIngredientTest {
     }
 
     /**
-     * TEST 6: Verify total quantity equals 100% for a complete recipe
+     * TEST 6: Verify quantity getter and setter
      */
     @Test
-    public void testTotalQuantity_Equals100Percent() {
-        List<RecipeIngredient> ingredients = new ArrayList<>();
-        ingredients.add(new RecipeIngredient(100, 1, 40)); // Tomato 40%
-        ingredients.add(new RecipeIngredient(100, 2, 30)); // Pasta 30%
-        ingredients.add(new RecipeIngredient(100, 3, 30)); // Cheese 30%
+    public void testQuantity_GetterSetter() {
+        RecipeIngredient ri = new RecipeIngredient(100, 1, 30);
 
-        int total = calculateTotalQuantity(ingredients);
+        assertEquals("Initial quantity should be 30", 30, ri.getQuantity());
 
-        assertEquals("Total should be 100%", 100, total);
-        assertTrue("Total should not exceed 100%", total <= 100);
+        ri.setQuantity(50);
+        assertEquals("Updated quantity should be 50", 50, ri.getQuantity());
     }
 
     /**
-     * TEST 7: Verify total quantity less than 100%
-     */
-    @Test
-    public void testTotalQuantity_LessThan100Percent() {
-        List<RecipeIngredient> ingredients = new ArrayList<>();
-        ingredients.add(new RecipeIngredient(100, 1, 25));
-        ingredients.add(new RecipeIngredient(100, 2, 45));
-        ingredients.add(new RecipeIngredient(100, 3, 15));
-
-        int total = calculateTotalQuantity(ingredients);
-
-        assertEquals("Total should be 85%", 85, total);
-        assertTrue("Total should be less than 100%", total < 100);
-    }
-
-    /**
-     * TEST 8: Verify empty recipe has 0% total
-     */
-    @Test
-    public void testTotalQuantity_EmptyRecipe() {
-        List<RecipeIngredient> ingredients = new ArrayList<>();
-
-        int total = calculateTotalQuantity(ingredients);
-
-        assertEquals("Empty recipe should have 0% quantity", 0, total);
-    }
-
-    /**
-     * TEST 9: Verify single ingredient can be 100%
-     */
-    @Test
-    public void testSingleIngredient_100Percent() {
-        RecipeIngredient singleIngredient = new RecipeIngredient(100, 1, 100);
-
-        assertEquals("Single ingredient can be 100%", 100, singleIngredient.getQuantity());
-    }
-
-    /**
-     * TEST 10: Verify quantity update preserves other fields
+     * TEST 7: Verify quantity update preserves other fields
      */
     @Test
     public void testQuantityUpdate_PreservesOtherFields() {
@@ -172,7 +133,7 @@ public class RecipeIngredientTest {
     }
 
     /**
-     * TEST 11: Verify multiple ingredients can belong to same recipe
+     * TEST 8: Verify multiple ingredients can belong to same recipe
      */
     @Test
     public void testMultipleIngredients_SameRecipe() {
@@ -185,7 +146,7 @@ public class RecipeIngredientTest {
     }
 
     /**
-     * TEST 12: Verify same ingredient can be in multiple recipes
+     * TEST 9: Verify same ingredient can be in multiple recipes
      */
     @Test
     public void testSameIngredient_MultipleRecipes() {
@@ -198,7 +159,7 @@ public class RecipeIngredientTest {
     }
 
     /**
-     * TEST 13: Verify setIngredient updates ingredientId automatically
+     * TEST 10: Verify setIngredient updates ingredientId automatically
      */
     @Test
     public void testSetIngredient_UpdatesIngredientId() {
@@ -212,11 +173,4 @@ public class RecipeIngredientTest {
         assertEquals("Ingredient should be pasta", "Pasta", ri.getIngredient().getName());
     }
 
-    private int calculateTotalQuantity(List<RecipeIngredient> ingredients) {
-        int total = 0;
-        for (RecipeIngredient ri : ingredients) {
-            total += ri.getQuantity();
-        }
-        return total;
-    }
 }

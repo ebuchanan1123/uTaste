@@ -201,19 +201,28 @@ This section explains how the pieces of the uTaste app are tied together. It des
 ## Unit Tests (Deliverable 3)
 
 ### Overview
-This project includes 26 automated unit tests to validate recipe-ingredient management.
+This project includes 21 automated unit tests to validate recipe-ingredient management.
 
 ### Test Files
-- `RecipeIngredientTest.java` - 13 tests for entity validation
-- `IngredientRepositoryTest.java` - 13 tests for business logic
+- `RecipeIngredientTest.java` - 10 tests to ensure objects are created correctly
+- `IngredientRepositoryTest.java` - 11 tests to ensure data is validated, stored, retrieved, and deleted correctly.
+- `NutrionalInfoTest.java` - 
 
 ### Running Tests
 ```
 Right-click on test/java/com/seg2505/uTaste/data/
 Run 'Tests in 'com.seg250...'
 ```
-### Test Coverage
-- Quantity validation (0-100%)
-- Total quantity constraints (≤ 100%)
+### Test Coverage RecipeIngredient 
+- Object creation
+- Getters and setters
+- Edge cases
+- Field preservation
+
+### Test Coverage IngredientRepository 
+- Data validation
 - CRUD operations
-- Cascade deletes
+- Search and filtering
+
+### Test Coverage NutrionalInfoTest
+- 
