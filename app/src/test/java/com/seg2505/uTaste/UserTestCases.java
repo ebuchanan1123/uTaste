@@ -3,17 +3,16 @@ package com.seg2505.uTaste;
 import static org.junit.Assert.*;
 import org.junit.Test;
 
-// Import the User class you just created
 import com.seg2505.uTaste.models.User;
 
-public class UserTest {
+public class UserTestCases {
 
     // Test Case 1: Test successful creation of a Chef user with valid data
     @Test
     public void user_createChef_isCorrect() {
-        User user = new User("ChefJohn", "password123", User.Role.CHEF);
+        User user = new User("ChefKoopa", "password123", User.Role.CHEF);
         assertNotNull(user);
-        assertEquals("ChefJohn", user.getUsername());
+        assertEquals("ChefKoopa", user.getUsername());
         assertEquals(User.Role.CHEF, user.getRole());
     }
 
@@ -28,8 +27,8 @@ public class UserTest {
     // Test Case 3: Test successful creation of a Waiter user
     @Test
     public void user_createWaiter_isCorrect() {
-        User user = new User("WaiterBob", "waiterpass5", User.Role.WAITER);
-        assertEquals("WaiterBob", user.getUsername());
+        User user = new User("WaiterGoomba", "goofyGoomba123", User.Role.WAITER);
+        assertEquals("WaiterGoomba", user.getUsername());
         assertEquals(User.Role.WAITER, user.getRole());
     }
 
