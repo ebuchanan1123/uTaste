@@ -267,3 +267,35 @@ This section explains how the pieces of the uTaste app are tied together. It des
 - Waiter list is sorted by last name, then first name.  
 - Admin Home includes password reset actions for Admin and Chef with confirmation dialogs.  
 - Deleting the database shows a confirmation dialog and logs out upon success.
+
+
+## Unit Tests (Deliverable 3)
+
+### Overview
+This project includes 21 automated unit tests to validate recipe-ingredient management.
+
+### Test Files
+- `RecipeIngredientTest.java` - 10 tests to ensure objects are created correctly
+- `IngredientRepositoryTest.java` - 11 tests to ensure data is validated, stored, retrieved, and deleted correctly.
+- `NutrionalInfoTest.java` - 5 tests for nutritional info 
+
+### Running Tests
+```
+Right-click on test/java/com/seg2505/uTaste/data/
+Run 'Tests in 'com.seg250...'
+```
+### Test Coverage RecipeIngredient 
+- Object creation
+- Getters and setters
+- Edge cases
+- Field preservation
+
+### Test Coverage IngredientRepository 
+- Data validation
+- CRUD operations
+- Search and filtering
+
+### Test Coverage NutrionalInfoTest
+- Recipe nutrition totals 
+- Formula accuracy: `(nutrient_per_100g × quantity) / 100`
+- Handles null values and validates non-negative results
