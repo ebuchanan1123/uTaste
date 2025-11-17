@@ -16,7 +16,7 @@ public class DialogUtils {
                 "Fibers: " + MiscUtils.formatOrNA(ingredient.getFibers(),"g") + "\n" +
                 "Proteins: " + MiscUtils.formatOrNA(ingredient.getProteins(),"g") + "\n" +
                 "Sugar: " + MiscUtils.formatOrNA(ingredient.getSugar(),"g") + "\n" +
-                "Energy: " + MiscUtils.formatOrNA(ingredient.getEnergy()," kcal") + "\n" +
+                "Energy: " + MiscUtils.formatOrNA(ingredient.getEnergy()," Cal") + "\n" +
                 "\n"+
                 "Created: " + ingredient.getCreatedAt() + "\n" +
                 "Modified: " + ingredient.getLastModified();
