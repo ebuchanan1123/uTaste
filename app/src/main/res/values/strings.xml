@@ -68,17 +68,17 @@
     <string name="role_admin">Admin</string>
     <string name="role_chef">Chef</string>
     <string name="role_waiter">Waiter</string>
-    <string name="section_management">MANAGEMENT</string>
+    <string name="section_ingredient">INGREDIENT ACTIONS</string>
     <string name="section_danger_zone">DANGER ZONE</string>
     <string name="section_menu">MENU</string>
-    <string name="section_quick_actions">QUICK ACTIONS</string>
+    <string name="section_recipe">RECIPE ACTIONS</string>
     <string name="manage_waiters_subtitle">View, edit and create waiters accounts</string>
     <string name="delete_database_title">Delete Database</string>
     <string name="delete_database_message">Deletes the entire uTaste database</string>
     <string name="chevron">›</string>
     <string name="my_recipes">My Recipes</string>
     <string name="my_recipes_subtitle">View and manage all recipes</string>
-    <string name="create_new_recipe">+ Create New Recipe</string>
+    <string name="create_new_recipe">Create New Recipe</string>
     <string name="create_new_recipe_subtitle">Add a new recipe to the menu</string>
     <string name="plus_sign">+</string>
     <string name="ingredients">Ingredients</string>
@@ -94,5 +94,7 @@
     <string name="section_sales">SALES</string>
     <string name="danger_icon_description">Danger Icon.</string>
     <string name="delete_all_caps">DELETE</string>
+    <string name="add_ingredient_sub">Scan barcode to add an ingredient</string>
+    <string name="add_new_ingredient_title">Add new ingredient</string>
 
 </resources>

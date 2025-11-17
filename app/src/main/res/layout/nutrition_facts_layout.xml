@@ -20,24 +20,40 @@
         android:paddingHorizontal="20dp">
 
         <TextView
+            android:id="@+id/tvCal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Calories: 350" />
+            android:text="Calories: N/A" />
 
         <TextView
+            android:id="@+id/tvFat"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Fat: 15g" />
+            android:text="Fat: N/A" />
 
         <TextView
+            android:id="@+id/tvCarbs"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Carbs: 30g" />
+            android:text="Carbs: N/A" />
 
         <TextView
+            android:id="@+id/tvProtein"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Protein: 25g" />
+            android:text="Protein: N/A" />
+        <TextView
+            android:id="@+id/tvFiber"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Fibers: N/A" />
+
+        <TextView
+            android:id="@+id/tvSugar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Sugar: N/A" />
+
 
     </LinearLayout>
 

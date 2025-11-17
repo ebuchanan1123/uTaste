@@ -62,7 +62,7 @@
     <fragment
         android:id="@+id/barScannerFragment"
         android:name="com.seg2505.uTaste.fragments.chef.BarcodeScannerFragment"
-        android:label="Scan Bar Code" />
+        android:label="Scan Barcode" />
 
     <action
         android:id="@+id/action_global_profileFragment"

@@ -14,6 +14,7 @@ uTaste is an Android app (Java) for a gastronomic restaurant. Multiple users sha
 3. Open the second folder "Groupe-18-repo-delivrable-2/Groupe-18-repo-delivrable-2" in Android Studio  
 4. Sync Gradle  
 5. Run on emulator/device
+6. If errors occur, see `app\README.md`
 
 ## Validation Scenario
 
@@ -55,9 +56,62 @@ uTaste is an Android app (Java) for a gastronomic restaurant. Multiple users sha
 2. Tap “Delete Database”, confirmation dialog, confirm  
 3. App logs out and restarts with a fresh database
 
+### Test 6: Recipe Summaries (Chef)
+1. Login as chef  
+2. Tap “My Recipe”
+3. See the list of recipes
+4. Click on the items to expand them
+5. Click on Open to see more details and edit
+
+### Test 7: Create Recipe (Chef)
+1. Login as chef  
+2. Tap “Create Recipe”
+3. Edit Title, Description, Add ingredients, Edit image from online or local (click on it)
+4. Go back to see the changes in the summary list view.
+
+### Test 8: Ingredients (Chef)
+1. Login as chef  
+2. Tap "Ingredients" : you will see a list of all the scanned ingredients (at first empty)
+3. Add an ingredient with the floating button at the bottom right
+4. Scan a product barcode
+5. The product info will be fetch automatically form openfoodfacts and the name of the ingredient will be set
+6. Edit that name
+7. See that the ingredient in the list reflects your changes
+
+### Test 9: Nutritional Facts (Chef)
+1. Login as chef  
+2. Tap "My Recipes" and go to a recipe that has ingredients (or make a new one and add ingredients with their %)
+3. Click on the 'i' icon of ingredients in the list to see their nutrition facts
+4. See the bottom of the page where it says Overall Nutrition Facts
+5. Edit % of ingredient by clicking on it and see as the nutrition facts change
+
+### Test 10: Delete Recipe (Chef)
+1. Login as chef  
+2. Tap "My Recipe"
+3. Open any recipe
+4. Scroll to the bottom
+5. Delete it
+6. See as it's removed from the list.
+- It's important to note that there are 3 sample recipes that will be regenerate each time for testing purposes
+
+### Test 11: Delete Ingredient (Chef)
+1. Login as chef  
+2. Go to a recipe with ingredients (or add ingredients)
+3. Click on the trash can icon next to an ingredient to remove it from the recipe
+4. Notice how it's removed form the recipe but still in the app's list of ingredients
+5. Confirm this by navigation to the ingredients tab form chef home and seeing that the removed ingredient is still there, as it should.
+
+## Debug Shortcuts (physical device only)
+`!! This feature is only for pre-release versions and wont be shipped with the final product !!`
+- Shake your device in the authentication activity to have access to a quick and automatic login into any user account.
+- Shake your device in the chef activity to generate sample ingredients automatically.
+- Shake your device in the admin activity to generate sample waiters.
+
+
+
 ## Known Limitations
 
-**Scope:** This deliverable focuses on user authentication and waiter management only. Recipe management (Chef), nutritional information, and sales tracking (Waiter) will be implemented in the future.
+**Scope:** This deliverable focuses on user authentication and waiter management, Recipe management (Chef) and nutritional information. Sales tracking (Waiter) will be implemented in the future.
 
 ## Project layout
 
