@@ -56,7 +56,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/section_quick_actions"
+                    android:text="@string/section_recipe"
                     android:textSize="12sp"
                     android:textColor="@color/muted_text"
                     android:letterSpacing="0.1"
@@ -185,7 +185,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/section_management"
+                    android:text="@string/section_ingredient"
                     android:textSize="12sp"
                     android:textColor="@color/muted_text"
                     android:letterSpacing="0.1"
@@ -253,17 +253,17 @@
                     </LinearLayout>
                 </androidx.cardview.widget.CardView>
 
-                <!-- Nutrition -->
+                <!-- Add Ingredient -->
                 <androidx.cardview.widget.CardView
-                    android:id="@+id/cardNutrition"
+                    android:id="@+id/cardAddIngredient"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
+                    android:layout_marginBottom="24dp"
                     app:cardCornerRadius="8dp"
                     app:cardElevation="2dp"
+                    app:cardBackgroundColor="@color/card_accent_bg"
                     android:clickable="true"
                     android:focusable="true"
-                    app:cardBackgroundColor="@color/card_bg"
                     android:foreground="?android:attr/selectableItemBackground">
 
                     <LinearLayout
@@ -272,12 +272,6 @@
                         android:orientation="horizontal"
                         android:padding="20dp"
                         android:gravity="center_vertical">
-
-                        <View
-                            android:layout_width="4dp"
-                            android:layout_height="40dp"
-                            android:background="@color/accent_purple"
-                            android:layout_marginEnd="16dp"/>
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -288,18 +282,19 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="@string/nutrition_info"
+                                android:text="@string/add_new_ingredient_title"
                                 android:textSize="16sp"
                                 android:textStyle="bold"
-                                android:textColor="@color/text_primary"
+                                android:textColor="@color/white"
                                 android:fontFamily="sans-serif-medium"/>
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="@string/nutrition_info_subtitle"
+                                android:text="@string/add_ingredient_sub"
                                 android:textSize="12sp"
-                                android:textColor="@color/muted_text"
+                                android:textColor="@color/white"
+                                android:alpha="0.8"
                                 android:layout_marginTop="4dp"/>
 
                         </LinearLayout>
@@ -307,9 +302,10 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@string/chevron"
+                            android:text="@string/plus_sign"
                             android:textSize="32sp"
-                            android:textColor="@color/light"/>
+                            android:textColor="@color/white"
+                            android:alpha="0.6"/>
 
                     </LinearLayout>
                 </androidx.cardview.widget.CardView>

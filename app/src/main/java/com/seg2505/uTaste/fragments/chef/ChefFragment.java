@@ -16,6 +16,7 @@ import android.view.ViewGroup;
 import android.widget.Toast;
 
 import com.seg2505.uTaste.R;
+import com.seg2505.uTaste.data.IngredientViewModel;
 import com.seg2505.uTaste.databinding.FragmentChefHomeBinding;
 import com.seg2505.uTaste.data.UserViewModel;
 
@@ -29,11 +30,15 @@ public class ChefFragment extends Fragment {
     private RecipeViewModel recipeViewModel;
     private FragmentChefHomeBinding binding;
 
+    private IngredientViewModel ingredientViewModel;
+
+
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
         recipeViewModel = new ViewModelProvider(requireActivity()).get(RecipeViewModel.class);
+        ingredientViewModel = new ViewModelProvider(requireActivity()).get(IngredientViewModel.class);
     }
 
     @Nullable
@@ -68,8 +73,9 @@ public class ChefFragment extends Fragment {
         );
 
         // Nutrition
-        binding.cardNutrition.setOnClickListener(v ->
-                Toast.makeText(requireContext(), "Nutrition - Not Implemented Yet!", Toast.LENGTH_SHORT).show()
-        );
+        binding.cardAddIngredient.setOnClickListener(v -> {
+            ingredientViewModel.fireDoCreateNewIngredientAction();
+            NavHostFragment.findNavController(this).navigate(R.id.action_chefFragment_to_ingredientsListFragment);
+        });
     }
 }

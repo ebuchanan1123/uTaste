@@ -1,12 +1,12 @@
 package com.seg2505.uTaste.fragments.chef.adapters;
 
 import android.annotation.SuppressLint;
-import android.app.AlertDialog;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
@@ -14,11 +14,9 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.textfield.TextInputEditText;
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.data.RecipeIngredient;
 import com.seg2505.uTaste.data.RecipeIngredientWithIngredient;
-import com.seg2505.uTaste.utils.MiscUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,6 +29,7 @@ public class RecipeIngredientsAdapter extends RecyclerView.Adapter<RecipeIngredi
     private List<RecipeIngredient> recipeIngredients = new ArrayList<>();
     private OnIngredientQuantityChangeListener quantityChangeListener;
     private OnIngredientDeleteListener deleteListener;
+    private OnIngredientClickListener iclickListener;
 
     public RecipeIngredientsAdapter() {
         setHasStableIds(true);
@@ -115,9 +114,15 @@ public class RecipeIngredientsAdapter extends RecyclerView.Adapter<RecipeIngredi
         });
 
         // Click on item to show ingredient details
-        holder.itemView.setOnClickListener(v -> {
-            if (currentIngredient.getIngredient() != null) {
-                showIngredientInfoDialog(v, currentIngredient);
+        holder.info.setOnClickListener(v -> {
+            if (iclickListener != null) {
+                int currentPosition = holder.getBindingAdapterPosition();
+                if (currentPosition != RecyclerView.NO_POSITION) {
+                    RecipeIngredient clickedIngredient = recipeIngredients.get(currentPosition);
+                    if (clickedIngredient.getIngredient() != null) {
+                        iclickListener.onIngredientClick(clickedIngredient);
+                    }
+                }
             }
         });
     }
@@ -149,8 +154,7 @@ public class RecipeIngredientsAdapter extends RecyclerView.Adapter<RecipeIngredi
      * @param newRecipeIngredients New list of recipe ingredients
      */
     public void setRecipeIngredients(List<RecipeIngredient> newRecipeIngredients) {
-        // Créer une référence finale pour la classe interne
-        final List<RecipeIngredient> finalNewList = (newRecipeIngredients != null) ?
+        final List<RecipeIngredient> finalList = (newRecipeIngredients != null) ?
                 newRecipeIngredients : new ArrayList<>();
 
         DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new DiffUtil.Callback() {
@@ -161,21 +165,19 @@ public class RecipeIngredientsAdapter extends RecyclerView.Adapter<RecipeIngredi
 
             @Override
             public int getNewListSize() {
-                return newRecipeIngredients.size();
+                return finalList.size();
             }
 
             @Override
             public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-                // Compare by ID
-                return recipeIngredients.get(oldItemPosition).getId() == newRecipeIngredients.get(newItemPosition).getId();
+                return recipeIngredients.get(oldItemPosition).getId() == finalList.get(newItemPosition).getId();
             }
 
             @Override
             public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
                 RecipeIngredient oldItem = recipeIngredients.get(oldItemPosition);
-                RecipeIngredient newItem = newRecipeIngredients.get(newItemPosition);
+                RecipeIngredient newItem = finalList.get(newItemPosition);
 
-                // Compare quantity and ingredient name
                 boolean sameQuantity = oldItem.getQuantity() == newItem.getQuantity();
                 boolean sameName = oldItem.getIngredient() != null && newItem.getIngredient() != null &&
                         oldItem.getIngredient().getName().equals(newItem.getIngredient().getName());
@@ -185,7 +187,7 @@ public class RecipeIngredientsAdapter extends RecyclerView.Adapter<RecipeIngredi
         });
 
         this.recipeIngredients.clear();
-        this.recipeIngredients.addAll(newRecipeIngredients);
+        this.recipeIngredients.addAll(finalList);
         diffResult.dispatchUpdatesTo(this);
     }
 
@@ -200,65 +202,34 @@ public class RecipeIngredientsAdapter extends RecyclerView.Adapter<RecipeIngredi
         }
         setRecipeIngredients(converted);
     }
-    /**
-     * Remove a specific ingredient at a position
-     * Uses notifyItemRemoved for smooth animation without glitches
-     * @param position Position of the ingredient to remove
-     */
-    public void removeIngredientAt(int position) {
-        if (position >= 0 && position < recipeIngredients.size()) {
-            recipeIngredients.remove(position);
-            notifyItemRemoved(position);
-        }
-    }
 
-    /**
-     * Show dialog with ingredient information
-     */
-    private void showIngredientInfoDialog(View view, RecipeIngredient recipeIngredient) {
-        String ingredientName = recipeIngredient.getIngredient().getName();
-        String barcode = recipeIngredient.getIngredient().getBarcodeId();
-        String createdAt = MiscUtils.formatDate(recipeIngredient.getIngredient().getCreatedAt());
-        String lastModified = MiscUtils.formatDate(recipeIngredient.getIngredient().getLastModified());
-
-        String message = "Bar Code: " + (barcode != null ? barcode : "N/A") + "\n" +
-                "Quantity: " + recipeIngredient.getQuantity() + "%\n" +
-                "Created: " + createdAt + "\n" +
-                "Last Modified: " + lastModified;
-
-        new AlertDialog.Builder(view.getContext())
-                .setTitle(ingredientName)
-                .setMessage(message)
-                .setPositiveButton("OK", null)
-                .show();
-    }
-
-    /**
-     * Set listener for quantity changes
-     */
     public void setOnIngredientQuantityChangeListener(OnIngredientQuantityChangeListener listener) {
         this.quantityChangeListener = listener;
     }
 
-    /**
-     * Set listener for ingredient deletion
-     */
     public void setOnIngredientDeleteListener(OnIngredientDeleteListener listener) {
         this.deleteListener = listener;
+    }
+
+    public void setOnInfoIngredientClickListener(OnIngredientClickListener listener) {
+        this.iclickListener = listener;
     }
 
     // ViewHolder
     static class RecipeIngredientViewHolder extends RecyclerView.ViewHolder {
         private final TextView ingredientName;
-        private final TextInputEditText ingredientQuantity;
+        private final EditText ingredientQuantity;
         private final ImageButton deleteIngredient;
         private TextWatcher textWatcher;
+
+        private ImageButton info;
 
         public RecipeIngredientViewHolder(@NonNull View itemView) {
             super(itemView);
             ingredientName = itemView.findViewById(R.id.ingredient_name);
             ingredientQuantity = itemView.findViewById(R.id.ingredient_quantity);
             deleteIngredient = itemView.findViewById(R.id.delete_ingredient);
+            info = itemView.findViewById(R.id.info);
         }
     }
 
@@ -269,5 +240,9 @@ public class RecipeIngredientsAdapter extends RecyclerView.Adapter<RecipeIngredi
 
     public interface OnIngredientDeleteListener {
         void onIngredientDelete(RecipeIngredient recipeIngredient, int position);
+    }
+
+    public interface OnIngredientClickListener {
+        void onIngredientClick(RecipeIngredient recipeIngredient);
     }
 }
