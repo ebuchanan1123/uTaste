@@ -31,7 +31,7 @@ start
 
 note right
   <b>EXTENDS FROM: Deliverable 2</b>
-  CHEF - NEW FEATURES 
+  CHEF - NEW FEATURES
   "Manage recipes and ingredients" action
 end note
 
@@ -67,31 +67,39 @@ split again
 
     note
       <b>Formula:</b>
-      Total = Σ(nutrient × quantity%)
+      Total = Σ(nutrient × quantity)/100
     end note
 
     :Display "Overall Nutrition Facts"|
 
   }
-  
+
   split again
-  
-  
-    partition "ADD WITH API " #f7e5f4ff {
-  
-      :Scan barcode|
-  
-      :Fetch from OpenFoodFacts API|
-  
-      if (Found?) then (yes)
-        :Auto-populate nutrition;
+
+
+    partition "ADD INGREDIENT " #f7e5f4ff {
+    :Tap "Add Ingredient";
+
+    if (Scan or Select?)
+      :Scan product barcode;
+
+      :Fetch from OpenFoodFacts API;
+
+      if (Product exists?) then (yes)
+        :Auto-populate name;
       else (no)
-        :Manual entry;
+        :Enter name manually;
       endif
-  
-      :Save to DB |
-  
-    }
+
+    else
+      :Choose existing ingredient;
+    endif
+
+    :Add to recipe with quantity;
+
+    :Save the ingredient;
+
+  }
 
 end split
 
