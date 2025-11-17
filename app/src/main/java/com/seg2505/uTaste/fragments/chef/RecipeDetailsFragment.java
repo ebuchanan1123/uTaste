@@ -1,5 +1,7 @@
 package com.seg2505.uTaste.fragments.chef;
 
+import static com.seg2505.uTaste.utils.MiscUtils.formatOrNA;
+
 import android.app.AlertDialog;
 import android.os.Bundle;
 import android.text.Editable;
@@ -31,8 +33,10 @@ import com.bumptech.glide.Glide;
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.data.Ingredient;
 import com.seg2505.uTaste.data.IngredientViewModel;
+import com.seg2505.uTaste.data.NutritionalCalculator;
 import com.seg2505.uTaste.data.Recipe;
 import com.seg2505.uTaste.data.RecipeIngredient;
+import com.seg2505.uTaste.data.RecipeIngredientWithIngredient;
 import com.seg2505.uTaste.databinding.FragmentRecipeDetailsBinding;
 import com.seg2505.uTaste.fragments.chef.adapters.ImageAdapter;
 import com.seg2505.uTaste.fragments.chef.adapters.OnlineImageAdapter;
@@ -111,6 +115,14 @@ public class RecipeDetailsFragment extends Fragment {
             ingredientViewModel.getIngredientsForRecipe(recipeId).observe(getViewLifecycleOwner(), recipeIngredientsWithIngredient -> {
                 if (recipeIngredientsWithIngredient != null) {
                     ingredientAdapter.setRecipeIngredientsWithIngredient(recipeIngredientsWithIngredient);
+                    ingredientAdapter.setRecipeIngredientsWithIngredient(recipeIngredientsWithIngredient);
+                    NutritionalCalculator.NutritionalInfo nutritionalInfo = NutritionalCalculator.calculateTotals(recipeIngredientsWithIngredient);
+                    binding.nutFactsLay.tvCal.setText("Energy: " +formatOrNA(nutritionalInfo.totalCalories, " Cal"));
+                    binding.nutFactsLay.tvFat.setText("Fat: " +formatOrNA(nutritionalInfo.totalFat, " g"));
+                    binding.nutFactsLay.tvCarbs.setText("Carbs: " +formatOrNA(nutritionalInfo.totalCarbohydrates, " g"));
+                    binding.nutFactsLay.tvProtein.setText("Protein: " +formatOrNA(nutritionalInfo.totalProteins, " g"));
+                    binding.nutFactsLay.tvFiber.setText("Fiber: " +formatOrNA(nutritionalInfo.totalFibers, " g"));
+                    binding.nutFactsLay.tvSugar.setText("Sugar: " +formatOrNA(nutritionalInfo.totalSugar, " g"));
                 }
             });
         }
