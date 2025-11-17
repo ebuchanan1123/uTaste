@@ -25,13 +25,13 @@ public class IngredientRepositoryTest {
     public void setUp() {
         Date now = new Date();
 
-        tomato = new Ingredient("123", "Tomato", now, now);
+        tomato = new Ingredient("123", "Tomato");
         tomato.setId(1);
 
-        pasta = new Ingredient("456", "Pasta", now, now);
+        pasta = new Ingredient("456", "Pasta");
         pasta.setId(2);
 
-        cheese = new Ingredient("789", "Cheese", now, now);
+        cheese = new Ingredient("789", "Cheese");
         cheese.setId(3);
 
         recipe1 = new Recipe("Pasta Bolognese", "Delicious pasta", null);

@@ -260,7 +260,7 @@ This project includes 21 automated unit tests to validate recipe-ingredient mana
 ### Test Files
 - `RecipeIngredientTest.java` - 10 tests to ensure objects are created correctly
 - `IngredientRepositoryTest.java` - 11 tests to ensure data is validated, stored, retrieved, and deleted correctly.
-- `NutrionalInfoTest.java` - 
+- `NutrionalInfoTest.java` - 5 tests for nutritional info 
 
 ### Running Tests
 ```
@@ -279,4 +279,6 @@ Run 'Tests in 'com.seg250...'
 - Search and filtering
 
 ### Test Coverage NutrionalInfoTest
-- 
+- Recipe nutrition totals 
+- Formula accuracy: `(nutrient_per_100g × quantity) / 100`
+- Handles null values and validates non-negative results
