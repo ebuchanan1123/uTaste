@@ -93,6 +93,10 @@ class OpenFoodFactsAPI {
   + getProduct(barcode : String) : ProductData
 }
 
+class NutritionalCalculator {
+  + {static} calculateTotals(ingredients : List) : NutritionalInfo
+}
+
 
 ' Inheritance
 User <|-- Administrator
@@ -120,7 +124,7 @@ Sale "*" --> "1  " Recipe : references
 Administrator "1" --> "*" Waiter : manages
 
 Chef ..> OpenFoodFactsAPI : fetches data from
-
+NutritionalCalculator ..> NutritionInfo : produces
 
 
 
@@ -133,9 +137,9 @@ note bottom of User
   • Current password verified
 end note
 
-note left of NutritionInfo
+note top of NutritionalCalculator
   <b>Auto-calculated:</b>
-  Formula: Total = Σ(ingredientPer100g × quantity%)
+  Formula: Total = Σ(ingredientPer100g × quantity)/100
 end note
 
 note bottom of OpenFoodFactsAPI

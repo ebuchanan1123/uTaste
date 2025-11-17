@@ -47,8 +47,8 @@ class Administrator {
 class Chef {
 + createRecipe(name : String, description : String) : Recipe
 + manageIngredients(recipe : Recipe) : void
-+ calculateNutrition(recipe : Recipe) : NutritionInfo
-+ viewNutritionDetails(recipe : Recipe) : NutritionInfo
++ viewIngredientNutrition(ingredient : Ingredient) : void
++ viewRecipeNutrition(recipe : Recipe) : void
 }
 class Waiter {
   + viewRecipes() : List<Recipe>
@@ -69,19 +69,21 @@ class Recipe {
   - name : String
   - description : String
   + getIngredients() : List<RecipeIngredient>
-  + getNutritionSummary() : NutritionInfo
 }
 
 class Ingredient {
-  - id : int
+ - id : int
+  - barcodeId : String
   - name : String
-  - barCode : String
-  - nutritionInfo : NutritionInfo
-  - carbohydratesPer100g : float
-  - proteinsPer100g : float
-  - fatsPer100g : float
-  - fibersPer100g : float
-  - caloriesPer100g : float
+  - createdAt : Date
+  - lastModified : Date
+  - carbohydrates : Double
+  - fat : Double
+  - fibers : Double
+  - proteins : Double
+  - sugar : Double
+  - existsOpenFoodFacts : boolean
+  + toString() : String
 }
 
 class RecipeIngredient {
@@ -105,6 +107,13 @@ class Sale {
   - comment : String
 }
 
+class OpenFoodFactsAPI {
+  + getProduct(barcode : String) : ProductData
+}
+
+class NutritionalCalculator {
+  + {static} calculateTotals(ingredients : List) : NutritionalInfo
+}
 
 
 ' Inheritance
@@ -132,7 +141,8 @@ Sale "*" --> "1  " Recipe : references
 
 Administrator "1" --> "*" Waiter : manages
 
-
+Chef ..> OpenFoodFactsAPI : fetches data from
+NutritionalCalculator ..> NutritionInfo : produces
 
 
 
@@ -145,11 +155,16 @@ note bottom of User
   • Current password verified
 end note
 
-note bottom of NutritionInfo
+note top of NutritionalCalculator
   <b>Auto-calculated:</b>
-  Formula: Total = Σ(ingredientPer100g × quantity%)
+  Formula: Total = Σ(ingredientPer100g × quantity)/100
 end note
 
+note bottom of OpenFoodFactsAPI
+  <b>External API:</b>
+  Provides nutritional data
+  for products via barcode
+end note
 
 @enduml
 ```
