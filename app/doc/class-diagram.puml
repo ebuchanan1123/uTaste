@@ -1,6 +1,6 @@
-@startuml uTaste_Class_Diagram_Livrable2
+@startuml uTaste_Class_Diagram_Livrable3
 
-title uTaste - Conceptual Class Diagram (Deliverable 2)
+title uTaste - Conceptual Class Diagram (Deliverable 3)
 
 ' Validatable interface
 interface Validatable {
@@ -29,7 +29,8 @@ class Administrator {
 class Chef {
 + createRecipe(name : String, description : String) : Recipe
 + manageIngredients(recipe : Recipe) : void
-+ calculateNutrition(recipe : Recipe) : NutritionInfo
++ viewIngredientNutrition(ingredient : Ingredient) : void
++ viewRecipeNutrition(recipe : Recipe) : void
 }
 class Waiter {
   + viewRecipes() : List<Recipe>
@@ -50,14 +51,21 @@ class Recipe {
   - name : String
   - description : String
   + getIngredients() : List<RecipeIngredient>
-  + getNutritionSummary() : NutritionInfo
 }
 
 class Ingredient {
-  - id : int
+ - id : int
+  - barcodeId : String
   - name : String
-  - barCode : String
-  - nutritionInfo : NutritionInfo
+  - createdAt : Date
+  - lastModified : Date
+  - carbohydrates : Double
+  - fat : Double
+  - fibers : Double
+  - proteins : Double
+  - sugar : Double
+  - existsOpenFoodFacts : boolean
+  + toString() : String
 }
 
 class RecipeIngredient {
@@ -71,6 +79,7 @@ class NutritionInfo {
   - proteins : float
   - fats : float
   - fibers : float
+  - calories : float
 }
 
 class Sale {
@@ -80,6 +89,9 @@ class Sale {
   - comment : String
 }
 
+class OpenFoodFactsAPI {
+  + getProduct(barcode : String) : ProductData
+}
 
 
 ' Inheritance
@@ -107,6 +119,7 @@ Sale "*" --> "1  " Recipe : references
 
 Administrator "1" --> "*" Waiter : manages
 
+Chef ..> OpenFoodFactsAPI : fetches data from
 
 
 
@@ -120,5 +133,15 @@ note bottom of User
   • Current password verified
 end note
 
+note left of NutritionInfo
+  <b>Auto-calculated:</b>
+  Formula: Total = Σ(ingredientPer100g × quantity%)
+end note
+
+note bottom of OpenFoodFactsAPI
+  <b>External API:</b>
+  Provides nutritional data
+  for products via barcode
+end note
 
 @enduml
