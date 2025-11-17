@@ -1,7 +1,7 @@
 # uTaste : Developer README
 **Project:** SEG2505  
 **Team:** 18  
-**Deliverable:** 2  
+**Deliverable:** 3  
 **Authors(GitHub ID):** Amelie Jehanne Lanto(jehanne-lanto); Evan Buchanan(ebuchanan1123); Mathys Bertin(MrFlamesJr Voxel); Nassim Belkhir(CatMan2727)
 
 This document gives a concise overview of the app's code, the main design decisions, where to find things in the repository, and practical steps for adding features or making changes.  
@@ -9,11 +9,28 @@ uTaste is an Android app (Java) for a gastronomic restaurant. Multiple users sha
 
 ## Build Instructions Steps
 
-1. Download source code from tag "delivrable-2"  
+1. Download source code from tag "deliverable-3"  
 2. Unzip the downloaded source code  
-3. Open the second folder "Groupe-18-repo-delivrable-2/Groupe-18-repo-delivrable-2" in Android Studio  
+3. Open the second folder "Groupe-18-repo-deliverable-3/Groupe-18-repo-deliverable-3" in Android Studio  
 4. Sync Gradle  
 5. Run on emulator/device
+
+## Testing the Application
+
+This project includes both unit tests (for business logic) and instrumented tests (for UI).
+
+### Unit Tests (JUnit)
+
+Unit tests validate the application's core logic without needing an Android device. They are located in `app/src/test/`. We have created a suite of tests for the `User` data model (`UserTest.java`) to validate its constructor, data validation, and behavior.
+
+To run the unit tests:
+1.  In Android Studio, open the `Project` view.
+2.  Navigate to `app/src/test/java/com/seg2505/uTaste/`.
+3.  Right-click on the `UserTest.java` file.
+4.  Select **Run 'UserTest'**.
+5.  The results will appear in the **Run** panel at the bottom.
+
+
 
 ## Validation Scenario
 
