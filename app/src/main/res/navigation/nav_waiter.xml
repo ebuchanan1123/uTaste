@@ -8,7 +8,18 @@
     <fragment
         android:id="@+id/waiterFragment"
         android:name="com.seg2505.uTaste.fragments.waiter.WaiterFragment"
-        android:label="Home" />
+        android:label="Home" >
+
+        <action
+            android:id="@+id/action_waiterFragment_to_waiterRecipesFragment"
+            app:destination="@id/waiterRecipesFragment" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/waiterRecipesFragment"
+        android:name="com.seg2505.uTaste.fragments.waiter.WaiterRecipesFragment"
+        android:label="Recipes" />
 
     <fragment
         android:id="@+id/profileFragment"

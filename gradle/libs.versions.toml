@@ -16,6 +16,8 @@ materialVersion = "1.13.0"
 navigationUi = "2.9.5"
 ui = "1.9.2"
 glide = "5.0.5"
+legacySupportV4 = "1.0.0"
+recyclerview = "1.4.0"
 
 [libraries]
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -34,6 +36,8 @@ google-material = { group = "com.google.android.material", name = "material", ve
 navigation-ui = { group = "androidx.navigation", name = "navigation-ui", version.ref = "navigationUi" }
 ui = { group = "androidx.compose.ui", name = "ui", version.ref = "ui" }
 glide = { group = "com.github.bumptech.glide", name = "glide", version.ref = "glide" }
+legacy-support-v4 = { group = "androidx.legacy", name = "legacy-support-v4", version.ref = "legacySupportV4" }
+recyclerview = { group = "androidx.recyclerview", name = "recyclerview", version.ref = "recyclerview" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
