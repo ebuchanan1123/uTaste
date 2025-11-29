@@ -1,6 +1,6 @@
-@startuml uTaste_Class_Diagram_Livrable3
+@startuml uTaste_Class_Diagram_Livrable4
 
-title uTaste - Conceptual Class Diagram (Deliverable 3)
+title uTaste - Conceptual Class Diagram (Deliverable 4)
 
 ' Validatable interface
 interface Validatable {
@@ -33,9 +33,11 @@ class Chef {
 + viewRecipeNutrition(recipe : Recipe) : void
 }
 class Waiter {
-  + viewRecipes() : List<Recipe>
-  + recordSale(recipe : Recipe, rating : int, comment : String)
-  + viewSalesReport() : Report
+  + viewMenu() : List<Recipe>
+  + viewRecipeDetails(recipe : Recipe) : void
+  + recordSale(recipe : Recipe, rating : int, comment : String) : Review
+  + viewSalesReport() : List<Recipe>
+  + viewReviews(recipe : Recipe) : List<Review>
 }
 
 ' Enum
@@ -50,51 +52,45 @@ class Recipe {
   - id : int
   - name : String
   - description : String
+  - imagePath : String
   + getIngredients() : List<RecipeIngredient>
+  + getAverageRating() : float
+  + getSalesCount() : int
 }
 
 class Ingredient {
- - id : int
+  - id : int
   - barcodeId : String
   - name : String
-  - createdAt : Date
-  - lastModified : Date
   - carbohydrates : Double
   - fat : Double
   - fibers : Double
   - proteins : Double
   - sugar : Double
-  - existsOpenFoodFacts : boolean
-  + toString() : String
+  - energyKcal : Double
 }
 
 class RecipeIngredient {
   - recipeId : int
   - ingredientId : int
-  - quantityPercent : float
+  - quantity : float
 }
 
-class NutritionInfo {
-  - carbohydrates : float
-  - proteins : float
-  - fats : float
-  - fibers : float
-  - calories : float
-}
-
-class Sale {
+class Review {
   - id : int
-  - date : DateTime
+  - recipeId : int
+  - soldBy : int
   - rating : int
   - comment : String
-}
-
-class OpenFoodFactsAPI {
-  + getProduct(barcode : String) : ProductData
+  - createdAt : DateTime
 }
 
 class NutritionalCalculator {
   + {static} calculateTotals(ingredients : List) : NutritionalInfo
+}
+
+class OpenFoodFactsAPI {
+  + getProduct(barcode : String) : ProductData
 }
 
 
@@ -106,8 +102,7 @@ User <|-- Waiter
 ' Implementations of Validatable
 Recipe ..|> Validatable
 Ingredient ..|> Validatable
-RecipeIngredient ..|> Validatable
-Sale ..|> Validatable
+Review ..|> Validatable
 User ..|> Validatable
 
 ' Associations
@@ -115,26 +110,24 @@ User "1" --> "1" Role : has
 
 Recipe "1" *-- "*" RecipeIngredient : contains
 RecipeIngredient "*" --> "1" Ingredient : uses
-Ingredient "1" *-- "1" NutritionInfo : has
 
 Chef "1" --> "*" Recipe : creates
-Waiter "1" o-- "*" Sale : records
-Sale "*" --> "1  " Recipe : references
+Waiter "1" --> "*" Review : records
+Review "*" --> "1" Recipe : rates
+Review "*" --> "1" User : recordedBy
 
 Administrator "1" --> "*" Waiter : manages
 
 Chef ..> OpenFoodFactsAPI : fetches data from
-NutritionalCalculator ..> NutritionInfo : produces
-
+Recipe ..> NutritionalCalculator : uses
 
 
 ' Notes
-note bottom of User
-  <b>Password validation rules:</b>
-  • Minimum 6 characters
-  • Must match confirmation
-  • Different from current
-  • Current password verified
+note bottom of Review
+  <b>Review constraints:</b>
+  • Rating: 1-5 stars
+  • Comment: optional
+  • Tracks which waiter recorded it
 end note
 
 note top of NutritionalCalculator
