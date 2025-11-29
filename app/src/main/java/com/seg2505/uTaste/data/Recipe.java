@@ -2,6 +2,7 @@ package com.seg2505.uTaste.data;
 
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
+import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
 import java.util.Date;
@@ -18,7 +19,6 @@ public class Recipe {
     @ColumnInfo(name = "description")
     private String description;
 
-
     @ColumnInfo(name = "image_path")
     private String imagePath;
 
@@ -27,6 +27,8 @@ public class Recipe {
 
     @ColumnInfo(name = "last_modified")
     private Date lastModified;
+    @Ignore
+    private Float cachedAverageRating = null;
 
     public Recipe(String name, String description, String imagePath) {
         this.name = name;
@@ -86,9 +88,17 @@ public class Recipe {
     }
 
     public float getRatingAverage5Stars() {
-
-        // TODO: Implement actual rating calculation
-        return 3;
+        if (cachedAverageRating != null) {
+            return cachedAverageRating;
+        }
+        // Default to 0
+        return 0f;
     }
-    
+
+    public void setCachedAverageRating(Float rating) {
+        this.cachedAverageRating = rating;
+    }
+    public Float getCachedAverageRating() {
+        return cachedAverageRating;
+    }
 }
