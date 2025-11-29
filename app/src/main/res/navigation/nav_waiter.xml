@@ -5,33 +5,79 @@
     android:id="@+id/waiter_nav"
     app:startDestination="@id/waiterFragment">
 
+    <!-- Home Fragment -->
     <fragment
         android:id="@+id/waiterFragment"
         android:name="com.seg2505.uTaste.fragments.waiter.WaiterFragment"
-        android:label="Home" >
+        android:label="Home">
 
         <action
             android:id="@+id/action_waiterFragment_to_waiterRecipesFragment"
             app:destination="@id/waiterRecipesFragment" />
 
+        <action
+            android:id="@+id/action_waiterFragment_to_recordSaleFragment"
+            app:destination="@id/recordSaleFragment" />
+
+        <action
+            android:id="@+id/action_waiterFragment_to_salesReportFragment"
+            app:destination="@id/salesReportFragment" />
+
     </fragment>
 
+    <!-- View Menu (Recipes List) -->
     <fragment
         android:id="@+id/waiterRecipesFragment"
         android:name="com.seg2505.uTaste.fragments.waiter.WaiterRecipesFragment"
-        android:label="Recipes" />
+        android:label="Menu">
 
+        <action
+            android:id="@+id/action_waiterRecipesFragment_to_waiterRecipeDetailsFragment"
+            app:destination="@id/waiterRecipeDetailsFragment" />
+
+    </fragment>
+
+    <!-- Recipe Details (Read-Only) - NEW -->
+    <fragment
+        android:id="@+id/waiterRecipeDetailsFragment"
+        android:name="com.seg2505.uTaste.fragments.waiter.WaiterRecipeDetailsFragment"
+        android:label="Recipe Details"
+        tools:layout="@layout/fragment_waiter_recipe_details">
+
+        <argument
+            android:name="recipeId"
+            app:argType="integer" />
+
+    </fragment>
+
+    <!-- Record Sale Fragment -->
+    <fragment
+        android:id="@+id/recordSaleFragment"
+        android:name="com.seg2505.uTaste.fragments.waiter.RecordSaleFragment"
+        android:label="Record Sale"
+        tools:layout="@layout/fragment_record_sale" />
+
+    <!-- Sales Report Fragment -->
+    <fragment
+        android:id="@+id/salesReportFragment"
+        android:name="com.seg2505.uTaste.fragments.waiter.SalesReportFragment"
+        android:label="Sales Report"
+        tools:layout="@layout/fragment_sales_report" />
+
+    <!-- Profile Fragment -->
     <fragment
         android:id="@+id/profileFragment"
         android:name="com.seg2505.uTaste.fragments.profile.ProfileFragment"
         android:label="Profile" />
 
+    <!-- Change Password Fragment -->
     <fragment
         android:id="@+id/changePasswordFragment"
         android:name="com.seg2505.uTaste.fragments.profile.ChangePasswordFragment"
         android:label="@string/change_password"
         tools:layout="@layout/fragment_change_password" />
 
+    <!-- Global action for profile -->
     <action
         android:id="@+id/action_global_profileFragment"
         app:destination="@id/profileFragment" />
