@@ -16,12 +16,20 @@ import com.seg2505.uTaste.databinding.FragmentWaiterRecipeItemBinding;
 import java.util.Objects;
 
 public class MyWaiterRecipeRecyclerViewAdapter extends ListAdapter<Recipe, MyWaiterRecipeRecyclerViewAdapter.ViewHolder> {
+    public interface OnRecipeClickListener {
+        void onRecipeClick(Recipe recipe);
+    }
 
+    private OnRecipeClickListener listener;
 
     public MyWaiterRecipeRecyclerViewAdapter() {
         super(DIFF_CALLBACK);
     }
 
+    // Setter for listener
+    public void setOnRecipeClickListener(OnRecipeClickListener listener) {
+        this.listener = listener;
+    }
 
     // good for performance
     private static final DiffUtil.ItemCallback<Recipe> DIFF_CALLBACK = new DiffUtil.ItemCallback<Recipe>() {
@@ -41,9 +49,7 @@ public class MyWaiterRecipeRecyclerViewAdapter extends ListAdapter<Recipe, MyWai
 
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-
         return new ViewHolder(FragmentWaiterRecipeItemBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
-
     }
 
     @Override
@@ -52,7 +58,14 @@ public class MyWaiterRecipeRecyclerViewAdapter extends ListAdapter<Recipe, MyWai
         holder.recipe = recipe;
         holder.title.setText(recipe.getName());
         holder.description.setText(recipe.getDescription());
-        holder.rating.setRating(recipe.getRatingAverage5Stars());
+
+        holder.rating.setVisibility(android.view.View.GONE);
+
+        holder.itemView.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onRecipeClick(recipe);
+            }
+        });
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder {

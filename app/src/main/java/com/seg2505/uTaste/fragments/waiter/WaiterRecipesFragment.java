@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -59,8 +60,15 @@ public class WaiterRecipesFragment extends Fragment {
         vm = new ViewModelProvider(requireActivity()).get(RecipeViewModel.class);
         adapter = new MyWaiterRecipeRecyclerViewAdapter();
 
-        RecyclerView recyclerView = (RecyclerView) view;
+        // Set click listener to open recipe details
+        adapter.setOnRecipeClickListener(recipe -> {
+            Bundle bundle = new Bundle();
+            bundle.putInt("recipeId", recipe.getId());
+            NavHostFragment.findNavController(this)
+                    .navigate(R.id.action_waiterRecipesFragment_to_waiterRecipeDetailsFragment, bundle);
+        });
 
+        RecyclerView recyclerView = (RecyclerView) view;
         recyclerView.setLayoutManager(new GridLayoutManager(view.getContext(), 1));
         recyclerView.setAdapter(adapter);
 

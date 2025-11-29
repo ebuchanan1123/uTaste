@@ -13,25 +13,24 @@ import androidx.navigation.fragment.NavHostFragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import com.seg2505.uTaste.R;
 import com.seg2505.uTaste.databinding.FragmentWaiterHomeBinding;
 import com.seg2505.uTaste.data.UserViewModel;
 
 /**
- * A fragment representing the Waiter home screen.
+ * A fragment for the Waiter home screen
  */
 public class WaiterFragment extends Fragment {
 
-//    private WaiterViewModel mViewModel; // TODO maybe we need this later
+    private WaiterViewModel waiterViewModel;
     private UserViewModel userViewModel;
     private FragmentWaiterHomeBinding binding;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-//        mViewModel = new ViewModelProvider(this).get(WaiterViewModel.class); // TODO maybe we want this later
+        waiterViewModel = new ViewModelProvider(requireActivity()).get(WaiterViewModel.class);
         userViewModel = new ViewModelProvider(requireActivity()).get(UserViewModel.class);
     }
 
@@ -57,13 +56,12 @@ public class WaiterFragment extends Fragment {
 
         // Record Sale
         binding.cardRecordSale.setOnClickListener(v ->
-                Toast.makeText(requireContext(), "Record Sale - Not Implemented Yet!", Toast.LENGTH_SHORT).show()
+                NavHostFragment.findNavController(this).navigate(R.id.action_waiterFragment_to_recordSaleFragment)
         );
 
         // Sales Report
         binding.cardSalesReport.setOnClickListener(v ->
-                Toast.makeText(requireContext(), "Sales Report - Not Implemented Yet!", Toast.LENGTH_SHORT).show()
+                NavHostFragment.findNavController(this).navigate(R.id.action_waiterFragment_to_salesReportFragment)
         );
-
     }
 }
