@@ -1,11 +1,14 @@
 # uTaste : Developer README
 **Project:** SEG2505  
 **Team:** 18  
-**Deliverable:** 3  
+**Deliverable:** 4
 **Authors(GitHub ID):** Amelie Jehanne Lanto(jehanne-lanto); Evan Buchanan(ebuchanan1123); Mathys Bertin(MrFlamesJr Voxel); Nassim Belkhir(CatMan2727)
 
 This document gives a concise overview of the app's code, the main design decisions, where to find things in the repository, and practical steps for adding features or making changes.  
 uTaste is an Android app (Java) for a gastronomic restaurant. Multiple users share one device and sign in with one of three roles: Administrator, Chef, or Waiter.
+
+This final deliverable completes the uTaste restaurant management application. 
+The app now provides a full workflow: Administrators manage staff, Chefs create recipes with ingredients and nutritional data, and Waiters record sales and track customer feedback.
 
 ## Build Instructions Steps
 
@@ -31,6 +34,11 @@ To run the unit tests:
 4.  Select **Run 'UserTest'**.
 5.  The results will appear in the **Run** panel at the bottom.
 
+#### Test Files
+- `UserTestCases.java` - 14 tests 
+- `RecipeIngredientTest.java` - 10 tests to ensure objects are created correctly
+- `IngredientRepositoryTest.java` - 11 tests to ensure data is validated, stored, retrieved, and deleted correctly.
+- `NutrionalInfoTest.java` - 5 tests for nutritional info
 
 
 ## Validation Scenario
@@ -124,6 +132,31 @@ To run the unit tests:
 - Shake your device in the chef activity to generate sample ingredients automatically.
 - Shake your device in the admin activity to generate sample waiters.
 
+## Test 12: View Menu (Waiter)
+- Login as waiter 
+- Tap "View Menu"
+- See the list of recipes (need to log in to chef account and create a recipe first)
+- Tap on any recipe 
+- See recipe details 
+- Notice that everything is read-only (no edit options)
+
+## Test 13: Record Sale (Waiter)
+- Login as waiter 
+- Tap "Record Sale"
+- See the list of available recipes 
+- Tap on a recipe (or the "Sell" button)
+- Select a rating (1-5 stars)
+- Add a comment (optional)
+- Tap "Submit" then "Confirm"
+- See the success message
+
+## Test 14: Sales Report (Waiter)
+- Login as waiter 
+- Tap "Sales Report"
+- See total sales count at the top 
+- See each recipe with its sales count and average rating 
+- Tap on a recipe to view its reviews 
+- See all reviews with: rating, comment, waiter name, and date
 
 
 ## Known Limitations
@@ -267,35 +300,3 @@ This section explains how the pieces of the uTaste app are tied together. It des
 - Waiter list is sorted by last name, then first name.  
 - Admin Home includes password reset actions for Admin and Chef with confirmation dialogs.  
 - Deleting the database shows a confirmation dialog and logs out upon success.
-
-
-## Unit Tests (Deliverable 3)
-
-### Overview
-This project includes 21 automated unit tests to validate recipe-ingredient management.
-
-### Test Files
-- `RecipeIngredientTest.java` - 10 tests to ensure objects are created correctly
-- `IngredientRepositoryTest.java` - 11 tests to ensure data is validated, stored, retrieved, and deleted correctly.
-- `NutrionalInfoTest.java` - 5 tests for nutritional info 
-
-### Running Tests
-```
-Right-click on test/java/com/seg2505/uTaste/data/
-Run 'Tests in 'com.seg250...'
-```
-### Test Coverage RecipeIngredient 
-- Object creation
-- Getters and setters
-- Edge cases
-- Field preservation
-
-### Test Coverage IngredientRepository 
-- Data validation
-- CRUD operations
-- Search and filtering
-
-### Test Coverage NutrionalInfoTest
-- Recipe nutrition totals 
-- Formula accuracy: `(nutrient_per_100g × quantity) / 100`
-- Handles null values and validates non-negative results
