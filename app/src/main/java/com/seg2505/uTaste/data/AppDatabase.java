@@ -11,7 +11,7 @@ import androidx.room.TypeConverters;
  * The main database class for the application, using Room.
  * Defines the database configuration and serves as the app's main access point to the persisted data.
  */
-@Database(entities = {User.class, Recipe.class, Ingredient.class, RecipeIngredient.class}, version = 2, exportSchema = false)
+@Database(entities = {User.class, Recipe.class, Ingredient.class, RecipeIngredient.class, Review.class}, version = 3, exportSchema = false)
 @TypeConverters({Converters.class}) // For date and role
 public abstract class AppDatabase extends RoomDatabase {
 
@@ -22,6 +22,7 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract RecipeDao recipeDao();
     public abstract IngredientDao ingredientDao();
     public abstract RecipeIngredientDao recipeIngredientDao();
+    public abstract ReviewDao reviewDao();
 
     public static final java.util.concurrent.ExecutorService databaseWriteExecutor =
             java.util.concurrent.Executors.newSingleThreadExecutor();
