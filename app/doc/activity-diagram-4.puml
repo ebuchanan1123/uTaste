@@ -1,0 +1,87 @@
+@startuml uTaste_Activity_Diagram_Livrable4
+
+title uTaste - Activity Diagram: Livrable 4 Waiter Features
+
+skinparam partitionBorderThickness 2
+skinparam partitionBorderColor #C2185B
+skinparam activityBackgroundColor #FFFFFF
+skinparam defaultFontSize 13
+skinparam ArrowThickness 2
+
+|#F0F0F0|System|
+
+start
+
+note right
+  <b>EXTENDS FROM: Deliverable 1</b>
+  WAITER - NEW FEATURES
+  "View menu, record sales, or view reports"
+end note
+
+:Waiter selects action;
+
+split
+
+  partition "VIEW MENU" #f7d7fcff {
+
+    :Display recipe list|
+
+    :Select recipe|
+
+    :Show recipe details|
+
+    note left
+      • Name
+      • Description
+      • Image
+      • Nutrition Facts
+    end note
+
+  }
+
+split again
+
+  partition "RECORD SALE" #FFE6F0 {
+
+    :Display available recipes|
+
+    :Select recipe|
+
+    :Enter rating (1-5 stars)|
+
+    :Add comment (optional)|
+
+    :Confirm sale|
+
+
+  }
+
+split again
+
+  partition "SALES REPORT" #f3c4e9ff {
+
+    :Display all recipes|
+
+    note right
+      • Sales count
+      • Average rating
+    end note
+
+    :Select recipe|
+
+    :Show reviews details|
+
+    note right
+      • Rating
+      • Comment
+      • Waiter name
+      • Date
+    end note
+
+  }
+
+end split
+
+stop
+
+@enduml
